@@ -23,8 +23,12 @@ AGENTS.MD
 .env
 # Local browser/MCP tool artifacts
 .playwright-mcp/
+
+# Internal working notes / task specs — kept local, not for the public repo
+task/
 docs/
 notebooks/
 embedding/
 results/
 reports/
+task/
