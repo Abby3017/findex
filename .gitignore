@@ -1,0 +1,30 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Raw Kaggle challenge data (~60MB incl. zip) — not tracked
+data/
+
+# Persisted LlamaIndex vector stores and model caches — not tracked
+indexes/
+*.faiss
+
+models/
+data.md
+AGENTS.MD
+# Secrets (API keys, e.g. OPEROUTER_API_KEY) — never tracked
+.env
+# Local browser/MCP tool artifacts
+.playwright-mcp/
+docs/
+notebooks/
+embedding/
+results/
+reports/

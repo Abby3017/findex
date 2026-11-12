@@ -1,0 +1,24 @@
+[project]
+name = "financerag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "llama-index>=0.14.25",
+    "llama-index-embeddings-huggingface>=0.8.0",
+    "llama-index-readers-json>=0.6.0",
+    "matplotlib>=3.11.2",
+    "nltk>=3.10.3",
+    "pandas>=3.0.6",
+    "python-dotenv>=1.2.4",
+    "rank-bm25>=0.2.2",
+    "tqdm>=4.70.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.3.0",
+    "jupyter>=1.1.1",
+    "nbclient>=0.11.0",
+]
