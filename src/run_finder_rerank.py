@@ -18,16 +18,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 from pathlib import Path
 
 import pandas as pd
 
 from src.data_reader import load_dataset
-from src.diagnostics.fusion import comb_sum_fuse, rrf_fuse
-from src.diagnostics.retrieval_runs import QueryRun
-from src.evaluate import evaluate, ndcg_at_k, recall_at_k, reciprocal_rank
+from src.diagnostics.fusion import comb_sum_fuse, mm_normalize, rrf_fuse
+from src.diagnostics.retrieval_runs import QueryRun, relevant_by_query
+from src.evaluate import ndcg_at_k, recall_at_k
 from src.retrieval.cleaning import get_cleaner
 from src.retrieval.query_expansion import ENTITY_ALIASES, DeterministicExpander
 from src.retrieval.reranking import get_reranker
@@ -125,16 +124,6 @@ def id_matches_ticker(doc_id: str, tickers: list[str]) -> bool:
     return False
 
 
-def normalize_scores(scores: dict[str, float]) -> dict[str, float]:
-    """Min-max normalize a score dict to [0, 1]."""
-    if not scores:
-        return scores
-    min_s, max_s = min(scores.values()), max(scores.values())
-    if max_s == min_s:
-        return {k: 0.0 for k in scores}
-    return {k: (v - min_s) / (max_s - min_s) for k, v in scores.items()}
-
-
 def run_rerank(
     runs: list[QueryRun],
     ds,
@@ -179,16 +168,11 @@ def run_rerank(
                 text = f"{title}\n{text}"
         corpus_text_by_id[doc.id_] = text
 
-    relevant_by_query = (
-        ds.qrels[ds.qrels["score"] == 1]
-        .groupby("query_id")["corpus_id"]
-        .apply(set)
-        .to_dict()
-    )
+    relevant_map = relevant_by_query(ds)
 
     rows: list[dict] = []
     for run in runs:
-        rel = relevant_by_query.get(run.query_id, set())
+        rel = relevant_map.get(run.query_id, set())
         if not rel:
             continue
 
@@ -221,8 +205,8 @@ def run_rerank(
         # Score fusion: rerank score dominates, first-stage score breaks ties
         # and retains strong first-stage hits the reranker undervalues.
         if fusion_weight > 0 and first_stage_score_by_id:
-            fs_norm = normalize_scores(first_stage_score_by_id)
-            rr_norm = normalize_scores(rerank_score_by_id)
+            fs_norm = mm_normalize(first_stage_score_by_id)
+            rr_norm = mm_normalize(rerank_score_by_id)
             fused: dict[str, float] = {}
             for cid in pool_ids:
                 rr = rr_norm.get(cid, 0.0)

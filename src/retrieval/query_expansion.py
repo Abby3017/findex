@@ -127,20 +127,6 @@ class QueryExpander(ABC):
         ...
 
 
-class IdentityExpander(QueryExpander):
-    """No expansion; returns the query unchanged (useful as a null strategy)."""
-
-    name = "identity"
-
-    def __init__(self, cleaner: TextCleaner | None = None) -> None:
-        self.cleaner = cleaner
-
-    def expand(self, query_text: str, query_id: str | None = None) -> str:
-        if self.cleaner is not None:
-            return self.cleaner.clean(query_text)
-        return query_text
-
-
 class DeterministicExpander(QueryExpander):
     """Hand-curated expansion for FinDER entities and financial jargon.
 
@@ -198,7 +184,6 @@ class LLMKeywordExpander(QueryExpander):
         prompt: prompt template with `{query}` and `{query_id}` placeholders.
         cache_path: JSON file mapping query_id -> expanded query string.
             Existing entries are reused; new entries are written immediately.
-        max_keywords: requested number of keywords (soft cap for the LLM).
     """
 
     name = "llm_keywords"
@@ -225,12 +210,10 @@ class LLMKeywordExpander(QueryExpander):
         cleaner: TextCleaner | None = None,
         prompt: str = DEFAULT_PROMPT,
         cache_path: str | Path | None = None,
-        max_keywords: int = 12,
     ) -> None:
         self.llm = llm
         self.cleaner = cleaner
         self.prompt = prompt
-        self.max_keywords = max_keywords
         self.cache_path = Path(cache_path) if cache_path else None
         self._cache: dict[str, str] = {}
         if self.cache_path and self.cache_path.exists():
@@ -311,7 +294,6 @@ class HybridExpander(QueryExpander):
 
 
 EXPANDERS: dict[str, type[QueryExpander]] = {
-    "identity": IdentityExpander,
     "deterministic": DeterministicExpander,
     "llm_keywords": LLMKeywordExpander,
     "hybrid": HybridExpander,
@@ -327,13 +309,13 @@ def get_expander(
     """Factory for query expanders.
 
     Args:
-        name: "identity", "deterministic", "llm_keywords", or "hybrid".
+        name: "deterministic", "llm_keywords", or "hybrid".
+            ("identity" is not an expander class — callers skip expansion
+            entirely when the expander name is "identity".)
         cleaner: cleaner applied to expanded queries.
         llm: required for "llm_keywords" and "hybrid".
         cache_path: optional cache path for the LLM expander.
     """
-    if name == "identity":
-        return IdentityExpander(cleaner=cleaner)
     if name == "deterministic":
         return DeterministicExpander(cleaner=cleaner)
     if name == "llm_keywords":

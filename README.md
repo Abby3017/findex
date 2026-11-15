@@ -127,7 +127,6 @@ uv run python -m src.run_finder_diagnostics \
   --dataset finder \
   --bm25-include-title \
   --expander deterministic \
-  --fusion combsum \
   --combsum-alpha 0.20
 
 # Run with HyDE (requires OPEROUTER_API_KEY in environment)

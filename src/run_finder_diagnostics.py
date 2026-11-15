@@ -323,12 +323,6 @@ def main() -> None:
         help="cache file for LLM keyword expansion (required for llm_keywords/hybrid)",
     )
     parser.add_argument(
-        "--fusion",
-        default="rrf",
-        choices=["rrf", "combsum"],
-        help="fusion method for the dense+BM25 hybrid ranking",
-    )
-    parser.add_argument(
         "--combsum-alpha",
         type=float,
         default=0.15,

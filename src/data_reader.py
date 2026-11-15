@@ -77,16 +77,11 @@ def load_dataset(name: str, data_dir: str | Path = DATA_DIR) -> Dataset:
     )
 
 
-def load_all_datasets(data_dir: str | Path = DATA_DIR) -> dict[str, Dataset]:
-    """Load every dataset (corpus + queries + qrels) at once."""
-    return {name: load_dataset(name, data_dir) for name in sorted(DATASETS)}
-
 def _main(argv: list[str]) -> None:
     rows = []
     for name in (argv or sorted(DATASETS)):
         ds = load_dataset(name)
         rows.append({"dataset": name, "corpus": len(ds.corpus), "queries": len(ds.queries), "qrels": len(ds.qrels)})
-    import pdb; pdb.set_trace()
     print(pd.DataFrame(rows).to_string(index=False))
 
 

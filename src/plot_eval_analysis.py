@@ -33,9 +33,7 @@ COLORS = {"none": "#4c72b0", "cross_encoder": "#c44e52"}
 
 
 def load(path: str | Path) -> pd.DataFrame:
-    df = pd.read_csv(path)
-    df["config"] = df["config"].replace({"cross_encoder": "cross_encoder"})
-    return df
+    return pd.read_csv(path)
 
 
 def fig_benchmark_bars(df: pd.DataFrame, out: Path, eval_k: int = 10) -> None:

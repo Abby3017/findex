@@ -27,6 +27,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.data_reader import Dataset, load_dataset
+from src.diagnostics.retrieval_runs import relevant_by_query
 from src.evaluate import ndcg_at_k, recall_at_k
 from src.retrieval.cleaning import get_cleaner
 from src.retrieval.indexing import BaseIndexer, DenseIndexer, KeywordIndexer
@@ -57,12 +58,7 @@ def run_config(
         if reranker_name != "none"
         else get_reranker("none")
     )
-    relevant_by_query = (
-        ds.qrels[ds.qrels["score"] == 1]
-        .groupby("query_id")["corpus_id"]
-        .apply(set)
-        .to_dict()
-    )
+    relevant_map = relevant_by_query(ds)
 
     rows: list[dict] = []
     for query in ds.queries:
@@ -76,7 +72,7 @@ def run_config(
         else:
             retrieved = pool[:eval_k]
 
-        relevant = relevant_by_query.get(query.id_, set())
+        relevant = relevant_map.get(query.id_, set())
         if not relevant:
             continue  # no released labels for this query -> not locally evaluable
 

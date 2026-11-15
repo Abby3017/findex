@@ -103,57 +103,40 @@ class CrossEncoderReranker(BaseReranker):
             text, add_special_tokens=False, truncation=False
         )
 
-    def _maxp_score(self, query: str, text: str) -> float:
-        """Score a passage with sliding-window MaxP.
+    def _window_texts(self, query: str, text: str) -> list[str]:
+        """Window texts to score for one passage under MaxP.
 
-        Reserves 64 tokens for the query + special tokens, then slides
-        windows of `maxp_window` passage tokens across the text. The maximum
-        window score is the passage score.
+        A 512-position model cannot see a whole long passage, so we slide a
+        window of `maxp_window` passage tokens across the text (shrunk to the
+        budget left after the query). The caller scores every window in ONE
+        batched predict call and keeps the maximum per passage.
         """
         query_ids = self._tokenize(query)
-        # Reserve tokens for query + CLS/SEP/Sep. A 512-limit model can
-        # usually accept ~440 passage tokens after a short query; we keep a
-        # conservative budget of max_length - len(query_ids) - 4.
+        # Reserve tokens for query + CLS/SEP. A 512-limit model can usually
+        # accept ~440 passage tokens after a short query.
         budget = self.max_length - len(query_ids) - 4
         window_size = min(self.maxp_window, budget)
         if window_size <= 0:
-            # Query is too long; fall back to standard single-window scoring.
-            pairs = [(query, text)]
-            return float(self.model.predict(pairs, convert_to_numpy=True)[0])
-
+            return [text]  # query too long: single truncated-window scoring
         passage_ids = self._tokenize(text)[: self.maxp_max_tokens]
         if len(passage_ids) <= window_size:
-            pairs = [(query, text)]
-            return float(self.model.predict(pairs, convert_to_numpy=True)[0])
+            return [text]  # passage fits in one window
 
-        tokenizer = self.model.tokenizer
-        best_score = -float("inf")
-        # Slide windows and score each.
+        decode = self.model.tokenizer.decode
+        windows: list[str] = []
         start = 0
         while start + window_size <= len(passage_ids):
-            window_ids = passage_ids[start : start + window_size]
-            window_text = tokenizer.decode(window_ids, skip_special_tokens=True)
-            score = float(
-                self.model.predict(
-                    [(query, window_text)], convert_to_numpy=True
-                )[0]
+            windows.append(
+                decode(passage_ids[start : start + window_size], skip_special_tokens=True)
             )
-            if score > best_score:
-                best_score = score
             start += self.maxp_stride
             # Always include the final tail window if it would be skipped.
             if start + window_size > len(passage_ids) and start < len(passage_ids):
-                tail_ids = passage_ids[-window_size:]
-                tail_text = tokenizer.decode(tail_ids, skip_special_tokens=True)
-                tail_score = float(
-                    self.model.predict(
-                        [(query, tail_text)], convert_to_numpy=True
-                    )[0]
+                windows.append(
+                    decode(passage_ids[-window_size:], skip_special_tokens=True)
                 )
-                if tail_score > best_score:
-                    best_score = tail_score
                 break
-        return best_score
+        return windows
 
     def rerank(
         self,
@@ -164,9 +147,21 @@ class CrossEncoderReranker(BaseReranker):
         if not candidates:
             return []
         if self.maxp_window > 0:
-            scores = [
-                self._maxp_score(query, text) for _, text in candidates
+            # Batch ALL windows of ALL candidates into one predict call.
+            windows_per_candidate = [
+                self._window_texts(query, text) for _, text in candidates
             ]
+            flat = [
+                w for windows in windows_per_candidate for w in windows
+            ]
+            flat_scores = self.model.predict(
+                [(query, w) for w in flat], convert_to_numpy=True
+            )
+            scores: list[float] = []
+            i = 0
+            for windows in windows_per_candidate:
+                scores.append(float(max(flat_scores[i : i + len(windows)])))
+                i += len(windows)
         else:
             pairs = [(query, text) for _, text in candidates]
             scores = self.model.predict(pairs, convert_to_numpy=True)

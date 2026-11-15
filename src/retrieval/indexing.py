@@ -16,8 +16,10 @@ Usage:
 """
 
 
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from llama_index.core import StorageContext, VectorStoreIndex, load_index_from_storage
 from llama_index.core.schema import Document, TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -29,7 +31,11 @@ try:
 except ImportError:  # pragma: no cover - rank_bm25 is an optional dependency
     BM25Okapi = None
 
-CACHE_FOLDER = "/Users/abhi/Projects/Ml/rag/financeRag/embedding/"
+# .env is the config file for machine-specific paths (EMBEDDING_CACHE_DIR).
+load_dotenv()
+CACHE_FOLDER = os.environ.get("EMBEDDING_CACHE_DIR") or str(
+    Path(__file__).resolve().parents[2] / "embedding"
+)
 
 class BaseIndexer:
     """Build a retriever over a corpus and (optionally) persist/load it.

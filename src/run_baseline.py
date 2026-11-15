@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from src.data_reader import load_dataset
 from src.evaluate import evaluate
@@ -55,7 +56,11 @@ def main() -> None:
 
     cleaner = get_cleaner(args.cleaner)
     indexer = DenseIndexer(model_name=args.model, cleaner=cleaner)
-    indexer.build(ds.corpus, persist_dir=args.persist_dir)
+    persist = Path(args.persist_dir) if args.persist_dir else None
+    if persist is not None and (persist / "default__vector_store.json").exists():
+        indexer.load(persist)  # reuse the persisted index, no re-embedding
+    else:
+        indexer.build(ds.corpus, persist_dir=args.persist_dir)
 
     # id -> cleaned text, so the reranker scores passages identical to what
     # was indexed (consistent with first-stage retrieval).
