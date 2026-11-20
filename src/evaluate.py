@@ -66,3 +66,28 @@ def evaluate(qrels: pd.DataFrame, retrieved: dict[str, list[str]], k: int = 10) 
         f"recall@{k}": sum(recalls) / len(recalls) if recalls else 0.0,
         f"mrr@{k}": sum(mrrs) / len(mrrs) if mrrs else 0.0,
     }
+
+
+def bootstrap_ci(
+    a: list[float], b: list[float], n: int = 1000, seed: int = 0, alpha: float = 0.05
+) -> dict:
+    """Paired bootstrap of mean(b) - mean(a) over queries.
+
+    `a` and `b` are per-query scores of two systems on the SAME queries, in the
+    same order. Returns the observed mean difference and the (1-alpha)
+    percentile CI; the CI excluding 0 is the significance criterion in the task
+    plan.
+    """
+    import random
+
+    if len(a) != len(b):
+        raise ValueError("a and b must be paired (same length)")
+    if not a:
+        return {"delta": 0.0, "lo": 0.0, "hi": 0.0, "n_queries": 0}
+    diffs = [y - x for x, y in zip(a, b)]
+    rng = random.Random(seed)
+    m = len(diffs)
+    means = sorted(sum(diffs[rng.randrange(m)] for _ in range(m)) / m for _ in range(n))
+    lo = means[int(n * alpha / 2)]
+    hi = means[min(n - 1, int(n * (1 - alpha / 2)))]
+    return {"delta": sum(diffs) / m, "lo": lo, "hi": hi, "n_queries": m}
