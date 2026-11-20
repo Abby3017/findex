@@ -16,6 +16,7 @@ Usage:
 """
 
 
+import json
 import os
 from pathlib import Path
 
@@ -60,6 +61,46 @@ class BaseIndexer:
         raise NotImplementedError
 
 
+def resolve_device(device: str = "auto") -> str:
+    """Map "auto" to the best available torch device: cuda -> mps -> cpu."""
+    if device != "auto":
+        return device
+    import torch
+
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+INDEX_META_FILE = "index_meta.json"
+EMBEDDINGS_FILE = "embeddings.npy"
+IDS_FILE = "ids.json"
+
+
+def index_dir_for(
+    dataset: str,
+    indexer: str,
+    model: str | None = None,
+    max_length: int | None = None,
+    cleaner: str = "trim",
+    root: str | Path = "indexes",
+) -> Path:
+    """Model-aware index path, e.g. indexes/finqa__dense__bge-m3__L2048__trim.
+
+    The model name MUST be in the path: otherwise two embedders share a folder
+    and one silently loads the other's (differently-sized) vectors.
+    """
+    parts = [dataset, indexer]
+    if model:
+        parts.append(model.split("/")[-1])
+    if max_length:
+        parts.append(f"L{max_length}")
+    parts.append(cleaner)
+    return Path(root) / "__".join(parts)
+
+
 class DenseIndexer(BaseIndexer):
     """Dense retrieval with HuggingFace embeddings + SimpleVectorStore.
 
@@ -71,6 +112,15 @@ class DenseIndexer(BaseIndexer):
             asymmetric retrieval BGE recommends
             "Represent this sentence for searching relevant passages: ".
             Default "" keeps the previous behaviour exactly.
+        max_length: embedder window in tokens. None = the model's own limit
+            (8192 for bge-m3 - pass 2048 explicitly to bound memory/time).
+        embed_batch_size: texts per forward pass (large batches are NOT
+            faster at 2048 tokens; tune per device).
+        device: "auto" (cuda -> mps -> cpu) | "cuda" | "mps" | "cpu".
+        fp16: load the model in float16 (needed for speed on a Colab T4).
+        persist_format: "llama" (LlamaIndex JSON store, legacy default) or
+            "npy" (embeddings.npy float16 + ids.json: ~10x smaller, quick to
+            sync through Drive). `load()` auto-detects either.
     """
 
     name = "dense"
@@ -80,16 +130,77 @@ class DenseIndexer(BaseIndexer):
         model_name: str = "BAAI/bge-base-en-v1.5",
         cleaner: TextCleaner | None = None,
         query_instruction: str = "",
+        max_length: int | None = None,
+        embed_batch_size: int = 10,
+        device: str = "auto",
+        fp16: bool = False,
+        persist_format: str = "llama",
     ) -> None:
         super().__init__(cleaner)
+        if persist_format not in ("llama", "npy"):
+            raise ValueError(f"persist_format must be 'llama' or 'npy', got {persist_format!r}")
+        self.model_name = model_name
         self.query_instruction = query_instruction
-        self.embed_model = HuggingFaceEmbedding(model_name=model_name, normalize=True,
-                                                cache_folder=CACHE_FOLDER,
-                                                show_progress_bar=True,
-                                                device='mps')
-        self._index: VectorStoreIndex | None = None
+        self.persist_format = persist_format
+        self.device = resolve_device(device)
+        extra: dict = {}
+        if fp16:
+            import torch
 
-    def build(self, documents: list[Document], persist_dir: str | Path | None = None) -> None:
+            extra["model_kwargs"] = {"torch_dtype": torch.float16}
+        self.embed_model = HuggingFaceEmbedding(
+            model_name=model_name,
+            normalize=True,
+            cache_folder=CACHE_FOLDER,
+            show_progress_bar=True,
+            device=self.device,
+            max_length=max_length,
+            embed_batch_size=embed_batch_size,
+            **extra,
+        )
+        # Effective window (None resolves to the model's own limit).
+        self.max_length = self.embed_model.max_length
+        self._index: VectorStoreIndex | None = None
+        self._embeddings = None  # (n, d) float32, kept for export
+        self._ids: list[str] = []
+
+    # -- persistence metadata ------------------------------------------------
+    def _meta(self, n_nodes: int, embed_dim: int) -> dict:
+        from datetime import datetime, timezone
+
+        return {
+            "model_name": self.model_name,
+            "max_length": self.max_length,
+            "cleaner": self.cleaner.name,
+            "embed_dim": embed_dim,
+            "n_nodes": n_nodes,
+            "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+
+    def _check_meta(self, persist_dir: Path) -> None:
+        """Fail loudly if the persisted index was built with other settings.
+
+        A 768-d BGE-base index queried with 1024-d M3 vectors is a silent,
+        catastrophic bug; a different max_length/cleaner silently changes
+        what was embedded.
+        """
+        path = persist_dir / INDEX_META_FILE
+        if not path.exists():
+            return  # legacy index without metadata: cannot verify
+        meta = json.loads(path.read_text())
+        want = {
+            "model_name": self.model_name,
+            "max_length": self.max_length,
+            "cleaner": self.cleaner.name,
+        }
+        bad = {k: (meta.get(k), v) for k, v in want.items() if meta.get(k) != v}
+        if bad:
+            raise ValueError(
+                f"Index at {persist_dir} does not match this indexer "
+                f"(persisted, requested): {bad}"
+            )
+
+    def _unique_nodes(self, documents: list[Document]) -> list[TextNode]:
         # One node per chunk, keyed by corpus_id. Duplicate ids (e.g. some
         # FinDER chunks) are collapsed to the first occurrence.
         nodes: list[TextNode] = []
@@ -105,13 +216,80 @@ class DenseIndexer(BaseIndexer):
                     metadata=doc.metadata,
                 )
             )
+        return nodes
+
+    def build(self, documents: list[Document], persist_dir: str | Path | None = None) -> None:
+        import numpy as np
+
+        nodes = self._unique_nodes(documents)
+        # Longest-first: LlamaIndex embeds in insertion order, so sorting by
+        # length cuts padding waste (large at 2048 tokens) and surfaces an
+        # OOM immediately. Retrieval is order-independent.
+        nodes.sort(key=lambda n: len(n.text), reverse=True)
         self._index = VectorStoreIndex(
             nodes=nodes, embed_model=self.embed_model, show_progress=True
         )
+        emb = self._index.vector_store.data.embedding_dict
+        self._ids = [n.node_id for n in nodes]
+        self._embeddings = np.asarray([emb[i] for i in self._ids], dtype=np.float32)
         if persist_dir is not None:
-            self._index.storage_context.persist(str(persist_dir))
+            self._persist(Path(persist_dir))
 
-    def load(self, persist_dir: str | Path) -> None:
+    def _persist(self, persist_dir: Path) -> None:
+        persist_dir.mkdir(parents=True, exist_ok=True)
+        if self.persist_format == "npy":
+            self.export_embeddings(persist_dir)
+        else:
+            self._index.storage_context.persist(str(persist_dir))
+        meta = self._meta(len(self._ids), int(self._embeddings.shape[1]))
+        (persist_dir / INDEX_META_FILE).write_text(json.dumps(meta, indent=2))
+
+    def export_embeddings(self, path: str | Path) -> None:
+        """Write embeddings.npy (float16) + ids.json for use on another machine."""
+        if self._embeddings is None:
+            raise RuntimeError("Nothing to export: build() or load() an npy index first.")
+        import numpy as np
+
+        path = Path(path)
+        path.mkdir(parents=True, exist_ok=True)
+        np.save(path / EMBEDDINGS_FILE, self._embeddings.astype(np.float16))
+        (path / IDS_FILE).write_text(json.dumps(self._ids))
+
+    def load_from_embeddings(self, path: str | Path, documents: list[Document]) -> None:
+        """Rebuild the index from exported vectors without re-embedding.
+
+        `documents` supplies node text/metadata; vectors are matched by id.
+        """
+        import numpy as np
+
+        path = Path(path)
+        self._check_meta(path)
+        vectors = np.load(path / EMBEDDINGS_FILE).astype(np.float32)
+        ids = json.loads((path / IDS_FILE).read_text())
+        by_id = {n.node_id: n for n in self._unique_nodes(documents)}
+        missing = [i for i in ids if i not in by_id]
+        if missing:
+            raise ValueError(
+                f"{len(missing)} persisted ids not in the supplied corpus "
+                f"(e.g. {missing[:3]}) - wrong dataset?"
+            )
+        nodes = []
+        for cid, vec in zip(ids, vectors):
+            node = by_id[cid]
+            node.embedding = vec.tolist()
+            nodes.append(node)
+        # Nodes already carry embeddings, so LlamaIndex does not re-embed.
+        self._index = VectorStoreIndex(nodes=nodes, embed_model=self.embed_model)
+        self._embeddings, self._ids = vectors, ids
+
+    def load(self, persist_dir: str | Path, documents: list[Document] | None = None) -> None:
+        persist_dir = Path(persist_dir)
+        if (persist_dir / EMBEDDINGS_FILE).exists():
+            if documents is None:
+                raise ValueError("Loading an npy index requires `documents` (node text).")
+            self.load_from_embeddings(persist_dir, documents)
+            return
+        self._check_meta(persist_dir)
         storage_context = StorageContext.from_defaults(persist_dir=str(persist_dir))
         self._index = load_index_from_storage(storage_context, embed_model=self.embed_model)
 
