@@ -81,16 +81,26 @@ class CrossEncoderReranker(BaseReranker):
         self,
         model_name: str = "BAAI/bge-reranker-base",
         max_length: int = 512,
-        device: str = "mps",
+        device: str = "auto",
         maxp_window: int = 0,
         maxp_stride: int = 256,
         maxp_max_tokens: int = 2048,
+        batch_size: int = 32,
+        fp16: bool = False,
     ) -> None:
         from sentence_transformers import CrossEncoder
 
+        from src.retrieval.indexing import resolve_device
+
+        self.model_name = model_name
+        self.device = resolve_device(device)
         self.model = CrossEncoder(
-            model_name, max_length=max_length, device=device
+            model_name, max_length=max_length, device=self.device
         )
+        if fp16:
+            self.model.model.half()
+        # sentence-transformers' default (32) is far too large at 2048 tokens.
+        self.batch_size = batch_size
         self.max_length = max_length
         self.maxp_window = maxp_window
         self.maxp_stride = maxp_stride
@@ -138,6 +148,34 @@ class CrossEncoderReranker(BaseReranker):
                 break
         return windows
 
+    def score_pairs(self, pairs: list[tuple[str, str]]) -> list[float]:
+        """Score (query, text) pairs; sentence-transformers sorts by length
+        internally, so padding waste stays low at long windows."""
+        if not pairs:
+            return []
+        scores = self.model.predict(
+            pairs, convert_to_numpy=True, batch_size=self.batch_size
+        )
+        return [float(s) for s in scores]
+
+    def score_candidates(self, query: str, texts: list[str]) -> list[float]:
+        """Relevance score per candidate text (MaxP-aware). Pure scoring, so
+        callers can cache scores keyed by (model, max_length, query, doc)."""
+        if not texts:
+            return []
+        if self.maxp_window > 0:
+            # Batch ALL windows of ALL candidates into one predict call.
+            windows_per_candidate = [self._window_texts(query, t) for t in texts]
+            flat = [w for windows in windows_per_candidate for w in windows]
+            flat_scores = self.score_pairs([(query, w) for w in flat])
+            scores: list[float] = []
+            i = 0
+            for windows in windows_per_candidate:
+                scores.append(max(flat_scores[i : i + len(windows)]))
+                i += len(windows)
+            return scores
+        return self.score_pairs([(query, t) for t in texts])
+
     def rerank(
         self,
         query: str,
@@ -146,25 +184,7 @@ class CrossEncoderReranker(BaseReranker):
     ) -> list[tuple[str, float]]:
         if not candidates:
             return []
-        if self.maxp_window > 0:
-            # Batch ALL windows of ALL candidates into one predict call.
-            windows_per_candidate = [
-                self._window_texts(query, text) for _, text in candidates
-            ]
-            flat = [
-                w for windows in windows_per_candidate for w in windows
-            ]
-            flat_scores = self.model.predict(
-                [(query, w) for w in flat], convert_to_numpy=True
-            )
-            scores: list[float] = []
-            i = 0
-            for windows in windows_per_candidate:
-                scores.append(float(max(flat_scores[i : i + len(windows)])))
-                i += len(windows)
-        else:
-            pairs = [(query, text) for _, text in candidates]
-            scores = self.model.predict(pairs, convert_to_numpy=True)
+        scores =self.score_candidates(query, [text for _, text in candidates])
         ranked = sorted(
             zip((cid for cid, _ in candidates), scores),
             key=lambda x: float(x[1]),
