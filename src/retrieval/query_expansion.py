@@ -105,6 +105,31 @@ FINANCIAL_JARGON: dict[str, str] = {
 }
 
 
+_TICKER = re.compile(r"^[A-Z]{1,5}(?:\.[A-Z])?$")
+# Generic words inside ENTITY_ALIASES names that must not trigger a ticker alone.
+_NAME_STOPWORDS = {"inc.", "plc", "group", "air", "lines", "home", "platforms", "chase"}
+
+
+def reverse_aliases(aliases: dict[str, str]) -> dict[str, str]:
+    """Company-name word -> ticker(s), derived from ENTITY_ALIASES.
+
+    "Coupang" -> "CPNG", "Google" -> "GOOGL", "Berkshire" -> "BRK.A BRK.B",
+    "Apple" -> "AAPL" (the APPL typo entry points at its real ticker).
+    shortcut: single name words only ("Depot" stands in for "Home Depot"),
+    switch to phrase matching if a generic word starts firing on other companies.
+    """
+    out: dict[str, str] = {}
+    for key, value in aliases.items():
+        tokens = value.split()
+        tickers = " ".join(t for t in tokens if _TICKER.match(t)) or key
+        for tok in tokens:
+            if (_TICKER.match(tok) or len(tok) < 3 or tok.lower() in _NAME_STOPWORDS
+                    or tok.lower() == key.lower()):
+                continue
+            out.setdefault(tok, tickers)
+    return out
+
+
 def _make_pattern(term: str) -> re.Pattern:
     """Build a case-insensitive regex that matches `term` as a word.
 
@@ -142,6 +167,7 @@ class DeterministicExpander(QueryExpander):
         cleaner: TextCleaner | None = None,
         entity_aliases: dict[str, str] | None = None,
         jargon: dict[str, str] | None = None,
+        reverse_tickers: bool = False,
     ) -> None:
         self.cleaner = cleaner
         self.entity_aliases = entity_aliases or ENTITY_ALIASES
@@ -150,6 +176,11 @@ class DeterministicExpander(QueryExpander):
             k: _make_pattern(k) for k in self.entity_aliases
         }
         self._jargon_patterns = {k: _make_pattern(k) for k in self.jargon}
+        # Name -> ticker direction (off by default so earlier runs reproduce).
+        self._reverse = (
+            {name: (_make_pattern(name), t) for name, t in reverse_aliases(self.entity_aliases).items()}
+            if reverse_tickers else {}
+        )
 
     def expand(self, query_text: str, query_id: str | None = None) -> str:
         additions: list[str] = []
@@ -159,6 +190,12 @@ class DeterministicExpander(QueryExpander):
         for term, pattern in self._jargon_patterns.items():
             if pattern.search(query_text):
                 additions.append(self.jargon[term])
+        for pattern, tickers in self._reverse.values():
+            if pattern.search(query_text):
+                present = f"{query_text} {' '.join(additions)}"
+                new = [t for t in tickers.split() if not _make_pattern(t).search(present)]
+                if new:
+                    additions.append(" ".join(new))
         expanded = query_text
         if additions:
             expanded = f"{query_text} {' '.join(additions)}"
@@ -305,6 +342,7 @@ def get_expander(
     cleaner: TextCleaner | None = None,
     llm=None,
     cache_path: str | Path | None = None,
+    reverse_tickers: bool = False,
 ) -> QueryExpander:
     """Factory for query expanders.
 
@@ -315,9 +353,10 @@ def get_expander(
         cleaner: cleaner applied to expanded queries.
         llm: required for "llm_keywords" and "hybrid".
         cache_path: optional cache path for the LLM expander.
+        reverse_tickers: deterministic only; also add the ticker for company names.
     """
     if name == "deterministic":
-        return DeterministicExpander(cleaner=cleaner)
+        return DeterministicExpander(cleaner=cleaner, reverse_tickers=reverse_tickers)
     if name in ("auto", "auto_alias", "auto_abbr"):
         from src.retrieval.auto_expansion import load_auto_expander
 

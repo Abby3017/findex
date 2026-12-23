@@ -224,3 +224,94 @@ class KeywordIndexer(BaseIndexer):
         scores = self._bm25.get_scores(self._tokenize(query))
         ranked = sorted(range(len(self._ids)), key=lambda i: scores[i], reverse=True)[:top_k]
         return [(self._ids[i], float(scores[i])) for i in ranked if scores[i] > 0]
+
+
+SPLADE_MODEL = "opensearch-project/opensearch-neural-sparse-encoding-v2-distill"
+
+
+def _to_csr(t):
+    """torch sparse COO (n, vocab) -> scipy CSR on CPU."""
+    from scipy.sparse import csr_matrix
+
+    t = t.coalesce().cpu()
+    rows, cols = t.indices().numpy()
+    return csr_matrix((t.values().float().numpy(), (rows, cols)), shape=tuple(t.shape))
+
+
+class SpladeIndexer(BaseIndexer):
+    """Learned sparse retrieval (SPLADE-style) via sentence-transformers SparseEncoder.
+
+    Same contract as KeywordIndexer(include_title=True): one entry per
+    corpus_id, text = "title\\ntext". Score = dot product of the sparse
+    query and document vectors (scipy CSR, brute force; no vector DB).
+    shortcut: brute-force CSR dot product over the whole corpus, fine for ~14k
+    chunks; move to an inverted index if a corpus gets into the millions.
+    """
+
+    name = "splade"
+
+    def __init__(
+        self,
+        model_name: str = SPLADE_MODEL,
+        cleaner: TextCleaner | None = None,
+        batch_size: int = 16,
+    ) -> None:
+        super().__init__(cleaner)
+        import torch
+        from sentence_transformers import SparseEncoder
+
+        device = "mps" if torch.backends.mps.is_available() else "cpu"
+        self.model = SparseEncoder(model_name, device=device, cache_folder=CACHE_FOLDER)
+        self.batch_size = batch_size
+        self._ids: list[str] = []
+        self._matrix = None
+        self.n_truncated = 0
+
+    def build(self, documents: list[Document], persist_dir: str | Path | None = None) -> None:
+        texts: list[str] = []
+        seen: set[str] = set()
+        for doc in documents:
+            if doc.id_ in seen:
+                continue
+            seen.add(doc.id_)
+            self._ids.append(doc.id_)
+            text = self.cleaner.clean(doc.text)
+            title = self.cleaner.clean(doc.metadata.get("title", ""))
+            texts.append(f"{title}\n{text}" if title else text)
+        lengths = [len(ids) for ids in self.model.tokenizer(texts)["input_ids"]]
+        self.n_truncated = sum(n > self.model.max_seq_length for n in lengths)
+        print(f"SPLADE: {self.n_truncated}/{len(texts)} passages exceed "
+              f"{self.model.max_seq_length} tokens and are truncated")
+        self._matrix = _to_csr(self.model.encode_document(
+            texts, batch_size=self.batch_size, show_progress_bar=True
+        ))
+        if persist_dir is not None:
+            import json
+            from scipy.sparse import save_npz
+
+            path = Path(persist_dir)
+            path.mkdir(parents=True, exist_ok=True)
+            save_npz(path / "splade_matrix.npz", self._matrix)
+            (path / "splade_index.json").write_text(json.dumps({
+                "ids": self._ids,
+                "max_seq_length": self.model.max_seq_length,
+                "n_truncated": self.n_truncated,
+            }))
+
+    def load(self, persist_dir: str | Path) -> None:
+        import json
+        from scipy.sparse import load_npz
+
+        path = Path(persist_dir)
+        state = json.loads((path / "splade_index.json").read_text())
+        self._ids = state["ids"]
+        self.n_truncated = state["n_truncated"]
+        self._matrix = load_npz(path / "splade_matrix.npz")
+
+    def retrieve(self, query: str, top_k: int = 100) -> list[tuple[str, float]]:
+        if self._matrix is None:
+            raise RuntimeError("Index not built or loaded. Call build() or load() first.")
+        q = _to_csr(self.model.encode_query([query]))
+        scores = (self._matrix @ q.T).toarray().ravel()
+        ranked = sorted(range(len(self._ids)), key=lambda i: scores[i], reverse=True)[:top_k]
+        return [(self._ids[i], float(scores[i])) for i in ranked if scores[i] > 0]

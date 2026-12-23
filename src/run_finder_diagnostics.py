@@ -33,6 +33,7 @@ from src.diagnostics import coverage, failure_records
 from src.diagnostics.fusion import RRF_K
 from src.diagnostics.retrieval_runs import (
     DENSE_MODEL,
+    SPLADE_MODEL,
     TOP_K,
     relevant_by_query,
     run_retrieval,
@@ -334,6 +335,22 @@ def main() -> None:
         default=None,
         help="retrieve this many candidates per retriever before fusion (default=top-k)",
     )
+    parser.add_argument(
+        "--sparse",
+        default="bm25",
+        choices=["bm25", "splade"],
+        help="sparse retriever fused with dense (splade always indexes title + text)",
+    )
+    parser.add_argument(
+        "--splade-model",
+        default=SPLADE_MODEL,
+        help="HuggingFace id of the SPLADE model (with --sparse splade)",
+    )
+    parser.add_argument(
+        "--reverse-tickers",
+        action="store_true",
+        help="deterministic expander also adds the ticker for company names (Coupang -> CPNG)",
+    )
     args = parser.parse_args()
 
     # Load .env (e.g. OPEROUTER_API_KEY for HyDE) before any LLM construction.
@@ -347,7 +364,13 @@ def main() -> None:
         suffix = ""
     title_suffix = "_title" if args.bm25_include_title else ""
     dense_index_dir = args.dense_index_dir or f"indexes/{args.dataset}{suffix}"
-    bm25_index_dir = args.bm25_index_dir or f"indexes/{args.dataset}{suffix}_keyword{title_suffix}"
+    # Model name in the dir so indexes of different SPLADE models never collide.
+    sparse_dir = (
+        f"_splade_{args.splade_model.split('/')[-1]}"
+        if args.sparse == "splade"
+        else f"_keyword{title_suffix}"
+    )
+    bm25_index_dir = args.bm25_index_dir or f"indexes/{args.dataset}{suffix}{sparse_dir}"
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -367,6 +390,9 @@ def main() -> None:
         expansion_cache_path=args.expansion_cache,
         bm25_include_title=args.bm25_include_title,
         top_k_pool=args.top_k_pool,
+        sparse=args.sparse,
+        sparse_model=args.splade_model,
+        reverse_tickers=args.reverse_tickers,
     )
     ds = load_dataset(args.dataset)
     relevant = relevant_by_query(ds)

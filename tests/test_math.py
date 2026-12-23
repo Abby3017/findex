@@ -224,3 +224,34 @@ def test_deterministic_expander_jargon():
     assert "Adobe" in out
     assert "treasury stock" in out
 
+
+
+def test_reverse_tickers_off_by_default_and_name_adds_ticker():
+    trim = get_cleaner("trim")
+    assert DeterministicExpander(cleaner=trim).expand("Coupang leases") == "Coupang leases"
+    exp = DeterministicExpander(cleaner=trim, reverse_tickers=True)
+    assert exp.expand("Coupang leases") == "Coupang leases CPNG"
+    assert exp.expand("Who runs berkshire").endswith("BRK.A BRK.B")
+    # P&G maps via two name words; the ticker is added once.
+    assert exp.expand("Procter & Gamble dividends") == "Procter & Gamble dividends PG"
+    # Ticker already in the query: nothing extra beyond the forward expansion.
+    assert exp.expand("CPNG leases") == DeterministicExpander(cleaner=trim).expand("CPNG leases")
+
+
+# ---------------------------------------------------------- SPLADE scoring
+
+def test_splade_retrieve_is_sparse_dot_product():
+    import torch
+    from scipy.sparse import csr_matrix
+
+    from src.retrieval.indexing import SpladeIndexer
+
+    class _Stub:  # query vector: term0=2, term2=1
+        def encode_query(self, _):
+            return torch.tensor([[2.0, 0.0, 1.0]]).to_sparse()
+
+    idx = SpladeIndexer.__new__(SpladeIndexer)  # skip model download
+    idx.model, idx._ids = _Stub(), ["a", "b", "c"]
+    idx._matrix = csr_matrix([[1.0, 0, 0], [0, 5.0, 0], [1.0, 0, 3.0]])
+    # a = 2*1 = 2, b = 0 (dropped), c = 2*1 + 1*3 = 5
+    assert idx.retrieve("q", top_k=10) == [("c", 5.0), ("a", 2.0)]
