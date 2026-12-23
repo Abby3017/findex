@@ -314,7 +314,7 @@ def main() -> None:
     parser.add_argument(
         "--expander",
         default="identity",
-        choices=["identity", "deterministic", "llm_keywords", "hybrid"],
+        choices=["identity", "deterministic", "auto", "auto_alias", "auto_abbr", "llm_keywords", "hybrid"],
         help="query expansion strategy applied to BOTH dense and BM25",
     )
     parser.add_argument(

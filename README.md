@@ -4,6 +4,17 @@ A modular, evaluation-driven Information Retrieval (IR) system built for **Task 
 
 > **Experimentation Showcase & Results:** For a complete overview of our engineering methodology, failure diagnostics, controlled ablations, negative results, and final benchmark numbers, start at **[`analysis/result.md`](analysis/result.md)**.
 
+### Headline Results
+
+| Result | Value |
+|---|---|
+| FinDER nDCG@10, baseline → engineered pipeline (110M models) | 0.341 → **0.574** (+68%); 0.635 with per-query oracle gate |
+| Large-model dense retrieval (`bge-m3@2048`), macro over all 7 datasets | 0.403 → **0.468** nDCG@10 |
+| Table-heavy datasets + `bge-reranker-v2-m3@2048` (FinQA / ConvFinQA) | +16 / +21 pp nDCG@10 over first stage |
+| Same reranker on passage datasets | **Hurts** (−4 to −10 pp) → rerank is gated per dataset family |
+
+Key lesson from the large-model benchmark ([`analysis/07`](analysis/07_long_context_embedders_and_rerankers.md)): embedding gains come mostly from the *model*, table-dataset reranking gains come from the *context window*, and the next ceiling is candidate depth (top-30 reranked), not the reranker.
+
 ---
 
 ## 1. System Architecture
@@ -39,7 +50,11 @@ financeRag/
 │   ├── 03_preprocessing_and_representation_ablations.md
 │   ├── 04_query_expansion_and_hyde.md
 │   ├── 05_hybrid_fusion_and_reranking_pipeline.md
-│   └── 06_long_context_maxp_and_validation_gating.md
+│   ├── 06_long_context_maxp_and_validation_gating.md
+│   ├── 07_long_context_embedders_and_rerankers.md   # bge-m3 / reranker-v2-m3 on all 7 datasets
+│   ├── artifacts/long_context/          # raw benchmark outputs (per-query CSV, cost, env, report)
+│   ├── figures/long_context/            # figures + paired-bootstrap table for doc 07
+│   └── phoenix_tracing.md               # Phoenix local tracing: usage, storage, viewing, model-swap results
 ├── src/
 │   ├── data_reader.py                   # Typed dataset & JSONL/TSV loaders via LlamaIndex
 │   ├── evaluate.py                      # nDCG@k, Recall@k, MRR@k & evaluation harness
@@ -58,8 +73,10 @@ financeRag/
 │   ├── run_benchmark.py                 # CLI: multi-dataset passage retrieval benchmark sweep
 │   ├── run_finder_diagnostics.py        # CLI: Stage-1 hybrid fusion, expansion & coverage diagnostics
 │   ├── run_finder_rerank.py             # CLI: Stage-2 title-aware reranking, MaxP & validation gating
+│   ├── run_phoenix_eval.py              # CLI: Phoenix tracing + per-query qrels evaluation (local UI)
 │   ├── run_experiment_comparison.py     # CLI: side-by-side comparison table across diagnostic runs
-│   └── plot_eval_analysis.py            # CLI: diagnostic visualizations & failure breakdowns
+│   ├── plot_eval_analysis.py            # CLI: diagnostic visualizations & failure breakdowns
+│   └── plot_long_context_analysis.py    # CLI: figures + paired stats for the large-model benchmark
 ├── task/
 │   └── task_finder.md                   # Diagnostic specification & failure taxonomy
 └── pyproject.toml                       # Project dependencies managed with uv (Python 3.14)
@@ -135,6 +152,26 @@ uv run python -m src.run_finder_diagnostics \
   --retriever hyde
 ```
 
+### 3.3b Phoenix Tracing & Per-Query Evaluation (`src.run_phoenix_eval`)
+
+Traces the dense stage with Arize Phoenix (one RETRIEVER span per query with
+its top-10 docs + scores, plus auto-captured embedding spans) and attaches
+qrels-based per-query nDCG@10 / recall@10 / hit annotations, viewable in the
+Phoenix UI. Everything is stored locally — see `docs/phoenix_tracing.md` for
+full usage, where data lives (`phoenix_data/phoenix.db`, gitignored), how to
+reopen the UI, and when to delete it:
+
+```bash
+# Any config; --expander llm_keywords --llm-model openai/gpt-6-luna for the
+# LLM variant (needs OPEROUTER_API_KEY; expansions are cached per query id)
+uv run python -m src.run_phoenix_eval --dataset finder --persist-dir indexes/finder \
+  [--expander deterministic|llm_keywords --llm-model openai/gpt-6-luna \
+   --expansion-cache results/finder_analysis/llm_expansion_gpt6luna/expanded_queries.json]
+
+# View traces + annotations in the local UI (spans persist between runs)
+PHOENIX_WORKING_DIR=phoenix_data uv run phoenix serve   # -> http://localhost:6006
+```
+
 ### 3.4 Stage-2 Context-Aware Reranking, MaxP & Validation Gating (`src.run_finder_rerank`)
 
 Rerank cached Stage-1 candidate pools (`dense`, `bm25`, `rrf`, or `combsum`) with title-aware candidate formatting, company/ticker filtering, MaxP sliding windows, and Stage-1 score interpolation:
@@ -172,3 +209,12 @@ All experimental results, architectural decisions, failure analyses, and step-by
 - **[04 — Query Expansion, Metadata Symmetry & HyDE](analysis/04_query_expansion_and_hyde.md)** — Title-aware BM25, HyDE (`gpt-4o-mini`), LLM keyword expansion failure modes, and deterministic entity/jargon expansion.
 - **[05 — Hybrid Score Fusion (CombSUM) & Context-Aware Reranking](analysis/05_hybrid_fusion_and_reranking_pipeline.md)** — Replacing equal-weight RRF with Min-Max CombSUM ($\alpha$ sweep), title-aware cross-encoder scoring, score interpolation ($\beta$ sweep), and company/ticker filtering.
 - **[06 — Long-Context MaxP Windowing, Cross-Dataset Transfer & Validation Gating](analysis/06_long_context_maxp_and_validation_gating.md)** — Overcoming the 512-token cross-encoder limit with MaxP (448/224), cross-dataset transfer, and validation gating.
+
+- **[07 — Large Embedder & Reranker Benchmark (BGE-M3 @ 2048, Reranker-v2-M3)](analysis/07_long_context_embedders_and_rerankers.md)** — Factorial model-vs-context study on all 7 datasets, paired-bootstrap CIs, failure budget, reranking ceiling and cost on a T4. Regenerate figures with `uv run python -m src.plot_long_context_analysis`. The benchmark runner itself lives on branch `worktree-long-context-colab`.
+
+## Improvements
+
+1. Using VectorIndexAutoRetriever to filter by metadata along with search query
+2. Using 2 cross-encoder, lighter one for first 50 and second expensive one for top 10.
+3. using different re -ranker for each corpora
+4. how to do table extraction -- keep text about table, keep col header for each row

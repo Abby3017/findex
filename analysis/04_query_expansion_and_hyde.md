@@ -26,6 +26,7 @@ We designed and evaluated **five experiments** across three distinct technical p
 | **Step 2: Deterministic Expansion** | Curated Entity/Jargon Map | **0.5714** | **0.9344** | **0.3767** | **0.6802** | **0.9708** | **0.9474** | **6** | **7** | **Adopted (Winner)** |
 | **LLM Expansion v1 (Loose)** | Generative Keywords | 0.5417 | 0.9128 | 0.3507 | **0.7148** | 0.9349 | 0.9232 | 8 | 16 | **Rejected** (Hallucinations) |
 | **LLM Expansion v2 (Strict)** | Generative Keywords | 0.5312 | 0.8932 | 0.3471 | 0.7122 | 0.9180 | 0.9089 | 10 | 18 | **Rejected** (Diluted Dense) |
+| **Auto Expansion (aliases + mined abbreviations)** | Automated Tables | n/a | 0.8419 | 0.3686 | 0.4596 | 0.8641 | 0.8159 | n/a | n/a | **Rejected** (no jargon coverage, see §6) |
 
 ---
 
@@ -138,6 +139,50 @@ Inspecting the actual LLM outputs explained the divergence between BM25 and Dens
 > In **sparse BM25**, adding a generic term like `"Financial Performance"` has low IDF weight and does not erase exact-match hits on high-IDF terms. In **dense bi-encoders**, however, every appended word shifts the single pooled 768-dimensional query vector toward the centroid of all words in the prompt. Appending 8 generic 10-K terms moves the query vector away from the precise target passage.
 >
 > **Decision:** Reject LLM keyword expansion; adopt **Deterministic Expansion (Step 2)** as our production Stage-1 query processor.
+
+---
+
+## 6. Experiment 3C: Can We Build the Expansion Automatically?
+
+The deterministic dictionary works, but built for only 20 companies in the test set. So we tried to replace it with two pieces that build themselves from the data.
+
+### What we did
+
+1. **Company names from the corpus tickers.** Every FinDER `corpus_id` starts with a ticker (`MSFT20230014` is Microsoft), which gives us 20 tickers without writing a list. We asked an LLM once (`openai/gpt-6-luna`) for the names each company goes by, and saved the answer as `alias_table.json`. For example, `GOOGL` maps to Alphabet and Google.
+2. **Abbreviations mined from the filings.** Filings often define their own shorthand, as in "capital expenditures (CapEx)". We scanned all 13,867 passages for that pattern, checked that the letters of the abbreviation match the words before it (a Schwartz-Hearst style check), and kept pairs we saw at least 3 times. That gave 35 entries, such as `pcaob` and `gdpr`.
+3. **At query time.** The expander looks for a known company in the query (exact match first, then fuzzy, so the typo `APPL` still finds `AAPL`) and appends the ticker and company names. Legal words like "Inc." and "Corporation" are dropped because they appear in every company's filings. Any abbreviation typed in capitals that is in the mined table gets its long form appended. The original query always stays.
+
+### One example
+
+Take `Capex guidance Alphabet`:
+
+- `Alphabet` is in the alias table, so the matcher picks `GOOGL`.
+- The names for `GOOGL` are added, and the query becomes `Capex guidance Alphabet GOOGL Alphabet Google`.
+- `Capex` is not in all caps and was never mined, so it is left alone.
+
+The hand dictionary turns the same query into one that also contains "capital expenditures purchases of property and equipment", which is the wording the 10-K uses. The automatic version only repeated company names the query already had. Two other real outputs: `APPL risk factors` becomes `APPL risk factors AAPL Apple`, and `PCAOB findings at Apple` gets the long form "public company accounting oversight board" added along with the Apple names.
+
+### Results on FinDER
+
+All runs use the Phase 3 setup (`bge-base-en-v1.5`, title-aware BM25, top-100 pools, CombSUM at the fixed alpha of 0.20, no tuning), on the 64 labelled queries. The hand dictionary and no-expansion rows reproduced the earlier numbers exactly.
+
+| Expansion | Dense nDCG@10 | Dense R@100 | BM25 R@100 | Union R@100 | CombSUM nDCG@10 | Final fused nDCG@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 0.3414 | 0.8385 | 0.5570 | 0.8815 | 0.3753 | 0.5179 |
+| Hand dictionary (Step 2) | 0.3767 | 0.9344 | 0.6802 | 0.9708 | 0.3869 | 0.5738 |
+| Auto: aliases + abbreviations | 0.3686 | 0.8419 | 0.4596 | 0.8641 | 0.3713 | 0.5033 |
+| Auto: aliases only | 0.3607 | 0.8419 | 0.4596 | 0.8641 | 0.3655 | not run |
+| Auto: abbreviations only | 0.3492 | 0.8385 | 0.5570 | 0.8815 | 0.3753 | not run |
+
+"Final fused" is the Phase 4 pipeline: title in the reranker input, a 10% blend of the first-stage score, the company filter, and the raw query sent to the reranker.
+
+The automatic version beat no expansion on dense nDCG@10 (0.3686 against 0.3414), but BM25 recall at 100 dropped from 0.557 to 0.460, and the final score ended up below the no-expansion run (0.5033 against 0.5179). It is well short of the hand dictionary (0.5738).
+
+### Why it fell short
+
+- **The jargon is what made the dictionary work.** Capex, mgmt, headcount, "who runs", divestitures and free cash flow are the queries it fixed. Filings rarely define those words in the "long form (ABBR)" pattern, so the mined table does not contain them. It holds mostly regulators and legal terms.
+- **Alias expansion mostly repeats the query.** Turning `MSFT` into `Microsoft` adds words the query already carries. That moves BM25 weight toward the company name and away from the topic words.
+- **The losses are the jargon queries.** Against the dictionary, first-stage nDCG@10 is worse on 15 queries, better on 15 and tied on 34. The worst drops are `Who runs berkshire` (1.0 to 0), `TSLA Capex guidance in 2024` (1.0 to 0) and `Updates on Oracle's headcount` (0.77 to 0). In the final fused ranking the automatic version is worse on 15 queries, better on 3 and tied on 46.
 
 ---
 

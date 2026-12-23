@@ -1,0 +1,493 @@
+{
+  "aggregate": {
+    "finqabench|D0|R0": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.8964263086904791,
+      "mrr@10": 0.8722222222222222,
+      "recall@10": 0.9666666666666667,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 1
+    },
+    "finqabench|D1|R0": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.9543643251190486,
+      "mrr@10": 0.95,
+      "recall@10": 0.9666666666666667,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 1
+    },
+    "finqabench|D2|R0": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.9587286502380972,
+      "mrr@10": 0.9444444444444444,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "finqabench|D2|R0_sample": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.9587286502380972,
+      "mrr@10": 0.9444444444444444,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "finqabench|D2|R1": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.8316580770013812,
+      "mrr@10": 0.7992592592592592,
+      "recall@10": 0.9333333333333333,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 2
+    },
+    "finqabench|D2|R2": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.8489579277404559,
+      "mrr@10": 0.8116666666666668,
+      "recall@10": 0.9666666666666667,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 1
+    },
+    "finqabench|D2|R3": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.8768949129041296,
+      "mrr@10": 0.8488888888888888,
+      "recall@10": 0.9666666666666667,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 1
+    },
+    "finqabench|D2|R4": {
+      "n_evaluated_queries": 30,
+      "ndcg@10": 0.8769249248834657,
+      "mrr@10": 0.8486111111111111,
+      "recall@10": 0.9666666666666667,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 1
+    },
+    "financebench|D0|R0": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.7743773800819641,
+      "mrr@10": 0.7198765432098766,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "financebench|D1|R0": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.8221476256799916,
+      "mrr@10": 0.784074074074074,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "financebench|D2|R0": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.8272995433538253,
+      "mrr@10": 0.7944444444444444,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "financebench|D2|R0_sample": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.8272995433538253,
+      "mrr@10": 0.7944444444444444,
+      "recall@10": 1.0,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 0
+    },
+    "financebench|D2|R1": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.5951346520411896,
+      "mrr@10": 0.5400881834215168,
+      "recall@10": 0.8111111111111111,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 8
+    },
+    "financebench|D2|R2": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.5398109252106278,
+      "mrr@10": 0.4792857142857143,
+      "recall@10": 0.7888888888888889,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 8
+    },
+    "financebench|D2|R3": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.7430153046831344,
+      "mrr@10": 0.7207407407407407,
+      "recall@10": 0.8555555555555555,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 6
+    },
+    "financebench|D2|R4": {
+      "n_evaluated_queries": 45,
+      "ndcg@10": 0.7292990254721693,
+      "mrr@10": 0.7142592592592593,
+      "recall@10": 0.8555555555555555,
+      "pool_recall@100": 1.0,
+      "n_zero_hit_queries": 6
+    },
+    "tatqa|D0|R0": {
+      "n_evaluated_queries": 498,
+      "ndcg@10": 0.27281299409153936,
+      "mrr@10": 0.23143606170714603,
+      "recall@10": 0.40763052208835343,
+      "pool_recall@100": 0.7570281124497992,
+      "n_zero_hit_queries": 295
+    },
+    "tatqa|D1|R0": {
+      "n_evaluated_queries": 498,
+      "ndcg@10": 0.3015548336055161,
+      "mrr@10": 0.2530112513546249,
+      "recall@10": 0.4598393574297189,
+      "pool_recall@100": 0.7710843373493976,
+      "n_zero_hit_queries": 269
+    },
+    "tatqa|D2|R0": {
+      "n_evaluated_queries": 498,
+      "ndcg@10": 0.3072564901335644,
+      "mrr@10": 0.2598449352967425,
+      "recall@10": 0.46184738955823296,
+      "pool_recall@100": 0.7791164658634538,
+      "n_zero_hit_queries": 268
+    },
+    "tatqa|D2|R0_sample": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.33350495845439504,
+      "mrr@10": 0.2836269841269841,
+      "recall@10": 0.495,
+      "pool_recall@100": 0.79,
+      "n_zero_hit_queries": 101
+    },
+    "tatqa|D2|R1": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.4636617424545452,
+      "mrr@10": 0.4255793650793651,
+      "recall@10": 0.585,
+      "pool_recall@100": 0.79,
+      "n_zero_hit_queries": 83
+    },
+    "tatqa|D2|R2": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.4703815794594102,
+      "mrr@10": 0.43539285714285714,
+      "recall@10": 0.58,
+      "pool_recall@100": 0.79,
+      "n_zero_hit_queries": 84
+    },
+    "tatqa|D2|R3": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.46156442281468946,
+      "mrr@10": 0.4257400793650794,
+      "recall@10": 0.575,
+      "pool_recall@100": 0.79,
+      "n_zero_hit_queries": 85
+    },
+    "tatqa|D2|R4": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.48060096959955056,
+      "mrr@10": 0.44603373015873016,
+      "recall@10": 0.59,
+      "pool_recall@100": 0.79,
+      "n_zero_hit_queries": 82
+    },
+    "convfinqa|D0|R0": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.2390676416931141,
+      "mrr@10": 0.19102103804484757,
+      "recall@10": 0.3968253968253968,
+      "pool_recall@100": 0.6190476190476191,
+      "n_zero_hit_queries": 76
+    },
+    "convfinqa|D1|R0": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.306337097635555,
+      "mrr@10": 0.252034517510708,
+      "recall@10": 0.48412698412698413,
+      "pool_recall@100": 0.6904761904761905,
+      "n_zero_hit_queries": 65
+    },
+    "convfinqa|D2|R0": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.3408110674918583,
+      "mrr@10": 0.2820830183925422,
+      "recall@10": 0.5317460317460317,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 59
+    },
+    "convfinqa|D2|R0_sample": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.3408110674918583,
+      "mrr@10": 0.2820830183925422,
+      "recall@10": 0.5317460317460317,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 59
+    },
+    "convfinqa|D2|R1": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.42775574563495283,
+      "mrr@10": 0.38308767951625095,
+      "recall@10": 0.5714285714285714,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 54
+    },
+    "convfinqa|D2|R2": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.541711616305533,
+      "mrr@10": 0.5031273620559334,
+      "recall@10": 0.6587301587301587,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 43
+    },
+    "convfinqa|D2|R3": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.4431687888867779,
+      "mrr@10": 0.40119047619047615,
+      "recall@10": 0.5714285714285714,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 54
+    },
+    "convfinqa|D2|R4": {
+      "n_evaluated_queries": 126,
+      "ndcg@10": 0.5489193338591885,
+      "mrr@10": 0.507020030234316,
+      "recall@10": 0.6746031746031746,
+      "pool_recall@100": 0.8174603174603174,
+      "n_zero_hit_queries": 41
+    },
+    "finqa|D0|R0": {
+      "n_evaluated_queries": 344,
+      "ndcg@10": 0.23099746943194044,
+      "mrr@10": 0.19720261166482098,
+      "recall@10": 0.34011627906976744,
+      "pool_recall@100": 0.5930232558139535,
+      "n_zero_hit_queries": 227
+    },
+    "finqa|D1|R0": {
+      "n_evaluated_queries": 344,
+      "ndcg@10": 0.2984470690014572,
+      "mrr@10": 0.261609449981543,
+      "recall@10": 0.4186046511627907,
+      "pool_recall@100": 0.6453488372093024,
+      "n_zero_hit_queries": 200
+    },
+    "finqa|D2|R0": {
+      "n_evaluated_queries": 344,
+      "ndcg@10": 0.3321306919899159,
+      "mrr@10": 0.2851605758582503,
+      "recall@10": 0.48546511627906974,
+      "pool_recall@100": 0.7877906976744186,
+      "n_zero_hit_queries": 177
+    },
+    "finqa|D2|R0_sample": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.2996240026218342,
+      "mrr@10": 0.25486309523809525,
+      "recall@10": 0.445,
+      "pool_recall@100": 0.755,
+      "n_zero_hit_queries": 111
+    },
+    "finqa|D2|R1": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.3648121113998793,
+      "mrr@10": 0.3361706349206349,
+      "recall@10": 0.455,
+      "pool_recall@100": 0.755,
+      "n_zero_hit_queries": 109
+    },
+    "finqa|D2|R2": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.44479304029033045,
+      "mrr@10": 0.4137083333333333,
+      "recall@10": 0.54,
+      "pool_recall@100": 0.755,
+      "n_zero_hit_queries": 92
+    },
+    "finqa|D2|R3": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.3619463991468507,
+      "mrr@10": 0.32356547619047615,
+      "recall@10": 0.485,
+      "pool_recall@100": 0.755,
+      "n_zero_hit_queries": 103
+    },
+    "finqa|D2|R4": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.4626115829844434,
+      "mrr@10": 0.4357281746031746,
+      "recall@10": 0.545,
+      "pool_recall@100": 0.755,
+      "n_zero_hit_queries": 91
+    },
+    "finder|D0|R0": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.34140071629893,
+      "mrr@10": 0.30171130952380953,
+      "recall@10": 0.496875,
+      "pool_recall@100": 0.8385416666666666,
+      "n_zero_hit_queries": 29
+    },
+    "finder|D1|R0": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.4316513013697554,
+      "mrr@10": 0.41019965277777776,
+      "recall@10": 0.5846354166666666,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 23
+    },
+    "finder|D2|R0": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.43326513784095416,
+      "mrr@10": 0.4122581845238095,
+      "recall@10": 0.5846354166666666,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 23
+    },
+    "finder|D2|R0_sample": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.43326513784095416,
+      "mrr@10": 0.4122581845238095,
+      "recall@10": 0.5846354166666666,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 23
+    },
+    "finder|D2|R1": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.3243945101256356,
+      "mrr@10": 0.2943328373015873,
+      "recall@10": 0.48359375,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 29
+    },
+    "finder|D2|R2": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.3340557472349666,
+      "mrr@10": 0.3016493055555556,
+      "recall@10": 0.49921875,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 28
+    },
+    "finder|D2|R3": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.39518336203451404,
+      "mrr@10": 0.34500248015873014,
+      "recall@10": 0.56875,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 25
+    },
+    "finder|D2|R4": {
+      "n_evaluated_queries": 64,
+      "ndcg@10": 0.3920605752607331,
+      "mrr@10": 0.34109623015873014,
+      "recall@10": 0.56875,
+      "pool_recall@100": 0.8697916666666666,
+      "n_zero_hit_queries": 25
+    },
+    "multiheirtt|D0|R0": {
+      "n_evaluated_queries": 292,
+      "ndcg@10": 0.06645571690648241,
+      "mrr@10": 0.1312078712763644,
+      "recall@10": 0.07060664316657468,
+      "pool_recall@100": 0.14894709552243798,
+      "n_zero_hit_queries": 219
+    },
+    "multiheirtt|D1|R0": {
+      "n_evaluated_queries": 292,
+      "ndcg@10": 0.08871231588657941,
+      "mrr@10": 0.17661448140900196,
+      "recall@10": 0.0915817819927409,
+      "pool_recall@100": 0.1672991202100791,
+      "n_zero_hit_queries": 198
+    },
+    "multiheirtt|D2|R0": {
+      "n_evaluated_queries": 292,
+      "ndcg@10": 0.07926612480783596,
+      "mrr@10": 0.17380816481843878,
+      "recall@10": 0.07407682690216937,
+      "pool_recall@100": 0.16399269490022914,
+      "n_zero_hit_queries": 209
+    },
+    "multiheirtt|D1|R0_sample": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.0834251445844382,
+      "mrr@10": 0.16674801587301588,
+      "recall@10": 0.0868919413919414,
+      "pool_recall@100": 0.15897298534798535,
+      "n_zero_hit_queries": 139
+    },
+    "multiheirtt|D1|R1": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.1070923947666806,
+      "mrr@10": 0.23115079365079363,
+      "recall@10": 0.09410027472527473,
+      "pool_recall@100": 0.15897298534798535,
+      "n_zero_hit_queries": 133
+    },
+    "multiheirtt|D1|R2": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.10802241849133248,
+      "mrr@10": 0.2385138888888889,
+      "recall@10": 0.09493360805860807,
+      "pool_recall@100": 0.15897298534798535,
+      "n_zero_hit_queries": 134
+    },
+    "multiheirtt|D1|R3": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.11974137401660218,
+      "mrr@10": 0.2664781746031746,
+      "recall@10": 0.09701694139194139,
+      "pool_recall@100": 0.15897298534798535,
+      "n_zero_hit_queries": 131
+    },
+    "multiheirtt|D1|R4": {
+      "n_evaluated_queries": 200,
+      "ndcg@10": 0.12094532381663696,
+      "mrr@10": 0.26993055555555556,
+      "recall@10": 0.0995169413919414,
+      "pool_recall@100": 0.15897298534798535,
+      "n_zero_hit_queries": 130
+    }
+  },
+  "args": {
+    "datasets": [
+      "finqabench",
+      "financebench",
+      "tatqa",
+      "convfinqa",
+      "finqa",
+      "finder",
+      "multiheirtt"
+    ],
+    "dense": [
+      "D0",
+      "D1",
+      "D2"
+    ],
+    "rerank": [
+      "R0",
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ],
+    "rerank_on": null,
+    "cleaner": "trim",
+    "eval_k": 10,
+    "device": "cuda",
+    "fp16": true,
+    "embed_batch_size": 16,
+    "rerank_batch_size": 4,
+    "rerank_depth": 30,
+    "rerank_sample": 200,
+    "seed": 0,
+    "artifacts_root": "/content/drive/MyDrive/findex_runs",
+    "out_dir": "results/long_context",
+    "data_dir": "/content/findex/data",
+    "resume": true,
+    "max_minutes": 55.0,
+    "calibrate": false,
+    "calibrate_dataset": "finqa",
+    "report_only": false
+  }
+}

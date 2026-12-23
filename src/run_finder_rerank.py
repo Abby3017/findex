@@ -140,6 +140,7 @@ def run_rerank(
     company_filter: bool = False,
     maxp_window: int = 0,
     maxp_stride: int = 256,
+    auto_tickers: bool = False,
 ) -> list[dict]:
     """Rerank every query's pool and return per-query rows."""
     reranker = get_reranker(
@@ -169,6 +170,11 @@ def run_rerank(
         corpus_text_by_id[doc.id_] = text
 
     relevant_map = relevant_by_query(ds)
+    matcher = None
+    if auto_tickers:  # ticker detection from the mined alias table, not ENTITY_ALIASES
+        from src.retrieval.auto_expansion import load_auto_expander
+
+        matcher = load_auto_expander("auto_alias").matcher
 
     rows: list[dict] = []
     for run in runs:
@@ -183,7 +189,9 @@ def run_rerank(
         # FinDER-specific company/ticker filtering: keep only candidates whose
         # id matches a ticker explicitly mentioned in the query.
         if company_filter:
-            target_tickers = detect_target_tickers(run.query_text)
+            target_tickers = (
+                matcher.match(run.query_text) if matcher else detect_target_tickers(run.query_text)
+            )
             if target_tickers:
                 filtered = [
                     cid for cid in pool_ids if id_matches_ticker(cid, target_tickers)
@@ -306,6 +314,11 @@ def main() -> None:
         help="FinDER-only: filter candidates to query-matching ticker prefix",
     )
     parser.add_argument(
+        "--auto-tickers",
+        action="store_true",
+        help="company filter detects tickers via the auto alias table (not ENTITY_ALIASES)",
+    )
+    parser.add_argument(
         "--maxp-window",
         type=int,
         default=0,
@@ -345,6 +358,7 @@ def main() -> None:
         company_filter=args.company_filter,
         maxp_window=args.maxp_window,
         maxp_stride=args.maxp_stride,
+        auto_tickers=args.auto_tickers,
     )
 
     out_dir = Path(args.out_dir)

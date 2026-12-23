@@ -223,3 +223,4 @@ def test_deterministic_expander_jargon():
     out = exp.expand("ADBE share repurchase")
     assert "Adobe" in out
     assert "treasury stock" in out
+
