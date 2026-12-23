@@ -47,10 +47,15 @@ import pandas as pd
 
 from src.data_reader import DATA_DIR, DATASETS, Dataset, load_dataset
 from src.diagnostics.retrieval_runs import relevant_by_query
+from src.diagnostics.fusion import comb_sum_fuse, mm_normalize
 from src.evaluate import bootstrap_ci, ndcg_at_k, recall_at_k
 from src.retrieval.cleaning import get_cleaner
-from src.retrieval.indexing import CACHE_FOLDER, DenseIndexer, index_dir_for, resolve_device
+from src.retrieval.indexing import (
+    CACHE_FOLDER, DenseIndexer, KeywordIndexer, index_dir_for, resolve_device,
+)
+from src.retrieval.query_expansion import DeterministicExpander
 from src.retrieval.reranking import CrossEncoderReranker
+from src.run_finder_rerank import detect_target_tickers, id_matches_ticker
 
 # --------------------------------------------------------------------------- #
 # Experiment matrix
@@ -72,6 +77,10 @@ DATASET_ORDER = ["finqabench", "financebench", "tatqa", "convfinqa", "finqa", "f
 POOL_K = 100
 POOL_DEPTHS = (10, 20, 30, 50, 100)
 LENGTH_BUCKETS = [("<=512", 0, 512), ("513-1024", 513, 1024), ("1025-2048", 1025, 2048), (">2048", 2049, 10**9)]
+# --finder-context (FinDER only): hybrid stage 1 + title-aware rerank (docs 04/05 recipe).
+CTX_SUFFIX = "+ctx"  # dense id of the context-aware rows, e.g. finder|D2+ctx|R4
+CTX_ALPHA = 0.20     # BM25 weight in min-max CombSUM (fixed, no sweep)
+CTX_BETA = 0.10      # weight of the stage-1 score in the final blend
 TOKENIZER_MODEL = "BAAI/bge-m3"  # length statistics use one tokenizer for every config
 
 
@@ -195,9 +204,11 @@ class ScoreCache:
     scored twice across configs or reruns; appends are batched for slow Drive I/O.
     """
 
-    def __init__(self, root: Path, rcfg: dict, cleaner: str) -> None:
+    def __init__(self, root: Path, rcfg: dict, cleaner: str, tag: str = "") -> None:
         slug = rcfg["model"].split("/")[-1]
-        name = f"{slug}__L{rcfg['max_length']}__mp{rcfg.get('maxp_window', 0)}__{cleaner}.jsonl"
+        # tag separates inputs that differ from plain text (e.g. "title" = title\ntext candidates).
+        name = f"{slug}__L{rcfg['max_length']}__mp{rcfg.get('maxp_window', 0)}__{cleaner}"
+        name += (f"__{tag}" if tag else "") + ".jsonl"
         self.path = root / name
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.scores: dict[tuple[str, str, str], float] = {}
@@ -221,6 +232,32 @@ class ScoreCache:
             with self.path.open("a") as f:
                 f.write("\n".join(self._pending) + "\n")
             self._pending.clear()
+
+
+# --------------------------------------------------------------------------- #
+# FinDER context-aware pure logic (unit-tested without models)
+# --------------------------------------------------------------------------- #
+def fuse_stage1(dense_hits: list, bm25_hits: list, alpha: float = CTX_ALPHA,
+                top_k: int = POOL_K) -> list[tuple[str, float]]:
+    """Min-max CombSUM of dense and title-aware BM25 hits: (1-alpha)*dense + alpha*bm25."""
+    return comb_sum_fuse({"dense": dict(dense_hits), "bm25": dict(bm25_hits)},
+                         weights={"dense": 1 - alpha, "bm25": alpha}, top_k=top_k)
+
+
+def filter_pool(pool: list[str], query_text: str) -> list[str]:
+    """Keep candidates whose id matches a ticker named in the RAW query (else the whole pool)."""
+    tickers = detect_target_tickers(query_text)
+    kept = [c for c in pool if id_matches_ticker(c, tickers)] if tickers else []
+    return kept or pool
+
+
+def blend_rank(pool: list[str], stage1: dict[str, float], rerank: dict[str, float],
+               beta: float = CTX_BETA) -> list[str]:
+    """(1-beta)*mm(reranker) + beta*mm(stage-1). Stage-1 is normalised over the full
+    pool (as in run_finder_rerank), the reranker over the candidates it scored."""
+    fs, rr = mm_normalize(stage1), mm_normalize({c: rerank[c] for c in pool})
+    fused = {c: (1 - beta) * rr[c] + beta * fs.get(c, 0.0) for c in pool}
+    return sorted(pool, key=lambda c: (-fused[c], c))
 
 
 # --------------------------------------------------------------------------- #
@@ -282,6 +319,10 @@ class Runner:
         self._indexers: dict[str, DenseIndexer] = {}
         self._rerankers: dict[str, CrossEncoderReranker] = {}
         self._tokenizer = None
+        self._loaded: dict[str, str] = {}  # dense_id -> dataset whose vectors the indexer holds
+        self._kw: tuple[str, KeywordIndexer] | None = None
+        # Hook: stage-1 query expander. Swap in an automated alias expander here.
+        self.expand_query = DeterministicExpander(cleaner=self.cleaner).expand
 
     # -- bookkeeping -------------------------------------------------------- #
     def done(self, key: str) -> bool:
@@ -332,17 +373,12 @@ class Runner:
             for cid, t in texts.items()
         }
 
-    # -- stage 1: dense ----------------------------------------------------- #
-    def run_dense(self, ds: Dataset, dense_id: str, queries: list, relevant_map: dict,
-                  rel_tokens: dict[str, int]) -> None:
-        key = f"{ds.name}|{dense_id}|R0"
-        raw_path = self.out_dir / "raw_runs" / f"{ds.name}__{dense_id}.json"
-        if self.done(key) and raw_path.exists():
-            print(f"[{key}] skip (done)", flush=True)
-            return
-        self.deadline.check()
-        cfg = DENSE_CONFIGS[dense_id]
+    def ensure_index(self, ds: Dataset, dense_id: str) -> DenseIndexer:
+        """Load (or build + persist) the dense index of `ds`; no-op if already held."""
         indexer = self.indexer(dense_id)
+        if self._loaded.get(dense_id) == ds.name:
+            return indexer
+        cfg = DENSE_CONFIGS[dense_id]
         idx_dir = index_dir_for(
             ds.name, "dense", cfg["model"], cfg["max_length"], self.args.cleaner,
             root=self.root / "indexes",
@@ -362,6 +398,19 @@ class Runner:
                 peak_gpu_gb=gpu_peak_gb(), loaded_from_cache=False,
             )
         cost["index_mb"] = round(_dir_size(idx_dir) / 1e6, 1)
+        self._loaded[dense_id] = ds.name
+        return indexer
+
+    # -- stage 1: dense ----------------------------------------------------- #
+    def run_dense(self, ds: Dataset, dense_id: str, queries: list, relevant_map: dict,
+                  rel_tokens: dict[str, int]) -> None:
+        key = f"{ds.name}|{dense_id}|R0"
+        raw_path = self.out_dir / "raw_runs" / f"{ds.name}__{dense_id}.json"
+        if self.done(key) and raw_path.exists():
+            print(f"[{key}] skip (done)", flush=True)
+            return
+        self.deadline.check()
+        indexer = self.ensure_index(ds, dense_id)
 
         raw: dict[str, list] = {}
         latencies: list[float] = []
@@ -374,14 +423,50 @@ class Runner:
             pool = [c for c, _ in hits]
             rows.append(make_row(ds.name, dense_id, "R0", q.id_, pool[: self.args.eval_k],
                                  relevant_map[q.id_], pool, rel_tokens, self.args.eval_k))
+        cost = self.cost.setdefault(f"{ds.name}|{dense_id}", {})
         cost.update(query_p50_ms=round(_percentile(latencies, 0.5), 1),
                     query_p95_ms=round(_percentile(latencies, 0.95), 1))
         _write_json(raw_path, raw)
         self.record(key, rows)
 
+    def run_dense_ctx(self, ds: Dataset, dense_id: str, queries: list, relevant_map: dict,
+                      rel_tokens: dict[str, int]) -> None:
+        """Stage 1 for --finder-context: expanded query -> dense + title-aware BM25
+        (top-100 each) -> CombSUM(alpha=0.2). Stored as dense id `<D>+ctx`.
+
+        Dense vectors already embed the title (LlamaIndex EMBED metadata mode), so the
+        plain index is reused as is."""
+        cid_ = dense_id + CTX_SUFFIX
+        key = f"{ds.name}|{cid_}|R0"
+        raw_path = self.out_dir / "raw_runs" / f"{ds.name}__{cid_}.json"
+        if self.done(key) and raw_path.exists():
+            print(f"[{key}] skip (done)", flush=True)
+            return
+        self.deadline.check()
+        indexer = self.ensure_index(ds, dense_id)
+        if self._kw is None or self._kw[0] != ds.name:
+            kw = KeywordIndexer(cleaner=self.cleaner, include_title=True)
+            kw.build(ds.corpus)
+            self._kw = (ds.name, kw)
+        kw = self._kw[1]
+        raw: dict[str, list] = {}
+        rows: list[dict] = []
+        for q in queries:
+            eq = self.expand_query(q.text)
+            fused = fuse_stage1(indexer.retrieve(eq, top_k=POOL_K), kw.retrieve(eq, top_k=POOL_K))
+            raw[q.id_] = fused
+            pool = [c for c, _ in fused]
+            rows.append(make_row(ds.name, cid_, "R0", q.id_, pool[: self.args.eval_k],
+                                 relevant_map[q.id_], pool, rel_tokens, self.args.eval_k))
+        _write_json(raw_path, raw)
+        self.record(key, rows)
+
     # -- stage 2: rerank ---------------------------------------------------- #
     def run_rerank(self, ds: Dataset, dense_id: str, rerank_id: str, sample: list,
-                   relevant_map: dict, rel_tokens: dict[str, int], texts: dict[str, str]) -> None:
+                   relevant_map: dict, rel_tokens: dict[str, int], texts: dict[str, str],
+                   ctx: bool = False) -> None:
+        """ctx=True (--finder-context): texts are `title\ntext`, depth = whole pool, ticker
+        filter before scoring, beta blend with the stage-1 score after."""
         key = f"{ds.name}|{dense_id}|{rerank_id}"
         if self.done(key):
             print(f"[{key}] skip (done)", flush=True)
@@ -390,8 +475,9 @@ class Runner:
         rcfg = RERANK_CONFIGS[rerank_id]
         raw = _load_json(self.out_dir / "raw_runs" / f"{ds.name}__{dense_id}.json", {})
         reranker = self.reranker(rerank_id)
-        cache = ScoreCache(self.root / "rerank_cache", rcfg, self.args.cleaner)
-        depth = self.args.rerank_depth
+        cache = ScoreCache(self.root / "rerank_cache", rcfg, self.args.cleaner,
+                           tag="title" if ctx else "")
+        depth = POOL_K if ctx else self.args.rerank_depth
         rows, latencies, fresh, cached = [], [], 0, 0
         gpu_peak_gb(reset=True)
         t_start = time.time()
@@ -399,6 +485,8 @@ class Runner:
             for i, q in enumerate(sample):
                 self.deadline.check()
                 pool = [c for c, _ in raw[q.id_]][:depth]
+                if ctx:
+                    pool = filter_pool(pool, q.text)
                 todo = [c for c in pool if (ds.name, q.id_, c) not in cache.scores]
                 cached += len(pool) - len(todo)
                 t0 = time.time()
@@ -408,7 +496,11 @@ class Runner:
                     cache.put(ds.name, q.id_, cid, s)
                 fresh += len(todo)
                 latencies.append((time.time() - t0) * 1000)
-                ranked = sorted(pool, key=lambda c: cache.scores[(ds.name, q.id_, c)], reverse=True)
+                if ctx:
+                    ranked = blend_rank(pool, dict(raw[q.id_]),
+                                        {c: cache.scores[(ds.name, q.id_, c)] for c in pool})
+                else:
+                    ranked = sorted(pool, key=lambda c: cache.scores[(ds.name, q.id_, c)], reverse=True)
                 rows.append(make_row(ds.name, dense_id, rerank_id, q.id_, ranked[: self.args.eval_k],
                                      relevant_map[q.id_], [c for c, _ in raw[q.id_]], rel_tokens,
                                      self.args.eval_k) | {"rerank_depth": depth})
@@ -426,12 +518,32 @@ class Runner:
         }
         self.record(key, rows)
 
-    def best_dense(self, ds_name: str) -> str | None:
+    def run_finder_context(self, ds: Dataset, queries: list, relevant_map: dict,
+                           rel_tokens: dict[str, int], rerank_ids: list[str]) -> None:
+        for dense_id in self.args.dense:
+            self.run_dense_ctx(ds, dense_id, queries, relevant_map, rel_tokens)
+        parent = (self.args.rerank_on + CTX_SUFFIX if self.args.rerank_on
+                  else self.best_dense(ds.name, CTX_SUFFIX))
+        if not (rerank_ids and parent):
+            return
+        sample = sorted(queries, key=lambda q: q.id_)  # all labelled queries (only 64)
+        texts = {}
+        for d in ds.corpus:
+            title = self.cleaner.clean(d.metadata.get("title", "")).strip()
+            body = self.cleaner.clean(d.text)
+            texts[d.id_] = f"{title}\n{body}" if title else body
+        # R0_sample == R0 here (same queries); written so report/bench keys stay uniform.
+        self.bench["aggregate"][f"{ds.name}|{parent}|R0_sample"] = self.bench["aggregate"][
+            f"{ds.name}|{parent}|R0"]
+        for rid in rerank_ids:
+            self.run_rerank(ds, parent, rid, sample, relevant_map, rel_tokens, texts, ctx=True)
+
+    def best_dense(self, ds_name: str, suffix: str = "") -> str | None:
         k = f"ndcg@{self.args.eval_k}"
-        cands = {d: self.bench["aggregate"].get(f"{ds_name}|{d}|R0", {}).get(k)
+        cands = {d: self.bench["aggregate"].get(f"{ds_name}|{d}{suffix}|R0", {}).get(k)
                  for d in self.args.dense}
         cands = {d: v for d, v in cands.items() if v is not None}
-        return max(cands, key=cands.get) if cands else None
+        return max(cands, key=cands.get) + suffix if cands else None
 
     # -- driver ------------------------------------------------------------- #
     def run(self) -> None:
@@ -465,6 +577,8 @@ class Runner:
                         r0.to_dict("records"), a.eval_k)
                     for rid in rerank_ids:
                         self.run_rerank(ds, parent, rid, sample, relevant_map, rel_tokens, texts)
+                if a.finder_context and name == "finder":
+                    self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids)
         except BudgetExceeded:
             print(f"\nSTOPPED at --max-minutes={a.max_minutes}. Re-run the same command with "
                   "--resume to continue (finished configs and cached scores are kept).", flush=True)
@@ -627,6 +741,10 @@ def write_report(out_dir: Path, eval_k: int = 10) -> None:
                  ("D1->D2", ("D1", "R0"), ("D2", "R0"))]
         pairs += [(f"R1->R4 (on {p})", (p, "R1"), (p, "R4")) for p in parents]
         pairs += [(f"R3->R4 (on {p})", (p, "R3"), (p, "R4")) for p in parents]
+        for d in sub["dense"].unique():  # context-aware vs plain FinDER, same queries
+            if d.endswith(CTX_SUFFIX):
+                pairs += [(f"{d[:-len(CTX_SUFFIX)]}->{d} {r}", (d[:-len(CTX_SUFFIX)], r), (d, r))
+                          for r in ("R0", "R1", "R2", "R3", "R4")]
         for label, x, y in pairs:
             ci = paired(x, y)
             if ci:
@@ -659,6 +777,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--rerank-batch-size", type=int, default=2)
     p.add_argument("--rerank-depth", type=int, default=30)
     p.add_argument("--rerank-sample", type=int, default=200, help="max labelled queries per dataset for R-configs")
+    p.add_argument("--finder-context", action="store_true",
+                   help="FinDER only: ADD context-aware rows (<D>+ctx: expanded-query dense + title BM25 "
+                        "CombSUM a=0.2, title-aware reranker on the top-100, beta=0.1 blend, ticker filter)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--artifacts-root", default=".", help="indexes/caches/results root (Drive on Colab)")
     p.add_argument("--out-dir", default="results/long_context")

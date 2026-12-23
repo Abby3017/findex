@@ -112,3 +112,82 @@ def test_score_cache_persists_and_survives_torn_line(tmp_path):
         f.write('{"d": "ds", "q": "q1", "c": "c2", "s"')  # session cut mid-write
     again = ScoreCache(tmp_path, cfg, "trim")
     assert again.scores == {("ds", "q1", "c1"): 0.5}
+
+
+# --- --finder-context (FinDER context-aware mode) ----------------------------
+import argparse  # noqa: E402
+
+import pandas as pd  # noqa: E402
+
+from src.data_reader import Dataset  # noqa: E402
+from src.run_long_context_benchmark import (  # noqa: E402
+    Runner, blend_rank, filter_pool, fuse_stage1,
+)
+
+
+def test_fuse_stage1_alpha_020_hand_computed():
+    # dense mm: a=1, b=0.5, c=0 ; bm25 mm: c=1, a=0 (b absent)
+    fused = dict(fuse_stage1([("a", 2.0), ("b", 1.5), ("c", 1.0)], [("c", 4.0), ("a", 2.0)], alpha=0.2))
+    assert fused == pytest.approx({"a": 0.8, "b": 0.4, "c": 0.2})
+    assert [c for c, _ in fuse_stage1([("a", 2.0), ("b", 1.5), ("c", 1.0)], [("c", 4.0), ("a", 2.0)],
+                                      top_k=2)] == ["a", "b"]
+
+
+def test_blend_rank_beta_hand_computed():
+    pool = ["x", "y", "z"]
+    rr = {"x": 0.0, "y": 10.0, "z": 5.0}            # mm: 0, 1, .5
+    s1 = {"x": 1.0, "y": 0.0, "z": 0.5, "w": 0.2}  # mm over full pool: 1, 0, .5
+    assert blend_rank(pool, s1, rr, beta=0.0) == ["y", "z", "x"]
+    # beta=.1: x=.1, y=.9, z=.5 ; beta=.95: x=.9525.. beats y=.05
+    assert blend_rank(pool, s1, rr, beta=0.1) == ["y", "z", "x"]
+    assert blend_rank(pool, s1, rr, beta=0.95)[0] == "x"
+
+
+def test_filter_pool_ticker_and_fallback():
+    pool = ["AAPL_1", "MSFT_1", "AAPL_2"]
+    assert filter_pool(pool, "Apple AAPL capex guidance") == ["AAPL_1", "AAPL_2"]
+    assert filter_pool(pool, "capex guidance for nobody") == pool          # no ticker detected
+    assert filter_pool(["MSFT_1"], "AAPL capex") == ["MSFT_1"]              # empty -> keep pool
+
+
+def test_score_cache_title_tag_separates_files(tmp_path):
+    cfg = {"model": "x/rr", "max_length": 512}
+    plain, titled = ScoreCache(tmp_path, cfg, "trim"), ScoreCache(tmp_path, cfg, "trim", tag="title")
+    assert plain.path != titled.path and plain.path.name == "rr__L512__mp0__trim.jsonl"
+    plain.put("d", "q", "c", 1.0)
+    plain.flush()
+    assert ScoreCache(tmp_path, cfg, "trim", tag="title").scores == {}
+
+
+def test_finder_context_end_to_end_with_stubs(stub_embedder, tmp_path):
+    corpus = [Document(id_=i, text=t, metadata={"title": ti}) for i, t, ti in [
+        ("AAPL_1", "iphone revenue grew", "AAPL Revenue"), ("AAPL_2", "supply chain risk", "AAPL Risk"),
+        ("MSFT_1", "azure revenue grew", "MSFT Revenue"), ("MSFT_2", "cloud capex", "MSFT Capex")]]
+    queries = [Document(id_="q1", text="AAPL revenue growth")]
+    ds = Dataset("finder", corpus, queries, pd.DataFrame({"query_id": ["q1"], "corpus_id": ["AAPL_1"], "score": [1]}))
+    args = argparse.Namespace(
+        artifacts_root=str(tmp_path), out_dir="out", max_minutes=None, cleaner="trim", resume=False,
+        eval_k=10, dense=["D1"], rerank_on=None, embed_batch_size=2, device="cpu", fp16=False,
+        rerank_batch_size=2, rerank_depth=30)
+    r = Runner(args)
+
+    seen = []
+
+    class StubReranker:
+        def score_candidates(self, q, texts):
+            seen.append((q, texts))
+            return [float("revenue" in t) for t in texts]
+
+    r.reranker = lambda rid: StubReranker()
+    r.run_finder_context(ds, queries, {"q1": {"AAPL_1"}}, {"AAPL_1": 10}, ["R3"])
+    agg = r.bench["aggregate"]
+    assert "finder|D1+ctx|R0" in agg and "finder|D1+ctx|R3" in agg
+    assert agg["finder|D1+ctx|R3"]["ndcg@10"] == 1.0
+    q, texts = seen[0]
+    assert q == "AAPL revenue growth"                       # raw (un-expanded) query
+    assert all(t.startswith(("AAPL", "MSFT")) and "\n" in t for t in texts)  # title\ntext
+    assert len(texts) == 2                                  # ticker filter kept only AAPL_*
+    assert (tmp_path / "rerank_cache" / "bge-reranker-v2-m3__L512__mp0__trim__title.jsonl").exists()
+    from src.run_long_context_benchmark import write_report
+    write_report(r.out_dir, 10)  # report still renders with +ctx rows
+    assert "D1->D1+ctx R3" in (r.out_dir / "report.md").read_text()
