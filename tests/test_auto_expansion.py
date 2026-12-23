@@ -26,3 +26,22 @@ def test_alias_match_exact_typo_alt_name_short_ticker():
     assert m.match("how is V doing") == ["V"]
     assert m.match("what is v about") == []  # lowercase single letter ignored
     assert m.terms("AAPL") == ["AAPL", "Apple"]  # legal suffix stripped, deduped
+
+
+def test_wikidata_table_fetches_once_and_resumes(tmp_path):
+    from src.retrieval.auto_expansion import build_wikidata_alias_table
+
+    calls = []
+    fetch = lambda t: calls.append(t) or [f"{t} Corp"]
+    path = tmp_path / "wd.json"
+    assert build_wikidata_alias_table(["A", "B"], path, fetch) == {"A": ["A Corp"], "B": ["B Corp"]}
+    build_wikidata_alias_table(["A", "B", "C"], path, fetch)
+    assert calls == ["A", "B", "C"]
+
+
+def test_match_exact_only_skips_typo_fuzzy():
+    from src.retrieval.auto_expansion import AliasMatcher
+
+    m = AliasMatcher({"AAPL": ["Apple"]})
+    assert m.match("appl capex") == ["AAPL"] and m.match("appl capex", fuzzy=False) == []
+    assert m.match("apple capex", fuzzy=False) == ["AAPL"]

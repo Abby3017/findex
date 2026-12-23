@@ -50,6 +50,45 @@ def build_alias_table(tickers: list[str], llm, cache_path: str | Path) -> dict[s
     return table
 
 
+_WIKIDATA_SPARQL = (
+    "SELECT DISTINCT ?name WHERE {{ ?item p:P414 ?s. ?s ps:P414 ?ex; pq:P249 \"{ticker}\". "
+    "VALUES ?ex {{ wd:Q13677 wd:Q82059 }} "  # NYSE, Nasdaq: ticker symbols repeat across exchanges
+    "{{ ?item rdfs:label|skos:altLabel|wdt:P1813 ?name }} "
+    # subsidiaries (P355) and brands (P1716): label, alternate names and short name (AWS is a P1813/altLabel)
+    "UNION {{ ?item wdt:P355|wdt:P1716 ?o. ?o rdfs:label|skos:altLabel|wdt:P1813 ?name }} "
+    "FILTER(!isLiteral(?name) || lang(?name) IN (\"en\", \"mul\", \"\")) }}"  # P1813 values may carry other tags
+)
+
+
+def fetch_wikidata_aliases(ticker: str) -> list[str]:
+    """Names, aliases, subsidiaries and brands of the company listed under `ticker`."""
+    import time
+    import urllib.parse
+    import urllib.request
+
+    url = "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(
+        _WIKIDATA_SPARQL.format(ticker=ticker)
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "finance-rag-research/0.1"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = json.load(r)["results"]["bindings"]
+    time.sleep(1)  # shortcut: fixed politeness delay, no retry/backoff; swap for the local table later
+    return sorted({b["name"]["value"] for b in rows})
+
+
+def build_wikidata_alias_table(tickers: list[str], cache_path: str | Path, fetch=fetch_wikidata_aliases):
+    """ticker -> Wikidata aliases, one API call per ticker, cached locally. Only
+    tickers missing from the cache are fetched, so a rerun resumes."""
+    cache_path = Path(cache_path)
+    table = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    for t in tickers:
+        if t not in table:
+            table[t] = fetch(t)
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(json.dumps(table, indent=1, ensure_ascii=False))
+    return table
+
+
 class AliasMatcher:
     """Match query mentions (exact, then fuzzy) to tickers."""
 
@@ -66,7 +105,7 @@ class AliasMatcher:
         # shortcut: fuzzy only on single tokens of >=4 chars, not multiword names.
         self.fuzzy_forms = [f for f in self.forms if len(f) >= 4 and " " not in f]
 
-    def match(self, query: str) -> list[str]:
+    def match(self, query: str, fuzzy: bool = True) -> list[str]:
         found: list[str] = []
         low = query.lower()
         for form in sorted(self.forms, key=len, reverse=True):
@@ -78,7 +117,7 @@ class AliasMatcher:
         for t in self.short:  # exact-case standalone short tickers
             if t not in found and re.search(rf"(?<![\w.]){t}(?![\w.])", query):
                 found.append(t)
-        for tok in re.findall(r"[A-Za-z][A-Za-z.&]{3,}", query):
+        for tok in re.findall(r"[A-Za-z][A-Za-z.&]{3,}", query) if fuzzy else []:
             if tok.lower() in self.forms:
                 continue
             close = difflib.get_close_matches(tok.lower(), self.fuzzy_forms, n=1, cutoff=self.cutoff)
