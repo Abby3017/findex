@@ -186,4 +186,70 @@ The automatic version beat no expansion on dense nDCG@10 (0.3686 against 0.3414)
 
 ---
 
+## 7. Experiment 3D: SPLADE instead of BM25, and two-way ticker expansion
+
+### What we tried
+
+Two separate changes to stage 1, tested alone and together.
+
+1. SPLADE as the sparse retriever. `SpladeIndexer` in `src/retrieval/indexing.py` encodes title + text of every chunk with a sentence-transformers `SparseEncoder` on mps. Each passage becomes a weighted bag of BERT vocabulary terms, including terms that are not in the text, and the score is the dot product of query and passage vectors. The index is a scipy sparse matrix cached in `indexes/<dataset>_splade_<model>`. We ran two models, picked with `--splade-model`:
+   - `opensearch-project/opensearch-neural-sparse-encoding-v2-distill` (the default), a DistilBERT model.
+   - `naver/splade-cocondenser-ensembledistil`, a BERT-base SPLADE++ model. Its repo ships a sentence-transformers config, so `SparseEncoder` loads it directly with max pooling over log(1 + ReLU) of the MLM logits. We checked that the vectors match the model card formula computed by hand with `transformers` (max difference 0.0). The same encoder runs on queries and passages, so unlike an inference-free model the query side costs a full BERT pass.
+
+   Both read at most 512 tokens and use the same uncased BERT vocabulary, so the truncation counts are the same: 410 of the 13,863 FinDER passages (3.0%), 46 of 180 on FinanceBench and 13 of 92 on FinQABench.
+2. Reverse ticker expansion. The hand dictionary already turns `CPNG` into `Coupang`, but a query that says `Coupang` never got `CPNG`, even though FinDER titles carry the ticker. With `--reverse-tickers` the deterministic expander also appends the ticker when a company name from `ENTITY_ALIASES` appears in the query (`Who runs berkshire` gets `BRK.A BRK.B`, `Home Depot retail strategy` gets `HD`). It changes 38 of the 64 labelled queries. The automatic expander from section 6 already did both directions, because `AliasMatcher.terms` returns the ticker plus all names for any match; only the hand dictionary was one-way. The company filter was not changed.
+
+Everything else is fixed: deterministic expansion on, `bge-base-en-v1.5`, top-100 per retriever, min-max CombSUM with the sparse weight at 0.20, and the Step 5 reranker setup (title in reranker input, beta 0.1, company filter, raw query to the reranker). No weights were tuned. Config A reproduced the documented numbers exactly (dense 0.3767 / 0.9344, BM25 R@100 0.6802, union 0.9708, CombSUM 0.3869, final 0.5738).
+
+### Results on FinDER (64 labelled queries)
+
+| Config | Sparse model | Dense nDCG@10 | Dense R@100 | Sparse nDCG@10 | Sparse R@100 | Union R@100 | CombSUM nDCG@10 | CombSUM R@100 | Final fused nDCG@10 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: dense + BM25 (current) | BM25 | 0.3767 | 0.9344 | 0.1614 | 0.6802 | 0.9708 | 0.3869 | 0.9474 | 0.5738 |
+| B: A + reverse tickers | BM25 | 0.4387 | 0.9422 | 0.1884 | 0.7089 | 0.9760 | 0.4367 | 0.9474 | 0.5613 |
+| C: dense + SPLADE | opensearch v2-distill | 0.3767 | 0.9344 | 0.3373 | 0.8516 | 0.9688 | 0.3903 | 0.9141 | 0.5520 |
+| D: C + reverse tickers | opensearch v2-distill | 0.4387 | 0.9422 | 0.3689 | 0.9062 | 0.9688 | 0.4367 | 0.9219 | 0.5524 |
+| C: dense + SPLADE | naver cocondenser | 0.3767 | 0.9344 | 0.3820 | 0.8750 | 0.9688 | 0.4020 | 0.9453 | 0.5674 |
+| D: C + reverse tickers | naver cocondenser | 0.4387 | 0.9422 | 0.4165 | 0.8906 | 0.9688 | 0.4490 | 0.9453 | 0.5548 |
+
+The sparse columns are the retrievers on their own. Without reverse tickers, BM25 alone is 0.1614 / 0.6802, opensearch SPLADE alone is 0.3373 / 0.8516 and naver SPLADE alone is 0.3820 / 0.8750. The naver model on its own beats dense on nDCG@10 (0.3820 against 0.3767).
+
+### Regression check on FinQABench and FinanceBench (A against C)
+
+| Dataset | Config | Dense nDCG@10 | Dense R@100 | Sparse nDCG@10 | Sparse R@100 | Union R@100 | CombSUM nDCG@10 | CombSUM R@100 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| FinQABench (30 q) | A: BM25 | 0.8964 | 1.0000 | 0.8011 | 1.0000 | 1.0000 | 0.9231 | 1.0000 |
+| FinQABench (30 q) | C: opensearch | 0.8964 | 1.0000 | 0.9083 | 1.0000 | 1.0000 | 0.9210 | 1.0000 |
+| FinQABench (30 q) | C: naver | 0.8964 | 1.0000 | 0.8964 | 1.0000 | 1.0000 | 0.9087 | 1.0000 |
+| FinanceBench (45 q) | A: BM25 | 0.7946 | 1.0000 | 0.2771 | 0.9333 | 1.0000 | 0.7876 | 1.0000 |
+| FinanceBench (45 q) | C: opensearch | 0.7946 | 1.0000 | 0.7499 | 1.0000 | 1.0000 | 0.8003 | 1.0000 |
+| FinanceBench (45 q) | C: naver | 0.7946 | 1.0000 | 0.7619 | 1.0000 | 1.0000 | 0.7897 | 1.0000 |
+
+Both corpora have fewer than 200 chunks, so recall at 100 is close to trivial there. The dictionary does not fire on these datasets, which is why A matches the earlier Phase 5 runs. CombSUM moves by -0.2 pp and +1.3 pp with opensearch, and by -1.4 pp and +0.2 pp with naver. The -1.4 pp on FinQABench is a small loss on 30 queries.
+
+### What failed and why
+
+Both SPLADE models are far better retrievers than BM25 on their own (nDCG@10 0.34 and 0.38 against 0.16 on FinDER, 0.75 and 0.76 against 0.28 on FinanceBench), but neither helps the full pipeline. They agree with dense too much: on average 57.5 (opensearch) and 55.5 (naver) of their top 100 are also in the dense top 100, against 37.3 for BM25. BM25 was useful because it found the chunks dense missed.
+
+With the opensearch model this cost pool recall. Two chunks dense misses, for `CPNG free cash flow` and `Why did Linde's working capital increase`, sit at BM25 rank 33 and 17 but at SPLADE rank 71 and 56, so at weight 0.20 they fall out of the fused top 100. CombSUM R@100 drops from 0.9474 to 0.9141, and those two queries alone go from 0.63 and 0.43 to 0 in the final ranking. Overall C is worse than A on 9 queries and better on 3 after reranking.
+
+The naver model fixes that: it ranks the same two chunks at 25 and 1, CombSUM R@100 is back to 0.9453, and stage-1 CombSUM nDCG@10 rises from 0.3869 to 0.4020. After reranking it still ends 0.6 pp below A (0.5674 against 0.5738), worse on 7 queries and better on 3. Most of the moves are small. The largest drop is `Why did labor cost increase 17% yoy Visa` (1.0 to 0.63). The better first stage mostly reorders chunks the reranker then reorders again, so little of it reaches the final top 10.
+
+Reverse tickers gave the biggest first-stage gain we have seen from expansion: dense nDCG@10 rose from 0.3767 to 0.4387 and CombSUM from 0.3869 to 0.4367 (0.4490 with naver SPLADE). It did not survive the reranker. With BM25 the final score fell from 0.5738 to 0.5613 (worse on 7 queries, better on 3), and with naver SPLADE from 0.5674 to 0.5548. The company filter already does the work the ticker does, keeping only that company's chunks. Adding the ticker to the query raises the share of same-company chunks in the top 100 from 57.6 to 73.4 on average for queries that name a company, so after filtering the reranker sees more same-company distractors and fewer chunks that only matched the topic. `Amazon inventory management strategy` dropped from 0.50 to 0.
+
+All of this is on 64 queries. One query moving from 0.63 to 0 is worth about 1 pp of the average, so the differences in the final column come down to a handful of queries. The 0.6 pp gap between naver C and A is within that noise.
+
+### Recommendation
+
+Keep A for the current pipeline. Reject the opensearch model, because at weight 0.20 it loses pool recall and final nDCG@10 on FinDER. The naver model is inconclusive: it is the best first stage we have without reverse tickers (CombSUM 0.4020) and holds pool recall, but the final score is 0.6 pp lower, FinQABench drops 1.4 pp, and it needs a BERT pass on every query. That is no reason to switch. Reject reverse tickers while the company filter is on, since they raise stage 1 but lower the final score with either sparse retriever. The code stays behind flags (`--sparse splade`, `--splade-model`, `--reverse-tickers`; BM25 and no reverse tickers by default, opensearch stays the default SPLADE model). Reverse tickers are worth retesting in any setup that drops the company filter, and naver SPLADE could come back as a third retriever next to BM25 instead of replacing it. Neither was tested here.
+
+Reproduce:
+
+```bash
+uv run python -m src.run_finder_diagnostics --expander deterministic --bm25-include-title --combsum-alpha 0.20 [--reverse-tickers] [--sparse splade [--splade-model naver/splade-cocondenser-ensembledistil]] --out-dir results/finder_analysis/splade_exp_<A|B|C|D>_...
+uv run python -m src.run_finder_rerank --runs-dir results/finder_analysis/splade_exp_<...> --pool combsum --combsum-alpha 0.20 --top-n 100 --include-title --fusion-weight 0.1 --company-filter --out-dir results/finder_analysis/rerank_splade_exp_<...>
+```
+
+---
+
 **Next Deep Dive:** [**05 — Phase 4: Score-Based Hybrid Fusion (CombSUM) & Context-Aware Cross-Encoder Reranking →**](./05_hybrid_fusion_and_reranking_pipeline.md)
