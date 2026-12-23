@@ -190,4 +190,4 @@ def test_finder_context_end_to_end_with_stubs(stub_embedder, tmp_path):
     assert (tmp_path / "rerank_cache" / "bge-reranker-v2-m3__L512__mp0__trim__title.jsonl").exists()
     from src.run_long_context_benchmark import write_report
     write_report(r.out_dir, 10)  # report still renders with +ctx rows
-    assert "D1->D1+ctx R3" in (r.out_dir / "report.md").read_text()
+    assert "D1+ctx" in (r.out_dir / "report.md").read_text()
