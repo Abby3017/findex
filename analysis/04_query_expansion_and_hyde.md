@@ -203,18 +203,23 @@ Everything else is fixed: deterministic expansion on, `bge-base-en-v1.5`, top-10
 
 ### Results on FinDER (64 labelled queries)
 
-| Config | Sparse model | Dense nDCG@10 | Dense R@100 | Sparse nDCG@10 | Sparse R@100 | Union R@100 | CombSUM nDCG@10 | CombSUM R@100 | Final fused nDCG@10 |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| A: dense + BM25 (current) | BM25 | 0.3767 | 0.9344 | 0.1614 | 0.6802 | 0.9708 | 0.3869 | 0.9474 | 0.5738 |
-| B: A + reverse tickers | BM25 | 0.4387 | 0.9422 | 0.1884 | 0.7089 | 0.9760 | 0.4367 | 0.9474 | 0.5613 |
-| C: dense + SPLADE | opensearch v2-distill | 0.3767 | 0.9344 | 0.3373 | 0.8516 | 0.9688 | 0.3903 | 0.9141 | 0.5520 |
-| D: C + reverse tickers | opensearch v2-distill | 0.4387 | 0.9422 | 0.3689 | 0.9062 | 0.9688 | 0.4367 | 0.9219 | 0.5524 |
-| C: dense + SPLADE | naver cocondenser | 0.3767 | 0.9344 | 0.3820 | 0.8750 | 0.9688 | 0.4020 | 0.9453 | 0.5674 |
-| D: C + reverse tickers | naver cocondenser | 0.4387 | 0.9422 | 0.4165 | 0.8906 | 0.9688 | 0.4490 | 0.9453 | 0.5548 |
+| Config | Sparse model | Dense nDCG@10 | Dense R@100 | Sparse nDCG@10 | Sparse R@100 | Union R@100 | CombSUM nDCG@10 | CombSUM R@100 | Final, hand filter | Final, auto filter | Final, no filter |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A: dense + BM25 (current) | BM25 | 0.3767 | 0.9344 | 0.1614 | 0.6802 | 0.9708 | 0.3869 | 0.9474 | 0.5738 | 0.5783 | 0.5537 |
+| B: A + reverse tickers | BM25 | 0.4387 | 0.9422 | 0.1884 | 0.7089 | 0.9760 | 0.4367 | 0.9474 | 0.5613 | not run | not run |
+| C: dense + SPLADE | opensearch v2-distill | 0.3767 | 0.9344 | 0.3373 | 0.8516 | 0.9688 | 0.3903 | 0.9141 | 0.5520 | not run | not run |
+| D: C + reverse tickers | opensearch v2-distill | 0.4387 | 0.9422 | 0.3689 | 0.9062 | 0.9688 | 0.4367 | 0.9219 | 0.5524 | not run | not run |
+| C: dense + SPLADE | naver cocondenser | 0.3767 | 0.9344 | 0.3820 | 0.8750 | 0.9688 | 0.4020 | 0.9453 | 0.5674 | not run | not run |
+| D: C + reverse tickers | naver cocondenser | 0.4387 | 0.9422 | 0.4165 | 0.8906 | 0.9688 | 0.4490 | 0.9453 | 0.5548 | not run | not run |
+| E1: dense + BM25, no expansion | BM25 | 0.3414 | 0.8385 | 0.1554 | 0.5570 | 0.8815 | 0.3753 | 0.8333 | 0.5179 | 0.5179 | 0.4973 |
+| E2: dense + SPLADE, no expansion | opensearch v2-distill | 0.3414 | 0.8385 | 0.3470 | 0.8047 | 0.8984 | 0.3655 | 0.8190 | 0.5089 | 0.5089 | 0.4946 |
+| E3: dense + SPLADE, no expansion | naver cocondenser | 0.3414 | 0.8385 | 0.3848 | 0.7669 | 0.8776 | 0.3616 | 0.8359 | 0.5112 | 0.5112 | 0.5003 |
+
+A to D use the hand dictionary; E1 to E3 use no expansion at all (`--expander identity`), and E1 is the earlier no-expansion run reused. The three final columns differ only in the company filter before reranking: the hand filter is `detect_target_tickers` over `ENTITY_ALIASES`, the auto filter is `--auto-tickers` (the LLM-built alias table from section 6), and the last column has no filter. The E rows in the no-filter column are the dataset-agnostic pipeline, with no dictionary and no FinDER-specific metadata.
 
 The sparse columns are the retrievers on their own. Without reverse tickers, BM25 alone is 0.1614 / 0.6802, opensearch SPLADE alone is 0.3373 / 0.8516 and naver SPLADE alone is 0.3820 / 0.8750. The naver model on its own beats dense on nDCG@10 (0.3820 against 0.3767).
 
-### Regression check on FinQABench and FinanceBench (A against C)
+### Regression check on FinQABench and FinanceBench
 
 | Dataset | Config | Dense nDCG@10 | Dense R@100 | Sparse nDCG@10 | Sparse R@100 | Union R@100 | CombSUM nDCG@10 | CombSUM R@100 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -224,8 +229,14 @@ The sparse columns are the retrievers on their own. Without reverse tickers, BM2
 | FinanceBench (45 q) | A: BM25 | 0.7946 | 1.0000 | 0.2771 | 0.9333 | 1.0000 | 0.7876 | 1.0000 |
 | FinanceBench (45 q) | C: opensearch | 0.7946 | 1.0000 | 0.7499 | 1.0000 | 1.0000 | 0.8003 | 1.0000 |
 | FinanceBench (45 q) | C: naver | 0.7946 | 1.0000 | 0.7619 | 1.0000 | 1.0000 | 0.7897 | 1.0000 |
+| FinQABench (30 q) | E1: BM25, no expansion | 0.8964 | 1.0000 | 0.8011 | 1.0000 | 1.0000 | 0.9131 | 1.0000 |
+| FinQABench (30 q) | E2: opensearch, no expansion | 0.8964 | 1.0000 | 0.9083 | 1.0000 | 1.0000 | 0.9210 | 1.0000 |
+| FinQABench (30 q) | E3: naver, no expansion | 0.8964 | 1.0000 | 0.8964 | 1.0000 | 1.0000 | 0.9087 | 1.0000 |
+| FinanceBench (45 q) | E1: BM25, no expansion | 0.7662 | 1.0000 | 0.2357 | 0.9111 | 1.0000 | 0.7763 | 1.0000 |
+| FinanceBench (45 q) | E2: opensearch, no expansion | 0.7662 | 1.0000 | 0.7287 | 0.9889 | 1.0000 | 0.7987 | 1.0000 |
+| FinanceBench (45 q) | E3: naver, no expansion | 0.7662 | 1.0000 | 0.7457 | 1.0000 | 1.0000 | 0.7887 | 1.0000 |
 
-Both corpora have fewer than 200 chunks, so recall at 100 is close to trivial there. The dictionary does not fire on these datasets, which is why A matches the earlier Phase 5 runs. CombSUM moves by -0.2 pp and +1.3 pp with opensearch, and by -1.4 pp and +0.2 pp with naver. The -1.4 pp on FinQABench is a small loss on 30 queries.
+Both corpora have fewer than 200 chunks, so recall at 100 is close to trivial there. The dictionary does fire on them, on 1 of 30 FinQABench queries and 21 of 45 FinanceBench queries, mostly through jargon such as "revenue" and through company names like JPM. A matches the earlier Phase 5 runs because those used the dictionary too. CombSUM moves by -0.2 pp and +1.3 pp with opensearch, and by -1.4 pp and +0.2 pp with naver. The -1.4 pp on FinQABench is a small loss on 30 queries.
 
 ### What failed and why
 
@@ -239,15 +250,116 @@ Reverse tickers gave the biggest first-stage gain we have seen from expansion: d
 
 All of this is on 64 queries. One query moving from 0.63 to 0 is worth about 1 pp of the average, so the differences in the final column come down to a handful of queries. The 0.6 pp gap between naver C and A is within that noise.
 
+### Can SPLADE replace the hand dictionary?
+
+No. Without expansion, SPLADE alone is still a much better retriever than BM25 alone (R@100 0.80 and 0.77 against 0.56), but the fused first stage does not move: CombSUM R@100 is 0.82 and 0.84 against 0.83 for plain BM25 and 0.95 with the dictionary. After reranking, E2 and E3 end at 0.5089 and 0.5112, slightly below plain BM25 (0.5179) and 6 pp below A (0.5738). Most of what the dictionary bought came through the dense side: it lifts dense R@100 from 0.8385 to 0.9344, and swapping the sparse retriever cannot do that. On FinanceBench, SPLADE without expansion does beat both BM25 rows at stage 1 (0.7987 and 0.7887 against 0.7763 without and 0.7876 with the dictionary), a small gain on 45 queries.
+
+The filter swap alone moves A from 0.5738 to 0.5783. The auto filter is the same as the hand filter on the no-expansion rows, but on A it fixes a bug in the hand detector: it maps `Nvidia` to `NVIDIA` and `P&G` to `P&G`, which match no corpus id, so the hand filter silently falls back to the whole pool on those 5 queries. The auto matcher maps them to NVDA and PG, and `Capex during the fiscal year ended in Jun 2023 ... P&G` goes from 0 to 0.29. Without any filter A drops to 0.5537, the Step 4 number. In the dataset-agnostic pipeline the best row is naver at 0.5003 against 0.4973 for BM25, a 0.3 pp gap that is one query's worth of noise.
+
+The one-time cost on this machine (mps, 13,863 FinDER passages): building the opensearch index takes 211 s and the naver index 326 s. The indexes take 14.9 MB and 9.9 MB on disk (208 and 139 nonzero terms per passage on average), against 11 MB for BM25 and 243 MB for the dense store. Query latency over the 64 queries, including query encoding, brute-force scoring and sorting, is 14.2 ms p50 and 19.8 ms p95 for opensearch, and 15.4 ms and 17.8 ms for naver.
+
+### What SPLADE adds to the query path
+
+Measured on this Mac (mps, FinDER, 64 queries). SPLADE replaces BM25 in stage 1, so the extra cost is the difference between the two sparse rows.
+
+| | BM25 | SPLADE opensearch | SPLADE naver |
+|---|---:|---:|---:|
+| Index on disk | 11 MB | 14.9 MB | 9.9 MB |
+| Build time (13,863 passages) | seconds | 211 s | 326 s |
+| Query latency p50 / p95 | 7.8 ms (p50) | 14.2 / 19.8 ms | 15.4 / 17.8 ms |
+| Extra memory | none | one BERT model, peak RSS about 1.4 GB | same |
+
+SPLADE adds about 7 ms per query and one more model in memory. The reranker (about 1.2 s for 100 pairs) and the LLM dominate the total, so latency is not the reason to reject SPLADE. The LLM times below are third-party estimates for GPT-6.1 Sol, not measured here: Artificial Analysis lists about 1.8 s to the first answer token and 74 tokens/s at low effort, and about 29 s and 48 tokens/s at high effort ([low](https://artificialanalysis.ai/models/gpt-6-1-sol-low/providers), [high](https://artificialanalysis.ai/ja/models/gpt-6-1-sol-high/providers)). Max effort is far slower (267 s to first token, [max](https://artificialanalysis.ai/models/gpt-6-1-sol/providers)). We assume a 300-token answer.
+
+```mermaid
+flowchart LR
+    Q["Query"] --> E["Expansion<br/>under 1 ms"]
+    E --> D["Dense bge-base<br/>encode query<br/>(not timed separately)"]
+    E --> S["Sparse<br/>BM25 8 ms<br/>or SPLADE 15 ms"]
+    D --> F["CombSUM<br/>top 100<br/>under 1 ms"]
+    S --> F
+    F --> R["Reranker<br/>bge-reranker-base<br/>100 pairs, about 1.2 s"]
+    R --> L["LLM answer<br/>GPT-6.1 Sol low: about 6 s<br/>high: about 35 s"]
+    L --> A["Final answer<br/>BM25 path about 7 s<br/>SPLADE path about 7 s<br/>(low effort)"]
+```
+
+Time to answer at low effort: about 1.2 s reranker + 1.8 s first token + 300 / 74 = 4 s generation, so about 7 s with either sparse retriever. At high effort it is about 29 + 6 + 1.2, so about 36 s. The sparse stage is under 1% of either total.
+
 ### Recommendation
 
 Keep A for the current pipeline. Reject the opensearch model, because at weight 0.20 it loses pool recall and final nDCG@10 on FinDER. The naver model is inconclusive: it is the best first stage we have without reverse tickers (CombSUM 0.4020) and holds pool recall, but the final score is 0.6 pp lower, FinQABench drops 1.4 pp, and it needs a BERT pass on every query. That is no reason to switch. Reject reverse tickers while the company filter is on, since they raise stage 1 but lower the final score with either sparse retriever. The code stays behind flags (`--sparse splade`, `--splade-model`, `--reverse-tickers`; BM25 and no reverse tickers by default, opensearch stays the default SPLADE model). Reverse tickers are worth retesting in any setup that drops the company filter, and naver SPLADE could come back as a third retriever next to BM25 instead of replacing it. Neither was tested here.
+
+Do not replace the hand dictionary with SPLADE. Without the dictionary, SPLADE loses to plain BM25 on FinDER after reranking and is far below A. For a dataset-agnostic pipeline (no dictionary, no filter), naver against BM25 is inconclusive at 0.5003 against 0.4973, so BM25 stays the cheaper choice there too. If the company filter is kept, the auto filter is the better one (0.5783 against 0.5738 on A) because it avoids the NVIDIA and P&G bug.
 
 Reproduce:
 
 ```bash
 uv run python -m src.run_finder_diagnostics --expander deterministic --bm25-include-title --combsum-alpha 0.20 [--reverse-tickers] [--sparse splade [--splade-model naver/splade-cocondenser-ensembledistil]] --out-dir results/finder_analysis/splade_exp_<A|B|C|D>_...
 uv run python -m src.run_finder_rerank --runs-dir results/finder_analysis/splade_exp_<...> --pool combsum --combsum-alpha 0.20 --top-n 100 --include-title --fusion-weight 0.1 --company-filter --out-dir results/finder_analysis/rerank_splade_exp_<...>
+# no expansion (E2, E3), any dataset
+uv run python -m src.run_finder_diagnostics --expander identity --bm25-include-title --combsum-alpha 0.20 --sparse splade [--splade-model naver/splade-cocondenser-ensembledistil] [--dataset finqabench|financebench] --out-dir results/finder_analysis/splade_noexp_<E2_opensearch|E3_naver>
+# final fused with hand filter / auto filter / no filter
+uv run python -m src.run_finder_rerank --runs-dir results/finder_analysis/<run> --pool combsum --combsum-alpha 0.20 --top-n 100 --include-title --fusion-weight 0.1 [--company-filter [--auto-tickers]] --out-dir results/finder_analysis/<rerank_dir>
+```
+
+## 8. The baseline we carry forward: no hand-written lists
+
+The best score in this document, 0.5738, needs a dictionary that one person wrote after reading these 64 queries. A new corpus would need a new dictionary, so we use it as the ceiling and build the baseline without it. This is the pipeline all later runs start from.
+
+```mermaid
+flowchart TD
+    Q["Query"] --> K["LLM keywords<br/>gpt-6-luna, cached"]
+    Q --> G["GLiNER2<br/>finds company names"]
+    K --> D["Dense bge-base<br/>title is embedded"]
+    K --> S["SPLADE naver<br/>learned sparse"]
+    D --> F["CombSUM: 0.8 dense + 0.2 SPLADE<br/>top 100"]
+    S --> F
+    G --> W["Wikidata alias table<br/>name to ticker"]
+    W --> C["Company filter<br/>keep that company's chunks<br/>no name found: pool unchanged"]
+    F --> C
+    C --> R["bge-reranker-base<br/>title + text vs raw query"]
+    R --> B["Blend 0.9 rerank + 0.1 stage 1"]
+    B --> T["Top 10"]
+```
+
+The reranker setup is the one from docs 05 and 06: top-100 pool, title in the input, the raw query, beta 0.1, no MaxP. Only stage 1 and the filter changed.
+
+**How the filter works.** GLiNER is a small zero-shot entity tagger (about 200M parameters, Apache-2.0, about 36 ms per query on CPU). We give it the labels "company name" and "stock ticker symbol" and it returns the spans it finds, such as "Alphabet" or "AWS". A table then maps each name to a ticker. The table comes from Wikidata: for each ticker found in the corpus ids (20 for FinDER) one SPARQL call returns the company's names, alternate names, short names, subsidiaries and brands, and the result is cached in a JSON file (`build_wikidata_alias_table`). Wikidata gives AWS to AMZN, GCP and Google to GOOGL, and JP Morgan to JPM. If no name maps, the pool is left alone, and a second exact-match pass over the raw query runs first. Later runs read the cached file, so the API is only needed once per corpus. `src/extract_query_entities.py` produces the entity file and has to run in a separate Python 3.12 environment with older torch.
+
+### Numbers
+
+All rows are on the 64 labelled FinDER queries. Union is the share of relevant chunks inside the dense top 100 plus the sparse top 100.
+
+| Pipeline | Dense R@100 | Sparse R@100 | Union R@100 | CombSUM R@100 | CombSUM nDCG@10 | Final nDCG@10 | Zero-hit queries |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hand dictionary, BM25, hand filter (ceiling) | 0.9344 | 0.6802 | 0.9708 | 0.9474 | 0.3869 | 0.5738 | 11 |
+| **LLM keywords, dense + SPLADE, GLiNER + Wikidata filter** | 0.8971 | 0.8516 | 0.9609 | 0.9219 | 0.4268 | **0.5611** | 14 |
+| Same, no filter | 0.8971 | 0.8516 | 0.9609 | 0.9219 | 0.4268 | 0.5458 | 15 |
+| No expansion, dense + SPLADE, GLiNER + Wikidata filter | 0.8385 | 0.7669 | 0.8776 | 0.8359 | 0.3616 | 0.5065 | 21 |
+| No expansion, dense + BM25, auto-alias filter | 0.8385 | 0.5570 | 0.8815 | 0.8333 | 0.3753 | 0.5179 | 19 |
+
+The baseline is 1.3 pp under the ceiling and 5.5 pp over the same pipeline without keywords. The GLiNER + Wikidata filter keeps the right company on 60 of 64 queries and maps none to a wrong company. The four misses are two `appl` typos, "berkshire" alone, and `Capex guidance Alphabet`, where GLiNER found nothing. With 64 queries one query moves the average by about 0.5 pp, so the gap to the ceiling is within noise. The `gpt-4o-mini` keyword cache gives 0.5495 with the same filter. SPLADE costs about 7 ms more per query than BM25, and the LLM call is the only large new cost (see the latency table in section 7).
+
+### Why this design
+
+Each choice comes from one of the experiments above.
+
+- **Query expansion stays, from an LLM instead of a dictionary.** Expansion is where most of the score comes from: without it, final nDCG@10 is about 0.51. The dictionary lifted dense recall at 100 from 0.8385 to 0.9344, and no sparse swap reproduced that. Cached LLM keywords from `gpt-6-luna` get most of it back (0.5611), and HyDE in section 3 also repaired queries the no-expansion pipeline misses, such as `Capex guidance Alphabet`, `Who runs berkshire` and an `APPL` typo.
+- **Automatic alias tables were not enough on their own (section 6).** Aliases and mined abbreviations reached 0.5033, because the aliases mostly repeat words already in the query and the abbreviation table found PCAOB and GDPR but not capex or mgmt. The LLM writes the missing jargon.
+- **SPLADE takes BM25's slot (section 7).** On its own it retrieves far better than BM25 (recall at 100 of 0.77 against 0.56 without expansion), and the naver model kept pool recall where the opensearch model lost it. It overlaps dense more than BM25 does, so by itself it did not beat BM25 in the final score (0.5112 against 0.5179 with the same filter). Together with LLM keywords it works.
+- **No reverse tickers.** They raised stage 1 (CombSUM 0.3869 to 0.4367) but lowered the final score once the company filter was on, since the filter already does that job.
+- **The company filter stays, with a general detector.** It adds about 1.5 pp with keywords (0.5458 to 0.5611). The hand detector missed Nvidia and P&G because its strings match no corpus id. A fixed company list does not carry over, and a NER model plus a public knowledge base does. The regex filter built from the LLM alias table ties it (0.5611 both), so the detector choice matters less than having one.
+- **MaxP stays off.** Only 2.6% of FinDER chunks exceed 512 tokens, and doc 06 measured -0.24 pp.
+
+### What we did not do
+
+The keyword cache holds only the 64 labelled queries, so a new query needs a live LLM call of a few seconds. Expanding only the queries where no company maps was not tested. The comparison with the ceiling uses the same 64 queries the dictionary was written from, which favours the dictionary. The next run swaps the reranker for `BAAI/bge-reranker-v2-m3` on Colab with everything else fixed.
+
+Reproduce (stage 1 for the keyword run, then rerank):
+
+```bash
+uv run python -m src.run_finder_diagnostics --expander llm_keywords --expansion-cache results/finder_analysis/llm_expansion_gpt6luna/expanded_queries.json --bm25-include-title --combsum-alpha 0.20 --sparse splade --splade-model naver/splade-cocondenser-ensembledistil --out-dir results/finder_analysis/llmkw_splade_gpt6luna
+uv run python -m src.run_finder_rerank --runs-dir results/finder_analysis/llmkw_splade_gpt6luna --pool combsum --combsum-alpha 0.20 --top-n 100 --include-title --fusion-weight 0.1 --company-filter --entities-json results/finder_analysis/gliner2_base_v1_entities.json --alias-table results/finder_analysis/auto_expansion/wikidata_alias_table.json --out-dir results/finder_analysis/rerank_llmkw_gpt6luna_gliner_wd
 ```
 
 ---
