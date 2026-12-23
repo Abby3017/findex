@@ -118,7 +118,6 @@ def run_retrieval(
     top_k_pool: int | None = None,
     sparse: str = "bm25",
     sparse_model: str = SPLADE_MODEL,
-    reverse_tickers: bool = False,
 ) -> tuple[list[QueryRun], dict]:
     """Retrieve top-k dense + BM25 results for every evaluable query.
 
@@ -158,8 +157,6 @@ def run_retrieval(
             title + text). The sparse results still land in bm25_ids /
             bm25_scores so every downstream consumer works unchanged.
         sparse_model: HuggingFace id of the SPLADE model (sparse="splade" only).
-        reverse_tickers: deterministic expander also appends the ticker when
-            the query names the company (e.g. "Coupang" -> "CPNG").
 
     Returns:
         (runs, metadata) where metadata records retrieval parameters, model
@@ -201,8 +198,6 @@ def run_retrieval(
     if sparse != "bm25":
         metadata["sparse"] = sparse
         metadata["sparse_model"] = sparse_model
-    if reverse_tickers:
-        metadata["reverse_tickers"] = True
     metadata["dataset_fingerprint"] = dataset_fingerprint(dataset_name)
 
     if cache_path is not None and Path(cache_path).exists():
@@ -245,7 +240,7 @@ def run_retrieval(
             )
             metadata["expansion_cache"] = str(expansion_cache_path) if expansion_cache_path else None
         else:
-            expander = get_expander(expander_name, cleaner=cleaner, reverse_tickers=reverse_tickers)
+            expander = get_expander(expander_name, cleaner=cleaner)
 
     hyde_gen = None
     if retriever == "hyde":

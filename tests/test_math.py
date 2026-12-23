@@ -226,18 +226,6 @@ def test_deterministic_expander_jargon():
 
 
 
-def test_reverse_tickers_off_by_default_and_name_adds_ticker():
-    trim = get_cleaner("trim")
-    assert DeterministicExpander(cleaner=trim).expand("Coupang leases") == "Coupang leases"
-    exp = DeterministicExpander(cleaner=trim, reverse_tickers=True)
-    assert exp.expand("Coupang leases") == "Coupang leases CPNG"
-    assert exp.expand("Who runs berkshire").endswith("BRK.A BRK.B")
-    # P&G maps via two name words; the ticker is added once.
-    assert exp.expand("Procter & Gamble dividends") == "Procter & Gamble dividends PG"
-    # Ticker already in the query: nothing extra beyond the forward expansion.
-    assert exp.expand("CPNG leases") == DeterministicExpander(cleaner=trim).expand("CPNG leases")
-
-
 # ---------------------------------------------------------- SPLADE scoring
 
 def test_splade_retrieve_is_sparse_dot_product():

@@ -346,11 +346,6 @@ def main() -> None:
         default=SPLADE_MODEL,
         help="HuggingFace id of the SPLADE model (with --sparse splade)",
     )
-    parser.add_argument(
-        "--reverse-tickers",
-        action="store_true",
-        help="deterministic expander also adds the ticker for company names (Coupang -> CPNG)",
-    )
     args = parser.parse_args()
 
     # Load .env (e.g. OPEROUTER_API_KEY for HyDE) before any LLM construction.
@@ -392,7 +387,6 @@ def main() -> None:
         top_k_pool=args.top_k_pool,
         sparse=args.sparse,
         sparse_model=args.splade_model,
-        reverse_tickers=args.reverse_tickers,
     )
     ds = load_dataset(args.dataset)
     relevant = relevant_by_query(ds)
