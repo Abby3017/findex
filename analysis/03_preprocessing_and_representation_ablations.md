@@ -1,16 +1,14 @@
-# 03 — Phase 2: Preprocessing, Text Normalization & Representation Ablations
+# 03: Phase 2, Preprocessing, Text Normalization and Representation Ablations
 
-[← Back to Executive Overview (`result.md`)](./result.md) · [← Previous: 02 — Baselines & Failure Diagnostics](./02_baseline_and_failure_diagnostics.md)
+[← Back to Executive Overview (`result.md`)](./result.md) · [← Previous: 02: Baselines & Failure Diagnostics](./02_baseline_and_failure_diagnostics.md)
 
 ---
 
-## 1. Why Run Negative & Neutral Ablations First?
+Phase 2 tested whether cheap text cleaning or query changes could close `FinDER`'s 16.1% pool recall gap before we changed the retrieval architecture. None did. Each of the four ablations either changed nothing or traded a small top-10 gain for a lower Pool Recall@100, which caps what the downstream reranker can recover. All four were rejected for Stage 1, and the work moved to the real causes: BM25 ignoring the title, and the vocabulary gap between queries and filings.
 
-In production ML and RAG systems, engineers often add complex preprocessing layers (whitespace normalizers, regex table strippers, stemmers/lemmatizers, instruction prefixes) on the assumption that *"cleaner text produces better embeddings."*
+Every run built fresh dense and keyword indexes on `FinDER`, with all other settings frozen, and was scored with `src.evaluate.evaluate()`.
 
-Following a strict scientific method, we isolated and tested **four text-normalization and query-representation hypotheses** on `FinDER` before modifying our retrieval architecture. Every run built fresh, isolated vector/keyword indexes and was validated against `src.evaluate.evaluate()`.
-
-### Summary Comparison of Phase 2 Ablations on `FinDER`
+## Summary
 
 | Experiment | Technique | Dense R@10 | Dense R@100 (Pool) | Dense nDCG@10 | BM25 R@100 | Union Pool Recall | RRF nDCG@10 | Failing Queries / Missing Docs | Verdict |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -22,33 +20,32 @@ Following a strict scientific method, we isolated and tested **four text-normali
 
 ---
 
-## 2. Experiment 2A: Whitespace Normalization (`collapse_whitespace`)
+## 1. Experiment 2A: whitespace normalization (`collapse_whitespace`)
 
-### Hypothesis
-Financial 10-K chunks extracted from SEC filings frequently contain irregular line breaks, indentation runs, and multi-space gaps. Collapsing all `\s+` sequences into single spaces (`src/retrieval/cleaning.py: collapse_whitespace`) should normalize token boundaries for both BGE and BM25.
+**Hypothesis.** 10-K chunks extracted from SEC filings have irregular line breaks, indentation and multi-space gaps. Collapsing every `\s+` run to one space (`src/retrieval/cleaning.py: collapse_whitespace`) should normalize token boundaries for BGE and BM25.
 
-### Result: Bit-Identical No-Op (`Δ = 0.0000` across all metrics)
-Every metric—and all 64 per-query top-100 candidate lists for both Dense and BM25—matched `baseline_trim` to six decimal places.
+**Result.** No change at all (`Δ = 0.0000` on every metric). All 64 per-query top-100 lists for both dense and BM25 matched `baseline_trim` to six decimal places.
 
-### Root-Cause Verification
-Instead of guessing why, we audited the raw `FinDER` corpus directly:
-- Only **77 of 13,867 chunks (0.56%)** had any character altered by `collapse_whitespace`.
-- For **100% of those 77 chunks**, the sequence of whitespace-delimited tokens remained **identical** (`0.0%` token diff).
-- Why? `FinDER`'s embedded tables use `#` and `|` delimiters (`|2023|2022|`, `####`) rather than multi-space padding.
-- Neither `BM25Okapi` (which tokenizes via `re.findall(r"[a-z0-9]+", text.lower())`) nor BGE's WordPiece tokenizer is affected by collapsing whitespace runs when token boundaries do not change.
+**Why.** An audit of the raw `FinDER` corpus explained it:
+
+- Only 77 of 13,867 chunks (0.56%) had any character changed by `collapse_whitespace`.
+- In all 77, the sequence of whitespace-delimited tokens stayed identical (`0.0%` token diff).
+- `FinDER`'s tables use `#` and `|` delimiters (`|2023|2022|`, `####`), not space padding.
+- Neither `BM25Okapi` (tokenizing with `re.findall(r"[a-z0-9]+", text.lower())`) nor BGE's WordPiece tokenizer is affected by collapsing whitespace when token boundaries do not move.
 
 ---
 
-## 3. Experiment 2B: BGE Asymmetric Query Instruction Prefix (`bge_prefix`)
+## 2. Experiment 2B: BGE query instruction prefix (`bge_prefix`)
 
-### Hypothesis
-`BAAI/bge-base-en-v1.5` was pre-trained with an asymmetric retrieval instruction prepended to queries (never to documents):
+**Hypothesis.** `BAAI/bge-base-en-v1.5` was trained with an instruction prepended to queries (never to documents):
+
 ```text
 "Represent this sentence for searching relevant passages: "
 ```
-Adding `query_instruction` support to `DenseIndexer.retrieve()` should align query embeddings with passage embeddings without re-indexing the corpus.
 
-### Result: Top-10 Precision UpSlightly (+0.37 pp nDCG@10), Candidate Pool Recall Down (−2.21 pp)
+Adding `query_instruction` support to `DenseIndexer.retrieve()` should align query and passage embeddings without re-indexing the corpus.
+
+**Result.** Slightly better top 10 (+0.37 pp nDCG@10), smaller candidate pool (−2.21 pp).
 
 | Metric | Baseline (No Prefix) | With BGE Prefix | Δ |
 |---|---:|---:|---:|
@@ -58,20 +55,17 @@ Adding `query_instruction` support to `DenseIndexer.retrieve()` should align que
 | Union Pool Recall | **0.8815** | 0.8594 | **−2.21 pp** |
 | Failing Queries / Missing Docs | **12 / 25** | 13 / 28 | **+1 query / +3 docs missed** |
 
-### Why It Behaved This Way & Engineering Decision
-- BGE's instruction prefix is designed for **asymmetric** question-answering where the query is a natural-language sentence and the passage is prose.
-- `FinDER` queries, however, are **short keyword/jargon fragments** (`"CPNG free cash flow"`, `"ADBE share repurchase"`, `"MSFT remaining performance obligation"`).
-- Prepending a 9-word instruction sentence dominated the token budget of 3-word queries, pulling query vectors toward a generic "question" subspace. This sharpened scores for already-obvious top-10 matches (+2.34 pp `Recall@10`) but **evicted 3 borderline relevant documents from the top-100 pool** (−2.21 pp `Recall@100`).
-- **Decision:** Because our multi-stage architecture relies on maximizing `Pool Recall@100` for the downstream reranker, shrinking the candidate ceiling is net harmful. We kept `query_instruction=""` as the default while retaining the configurable flag in `DenseIndexer`.
+**Why.** The prefix is meant for natural-language questions against prose passages. `FinDER` queries are short keyword fragments (`"CPNG free cash flow"`, `"ADBE share repurchase"`, `"MSFT remaining performance obligation"`). A 7-word instruction outweighs a query of three or four words and pulls its vector toward a generic "question" region. That sharpened already-obvious top-10 matches (+2.34 pp `Recall@10`) but pushed 3 borderline relevant documents out of the top 100 (−2.21 pp `Recall@100`).
+
+**Decision.** The pipeline depends on Pool Recall@100 for the reranker, so a smaller candidate ceiling is a net loss. `query_instruction=""` stays the default, and the flag remains configurable in `DenseIndexer`.
 
 ---
 
-## 4. Experiment 2C: Markdown Table Artifact Normalization (`table_normalize`)
+## 3. Experiment 2C: markdown table cleanup (`table_normalize`)
 
-### Hypothesis
-Many `FinDER` chunks contain inline markdown table separators (`####`, `|`, `---`). While BM25's regex tokenizer strips punctuation automatically, BGE's subword tokenizer encodes `####` and `|` as real tokens, consuming attention capacity and distorting passage embeddings. We implemented `TableNormalizeCleaner` to replace runs of 2+ `#` and `|` characters with spaces while preserving single `#` section headers and currency/numeric symbols.
+**Hypothesis.** Many `FinDER` chunks contain markdown table separators (`####`, `|`, `---`). BM25's regex tokenizer already drops punctuation, but BGE's subword tokenizer encodes `####` and `|` as real tokens, which may distort passage embeddings. `TableNormalizeCleaner` replaces runs of 2+ `#` or `|` characters with spaces and keeps single `#` headers and currency and numeric symbols.
 
-### Result: +0.86 pp Dense nDCG@10, 0.00 pp Change on Pool Recall
+**Result.** +0.86 pp dense nDCG@10, no change in dense pool recall.
 
 | Metric | Baseline (`trim`) | `table_normalize` | Δ |
 |---|---:|---:|---:|
@@ -82,19 +76,17 @@ Many `FinDER` chunks contain inline markdown table separators (`####`, `|`, `---
 | Union Pool Recall | **0.8815** | 0.8659 | −1.56 pp |
 | Failing Queries / Missing Docs | 12 / 25 | 12 / 25 | 0 / 0 |
 
-### Why It Behaved This Way & Engineering Decision
-1. **Confirmed BM25 Invariance:** 64 of 64 BM25 top-100 lists had 100% overlap with baseline, confirming `re.findall(r"[a-z0-9]+")` never saw `#` or `|`.
-2. **Dense Ranking Shifted Without Fixing Pool Misses:** 62 of 64 Dense top-100 lists shifted slightly (94.5% average overlap), lifting `nDCG@10` from `0.3414 → 0.3500` by removing subword clutter on table chunks. Yet the **exact same 12 queries failed with the exact same 25 missing document instances**.
-3. **Decision:** Not adopted for Stage 1 because it slightly reduced Dense+BM25 union complementarity (`0.8815 → 0.8659`), though we later evaluated it as an optional Stage 2 reranker text preprocessor in Step 5.
+**Why.** All 64 BM25 top-100 lists matched the baseline exactly, confirming that `re.findall(r"[a-z0-9]+")` never saw `#` or `|`. On the dense side, 62 of 64 top-100 lists shifted slightly (94.5% average overlap). Removing subword clutter from table chunks lifted `nDCG@10` from `0.3414` to `0.3500`, but the same 12 queries still failed with the same 25 missing documents.
+
+**Decision.** Not adopted for Stage 1, because union recall fell (`0.8815 → 0.8659`). It was later evaluated as an optional reranker text preprocessor in Step 5.
 
 ---
 
-## 5. Experiment 2D: Ticker-Safe WordNet Lemmatization (`lemmatize`)
+## 4. Experiment 2D: ticker-safe WordNet lemmatization (`lemmatize`)
 
-### Hypothesis
-Queries and documents often differ in morphological inflection (`"divestitures"` vs. `"divested"`, `"acquisitions"` vs. `"acquired"`, `"operating"` vs. `"operations"`). We implemented `LemmatizeCleaner` using NLTK WordNet (noun + verb lemmatization) with explicit protection rules preserving ALL-CAPS tickers (`MSFT`, `AAPL`, `JNJ`) and alphanumeric/numeric tokens.
+**Hypothesis.** Queries and documents often differ only in inflection (`"divestitures"` vs. `"divested"`, `"acquisitions"` vs. `"acquired"`, `"operating"` vs. `"operations"`). `LemmatizeCleaner` uses NLTK WordNet (noun and verb lemmatization) and leaves ALL-CAPS tickers (`MSFT`, `AAPL`, `JNJ`) and alphanumeric or numeric tokens untouched.
 
-### Result: Best Standalone First-Stage nDCG@10 (+2.47 pp), But Regresses Both Dense & BM25 Pool Recall
+**Result.** Best standalone first-stage nDCG@10 (+2.47 pp), but lower dense and BM25 pool recall.
 
 | Metric | Baseline (`trim`) | `lemmatize` | Δ |
 |---|---:|---:|---:|
@@ -105,22 +97,18 @@ Queries and documents often differ in morphological inflection (`"divestitures"`
 | Union Pool Recall | **0.8815** | 0.8672 | **−1.43 pp** |
 | Failing Queries / Missing Docs | **12 / 25** | 13 / 25 | **+1 failing query** |
 
-### Why It Behaved This Way & Engineering Decision
-- **Why Dense `nDCG@10` rose (+2.47 pp):** Collapsing inflections pulled conceptually matching passages higher inside the top 10.
-- **Why Both Pool Recalls Dropped:** Pre-trained transformer embeddings (`BGE-base`) rely on natural grammar and casing; feeding lemmatized, lowercased text distorted subtle semantic distinctions (e.g., `"Apple"` the company vs. `"apple"`, or noun vs. verb sense in financial accounting terms like `"lease"` / `"leasing"`).
-- **Decision:** Rejected for the multi-stage pipeline because lowering the candidate pool ceiling (`0.8385 → 0.8281` Dense, `0.8815 → 0.8672` Union) permanently caps the downstream reranker.
+**Why.** Merging inflections moved conceptually matching passages higher inside the top 10. Pool recall dropped because BGE was trained on natural grammar and casing, and lemmatized, lowercased text blurs distinctions it relies on (`"Apple"` the company vs. `"apple"`, or noun vs. verb senses of accounting terms like `"lease"` / `"leasing"`).
+
+**Decision.** Rejected. Lowering the candidate ceiling (`0.8385 → 0.8281` dense, `0.8815 → 0.8672` union) caps the reranker for good.
 
 ---
 
-## 6. Synthesis of Phase 2 Learnings
+## 5. What Phase 2 showed
 
-Running these four controlled ablations proved a vital negative result:
-> **The 16.1% pool recall gap on `FinDER` is NOT caused by whitespace, markdown punctuation, missing query instructions, or word inflections.**
->
-> All four experiments left the core 25 missing document instances virtually untouched because the gap is **structural** (BM25 dropping `title` metadata) and **terminological** (`"JnJ Mgmt"` ↔ `"Johnson & Johnson executive officers"`, `"APPL"` ↔ `"AAPL"`, `"Capex"` ↔ `"capital expenditures"`).
+> The 16.1% pool recall gap on `FinDER` is not caused by whitespace, markdown punctuation, a missing query instruction or word inflection.
 
-This insight led directly to Phase 3.
+The 25 missing document instances stayed almost untouched across all four experiments. The gap is structural (BM25 drops the `title` metadata) and terminological (`"JnJ Mgmt"` vs. `"Johnson & Johnson executive officers"`, `"APPL"` vs. `"AAPL"`, `"Capex"` vs. `"capital expenditures"`). Phase 3 targets both.
 
 ---
 
-**Next Deep Dive:** [**04 — Phase 3: Bridging the Vocabulary Gap — HyDE vs. LLM Expansion vs. Deterministic Domain Maps →**](./04_query_expansion_and_hyde.md)
+**Next:** [04: Phase 3, Bridging the Vocabulary Gap with HyDE, LLM Expansion and Deterministic Domain Maps →](./04_query_expansion_and_hyde.md)
