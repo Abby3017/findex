@@ -32,7 +32,13 @@ from src.retrieval.query_expansion import ENTITY_ALIASES, DeterministicExpander
 from src.retrieval.reranking import get_reranker
 
 
-def build_pool(run: QueryRun, pool: str, combsum_alpha: float = 0.20) -> list[tuple[str, float]]:
+def build_pool(
+    run: QueryRun,
+    pool: str,
+    combsum_alpha: float = 0.20,
+    splade_scores: dict[str, float] | None = None,
+    drop_bm25: bool = False,
+) -> list[tuple[str, float]]:
     """Return the first-stage candidate list as (doc_id, score) pairs.
 
     pool: "dense", "bm25", "rrf", or "combsum".
@@ -48,11 +54,15 @@ def build_pool(run: QueryRun, pool: str, combsum_alpha: float = 0.20) -> list[tu
     if pool == "combsum":
         if not run.dense_scores or not run.bm25_scores:
             raise ValueError("CombSUM pool requires scores in raw_runs.json")
-        return comb_sum_fuse(
-            {"dense": run.dense_scores, "bm25": run.bm25_scores},
-            weights={"dense": 1 - combsum_alpha, "bm25": combsum_alpha},
-            top_k=len(run.dense_ids),
-        )
+        lists = {"dense": run.dense_scores, "bm25": run.bm25_scores}
+        weights = {"dense": 1 - combsum_alpha, "bm25": combsum_alpha}
+        if splade_scores:  # third retriever: the sparse weight is split, not raised
+            lists["splade"] = splade_scores
+            weights["bm25"] = weights["splade"] = combsum_alpha / 2
+            if drop_bm25:  # dense + SPLADE only: SPLADE takes the whole sparse weight
+                del lists["bm25"], weights["bm25"]
+                weights["splade"] = combsum_alpha
+        return comb_sum_fuse(lists, weights=weights, top_k=len(run.dense_ids))
     raise ValueError(f"Unknown pool '{pool}'")
 
 
@@ -141,6 +151,10 @@ def run_rerank(
     maxp_window: int = 0,
     maxp_stride: int = 256,
     auto_tickers: bool = False,
+    splade_runs: dict[str, QueryRun] | None = None,
+    entities: dict[str, list[str]] | None = None,
+    alias_table: str | None = None,
+    drop_bm25: bool = False,
 ) -> list[dict]:
     """Rerank every query's pool and return per-query rows."""
     reranker = get_reranker(
@@ -171,10 +185,15 @@ def run_rerank(
 
     relevant_map = relevant_by_query(ds)
     matcher = None
-    if auto_tickers:  # ticker detection from the mined alias table, not ENTITY_ALIASES
+    if auto_tickers or entities is not None:  # ticker detection from the mined alias table, not ENTITY_ALIASES
         from src.retrieval.auto_expansion import load_auto_expander
 
-        matcher = load_auto_expander("auto_alias").matcher
+        if alias_table:
+            from src.retrieval.auto_expansion import AliasMatcher
+
+            matcher = AliasMatcher(json.loads(Path(alias_table).read_text()))
+        else:
+            matcher = load_auto_expander("auto_alias").matcher
 
     rows: list[dict] = []
     for run in runs:
@@ -182,16 +201,27 @@ def run_rerank(
         if not rel:
             continue
 
-        first_stage = build_pool(run, pool, combsum_alpha=combsum_alpha)[:top_n]
+        first_stage = build_pool(
+            run,
+            pool,
+            combsum_alpha=combsum_alpha,
+            splade_scores=splade_runs[run.query_id].bm25_scores if splade_runs else None,
+            drop_bm25=drop_bm25,
+        )[:top_n]
         pool_ids = [cid for cid, _ in first_stage]
         first_stage_score_by_id = {cid: score for cid, score in first_stage}
 
         # FinDER-specific company/ticker filtering: keep only candidates whose
         # id matches a ticker explicitly mentioned in the query.
         if company_filter:
-            target_tickers = (
-                matcher.match(run.query_text) if matcher else detect_target_tickers(run.query_text)
-            )
+            if entities is not None:  # NER-detected names -> tickers via the alias table
+                target_tickers = list(
+                    dict.fromkeys(t for e in entities.get(run.query_text, []) for t in matcher.match(e))
+                ) or matcher.match(run.query_text, fuzzy=False)  # NER found nothing: exact aliases in the raw query
+            else:
+                target_tickers = (
+                    matcher.match(run.query_text) if matcher else detect_target_tickers(run.query_text)
+                )
             if target_tickers:
                 filtered = [
                     cid for cid in pool_ids if id_matches_ticker(cid, target_tickers)
@@ -314,6 +344,16 @@ def main() -> None:
         help="FinDER-only: filter candidates to query-matching ticker prefix",
     )
     parser.add_argument(
+        "--splade-runs-dir",
+        help="run dir of a SPLADE retrieval; its scores join dense+BM25 as a third CombSUM retriever",
+    )
+    parser.add_argument("--alias-table", help="alias table JSON (ticker -> names) for the filter; default: LLM table")
+    parser.add_argument("--drop-bm25", action="store_true", help="with --splade-runs-dir: dense + SPLADE only")
+    parser.add_argument(
+        "--entities-json",
+        help="{query_text: [entity strings]} from an NER model; replaces regex ticker detection in the company filter",
+    )
+    parser.add_argument(
         "--auto-tickers",
         action="store_true",
         help="company filter detects tickers via the auto alias table (not ENTITY_ALIASES)",
@@ -341,6 +381,11 @@ def main() -> None:
     cached = json.loads(cache.read_text())
     runs = [QueryRun(**r) for r in cached["runs"]]
     ds = load_dataset(args.dataset)
+    splade_runs = None
+    if args.splade_runs_dir:
+        other = json.loads((Path(args.splade_runs_dir) / "raw_runs.json").read_text())
+        splade_runs = {r["query_id"]: QueryRun(**r) for r in other["runs"]}
+    entities = json.loads(Path(args.entities_json).read_text()) if args.entities_json else None
 
     rows = run_rerank(
         runs=runs,
@@ -359,6 +404,10 @@ def main() -> None:
         maxp_window=args.maxp_window,
         maxp_stride=args.maxp_stride,
         auto_tickers=args.auto_tickers,
+        splade_runs=splade_runs,
+        entities=entities,
+        alias_table=args.alias_table,
+        drop_bm25=args.drop_bm25,
     )
 
     out_dir = Path(args.out_dir)
