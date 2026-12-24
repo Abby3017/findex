@@ -11,7 +11,7 @@ Phases 1–5 used 110M-parameter, 512-token models (`bge-base-en-v1.5`, `bge-rer
 1. **Do bigger, long-context models fix the table-heavy datasets** (`TAT-QA`, `FinQA`, `ConvFinQA`, `MultiHiertt`)? Their relevant chunks are mostly longer than 512 tokens (86–89% on FinQA/ConvFinQA), so a 512-token model never sees most of the table.
 2. **Is any gain from the *model* or from the *context window*?** Swapping model and window in one step cannot answer this, so the experiment varies them separately.
 
-Phase 5 predicted that `bge-reranker-v2-m3` would "capture the oracle gate's upper bound" on passage datasets. This phase tests that prediction and **it does not hold** (§5).
+Phase 5 predicted that `bge-reranker-v2-m3` would "capture the oracle gate's upper bound" on passage datasets. This phase tests that prediction and **it does not hold** for a plain reranker (§5). With titles, a company filter and a deeper pool, the same model does help on FinDER (§11).
 
 ## 2. Experimental Design (one variable per step)
 
@@ -150,7 +150,8 @@ Reranking was limited to the **top 30** candidates to fit a T4 budget. On ConvFi
 | FinQA, ConvFinQA | D2 | **R4** (or R2 if latency-bound) | +16–21 pp, context-driven |
 | TAT-QA | D2 | R4 (R1 is within 1.7 pp) | +14.7 pp; model/context both minor |
 | MultiHiertt | **D1** (not D2) | R4, small gain | D2 significantly worse; pool recall is the limit |
-| FinDER, FinanceBench, FinQABench | D2 | **none** (or Phase 4 title-aware, gated) | every plain reranker loses |
+| FinDER | **D2+gen** (§11) | **R3**, title-aware, top 100 | +13.7 pp over plain D2 |
+| FinanceBench, FinQABench | D2 | **none** (or Phase 4 title-aware, gated) | every plain reranker loses |
 
 ## 9. Limitations and Threats to Validity
 
@@ -159,15 +160,84 @@ Reranking was limited to the **top 30** candidates to fit a T4 budget. On ConvFi
 - **Local qrels cover ~30% of labels**: nDCG is a noisy proxy, not the leaderboard score.
 - **Reranker depth fixed at 30** and a single run per config (no seeds to vary; scoring is deterministic, query sampling is not).
 - **Unexplained drift:** FinanceBench D0 is 0.7744 here versus 0.7660 in Phase 5 for the same nominal config. Not yet traced (candidate causes: chunk de-duplication or index build differences).
-- Phase 3–5 components (expansion, BM25, CombSUM, title prefix, company filter) were **not** applied to the table datasets or to D2; their interaction with `bge-m3` is untested.
+- Phase 3–5 components (expansion, BM25, CombSUM, title prefix, company filter) were **not** applied to the table datasets. On D2 they were tested on FinDER only (§11).
 
 ## 10. Next Steps (ordered)
 
 1. **Rerank depth sweep (30 → 50 → 100) on FinQA/ConvFinQA/TAT-QA** — the measured ceiling gap is 14 pp on ConvFinQA. Effort S/M.
 2. **Hybrid on top of D2:** BM25 + CombSUM with `bge-m3`, with table-header serialization for the table datasets. Effort M.
-3. **Title-aware R3/R4 + score interpolation on passage datasets** to test whether the §5 loss is context starvation. Effort S.
+3. **Title-aware R3/R4 + score interpolation on passage datasets** to test whether the §5 loss is context starvation. Done for FinDER as part of the full pipeline, and the result fits that explanation (§11). FinanceBench and FinQABench are still open. Effort S.
 4. **Dataset-level gate in code** selecting the §8 config (replaces the manual table). Effort S.
 5. **MultiHiertt:** multi-vector or row-level chunking to address the first-stage ceiling. Effort L.
+
+---
+
+## 11. Follow-up: The Full FinDER Pipeline on the Large Models
+
+§5 left a question open: does `bge-reranker-v2-m3` hurt FinDER because it is a poor fit, or because we gave it plain text with no title, no company filter and only 30 candidates? We ran the full pipeline on top of D2 twice to find out. All rows use the same 64 labelled queries on a Colab T4.
+
+### What we ran
+
+| | D2 (plain, §3–4) | D2+ctx (hand-written) | D2+gen (general) |
+|---|---|---|---|
+| Query expansion | none | hand dictionary | cached LLM keywords (`gpt-6-luna`) |
+| Search | dense | dense + title-aware BM25 | dense + title-aware BM25 |
+| Company filter | none | hand list, applied **after** the top-100 cut | GLiNER + Wikidata aliases, applied **before** the cut |
+| Reranker input | text, top 30 | title + text, top 100 | title + text, top 100 |
+| Final score | reranker only | 0.9 reranker + 0.1 stage 1 | 0.9 reranker + 0.1 stage 1 |
+
+The weights (0.20 for BM25, 0.10 for stage 1) were fixed in Phase 4 and were not tuned here.
+
+### Results
+
+| nDCG@10 | R0 (no rerank) | R3 (512) | R4 (2048) | Pool recall@100 | Zero-hit queries (R3) |
+|---|---:|---:|---:|---:|---:|
+| D2 | 0.4333 | 0.3952 | 0.3921 | 0.8698 | 25 |
+| D2+ctx | 0.3872 | 0.5343 | 0.5176 | 0.9102 | 15 |
+| **D2+gen** | **0.5049** | **0.5699** | 0.5515 | **0.9271** | **13** |
+
+| Comparison | Δ nDCG@10 | 95% CI | CI excludes 0 |
+|---|---:|---|---|
+| D2 R0 → D2+gen R3 (total gain) | **+13.7 pp** | +5.6 to +21.6 | yes |
+| D2 R0 → D2+ctx R3 | +10.1 pp | +2.0 to +18.1 | yes |
+| D2+ctx → D2+gen, before reranking | **+11.8 pp** | +3.8 to +19.7 | yes |
+| D2+ctx → D2+gen, R3 | +3.6 pp | −0.3 to +8.3 | no |
+| R3 → R4 on D2+gen | −1.8 pp | −4.0 to −0.1 | yes |
+
+### What we learned
+
+1. **The §5 loss came from the setup around the reranker, not the model itself.** The same R3 model costs 3.8 pp on plain D2 (within noise, §4) and adds 6.5 pp on D2+gen. This fits the context starvation explanation, but the title, the filter, the depth, the candidates and the blend all changed together, so we cannot say which one matters most.
+2. **The general version is at least as good as the hand-written one.** It is clearly better before reranking. After reranking, the +3.6 pp could still be chance.
+3. **A longer window does not help FinDER.** R4 is slightly below R3 on both pipelines. For 63 of the 64 queries, the longest relevant chunk fits in 512 tokens.
+4. **The larger models add little once the pipeline is right.** The closest run on the 110M models scores 0.5640 ([doc 04, section 8](./04_query_expansion_and_hyde.md)), against 0.5699 here, although that run filters after the cut. A closer check is stage 1 with the same code and only the embedder changed: `bge-base` gives 0.4972 nDCG@10 and 0.9427 pool recall, `bge-m3` gives 0.5049 and 0.9271. The hand dictionary on the small models is still the highest FinDER score (0.5738), but it was written after reading these queries.
+5. **Ranking is now the main limit.** Of the 13 zero-hit queries, 3 never had a relevant chunk in the pool. The other 10 did, and it was ranked below 10.
+
+### Why the filter moved before the search
+
+Filtering after the top-100 cut cannot bring back a passage that other companies already pushed out. We measured this locally on `bge-base` with the same LLM keywords, before spending GPU time:
+
+| Stage 1 on `bge-base`, no reranking | nDCG@10 | Pool recall@100 |
+|---|---:|---:|
+| No company filter | 0.4312 | 0.9154 |
+| Filter after the cut | 0.4830 | 0.9154 |
+| Filter before the cut | 0.4894 | **0.9583** |
+| Filter before the cut + typo matching (the version we ran) | **0.4972** | 0.9427 |
+
+The last two rows differ by one or two queries, so we read them as equal.
+
+### What went wrong on the way
+
+- **The hand-written filter silently did nothing for 5 queries.** It mapped Nvidia to `NVIDIA` and Procter & Gamble to `P&G`, but the corpus ids start with `NVDA` and `PG`. Nothing matched, so the code fell back to the full pool. GLiNER plus the alias table maps both correctly, and finds the right company on 62 of 64 queries against 56.
+- **Plain edit distance is unsafe on short words.** With 2 errors allowed, "what" matched "woot", an Amazon brand, and nearly every FinQABench query matched some company. A wrong company cannot be repaired by the reranker, because the right passages are removed before it runs. The rule we kept allows 1 error up to 5 letters and 2 above that, and only for words that never occur in the corpus. It fixes both `appl` queries.
+- **Shortened names are still missed.** "berkshire" and "unitedhealth" are not typos, so they map to nothing and those two queries search every company.
+
+### Limits of this result
+
+- It covers 64 queries and one dataset.
+- The alias table was built from the tickers in the FinDER ids, and passages are tagged from their titles. Only FinDER and FinanceBench have titles, so this does not show that the filter works on any corpus.
+- The LLM keywords and GLiNER entities are cached for the labelled queries only. A new query needs one call to each.
+
+The full report is in [`artifacts/finder_general/report.md`](./artifacts/finder_general/report.md), next to the cached inputs. To reproduce, run Cell 7c of `docs/colab_runner.md` (`--finder-general`, commit `fc3999c`).
 
 ---
 

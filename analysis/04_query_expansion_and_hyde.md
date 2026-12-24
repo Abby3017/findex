@@ -344,7 +344,7 @@ Each choice comes from one of the experiments above.
 - The keyword cache holds only the 64 labelled queries, so a new query needs a live LLM call of a few seconds. We expanded every query, and expanding only the queries where no company maps is untested.
 - Keywords were not run on FinQABench and FinanceBench.
 - The comparison with the ceiling uses the same 64 queries the dictionary was written from, which favours the dictionary.
-- The next run swaps the reranker for `BAAI/bge-reranker-v2-m3` on Colab with everything else fixed.
+- The follow-up run on Colab used `bge-m3` and `BAAI/bge-reranker-v2-m3`, and moved the company filter before the search. It scored 0.5699 ([doc 07, section 11](./07_long_context_embedders_and_rerankers.md)).
 
 ---
 

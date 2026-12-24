@@ -3,6 +3,8 @@
 > **Portfolio & Engineering Overview:** This directory documents the end-to-end research, diagnostic instrumentation, failure analysis, and iterative architecture engineering for **Task 1 (Information Retrieval)** of the **ICAIF 2024 Finance RAG Challenge**.
 >
 > Rather than treating RAG as black-box prompt tuning, this project demonstrates an **evaluation-driven engineering workflow**: building reproducible baselines, decomposing errors into candidate-pool recall vs. ranking precision, running controlled single-variable ablations, logging negative results, and systematically raising retrieval quality from **0.3414 to 0.5738 nDCG@10 (+68% relative gain)**—and **0.6347 nDCG@10** with validation gating—on the hardest benchmark dataset (`FinDER`) using lightweight open-weight models (`110M` bi-encoder + `110M` cross-encoder).
+>
+> **Latest result:** a version with no hand-written dictionary reaches **0.570 nDCG@10** on `FinDER`, about the same as the 0.574 that needed one ([Phase 6 follow-up](#phase-6-large-embedder--reranker-benchmark-on-all-7-datasets)).
 
 ---
 
@@ -79,16 +81,18 @@ Our empirical investigation focused deeply on the three **Passage Retrieval** be
 | `bge_prefix` (query instruction) | Representation | 0.8164 | 0.5234 | 0.8594 | 0.3451 | 0.3451 | 0.5203 | 13 / 64 | Pool Regressed (Rejected) |
 | `table_normalize` (`#`/`\|` strip) | Cleaning | 0.8385 | 0.5234 | 0.8659 | 0.3500 | 0.3500 | 0.5125 | 12 / 64 | Neutral Pool (Optional) |
 | `lemmatize` (WordNet) | Cleaning | 0.8281 | 0.5156 | 0.8672 | 0.3661 | 0.3661 | 0.4969 | 13 / 64 | Pool Regressed (Rejected) |
-| **HyDE (`gpt-4o-mini` + RRF)** | Query Gen | 0.8945 | 0.5234 | 0.9219 | 0.3457 | 0.3457 | 0.5297 | 10 / 64 | Superseded by Step 2 |
+| **HyDE (`gpt-4o-mini` + RRF)** | Query Gen | 0.8945 | 0.5234 | 0.9219 | 0.3457 | 0.3457 | 0.5297 | 10 / 64 | Useful with no hand work (Step 2 scored higher) |
 | **Step 1: Title-Aware BM25** | Indexing Fix | 0.8385 | **0.5570** | 0.8815 | 0.3645 | 0.3645 | 0.4969 | 12 / 64 | **Adopted** |
 | **Step 2: Deterministic Expansion** | Query Expansion | **0.9344** | **0.6802** | **0.9708** | 0.3829 | 0.3829 | 0.5714 | **6 / 64** | **Adopted** |
-| LLM Expansion v1 (8–12 kw) | Query Expansion | 0.9128 | 0.7148 | 0.9349 | 0.3507 | 0.3507 | 0.5417 | 8 / 64 | Hallucinated (Rejected) |
-| LLM Expansion v2 (5–8 kw) | Query Expansion | 0.8932 | 0.7122 | 0.9180 | 0.3471 | 0.3471 | 0.5312 | 10 / 64 | Diluted Dense (Rejected) |
+| LLM Expansion v1 (8–12 kw) | Query Expansion | 0.9128 | 0.7148 | 0.9349 | 0.3507 | 0.3507 | 0.5417 | 8 / 64 | Close to Step 2 on recall, no hand work |
+| LLM Expansion v2 (5–8 kw) | Query Expansion | 0.8932 | 0.7122 | 0.9180 | 0.3471 | 0.3471 | 0.5312 | 10 / 64 | Below v1 |
 | **Step 3: CombSUM Fusion (α=0.20)** | Hybrid Fusion | 0.9344 | 0.6802 | 0.9708 | **0.3869** | 0.3869 | 0.5870 | 6 / 64 | **Adopted** (R@100=0.9474) |
 | **Step 4: Title Rerank + 0.1 Fusion**| Reranking | 0.9344 | 0.6802 | 0.9708 | 0.3869 | **0.5537** | **0.7482** | 6 / 64 | **Adopted** (+16.68 pp) |
 | **Step 5: + Company/Ticker Filter** | Post-Filter | 0.9344 | 0.6802 | 0.9708 | 0.3869 | **0.5738** | **0.7690** | 6 / 64 | **Adopted** (+2.01 pp) |
 | Step 6: + MaxP Windowing (448/224)| Long-Context | 0.9344 | 0.6802 | 0.9708 | 0.3869 | 0.5714 | 0.7846 | 6 / 64 | Dataset-Specific |
 | **Step 7: + Validation Gate** | Selection Gate | 0.9344 | 0.6802 | 0.9708 | 0.3869 | **0.6347** | **0.8237** | 6 / 64 | **Upper Bound (+29.33 pp)** |
+| **No hand dictionary, 110M models** (`gpt-6-luna` keywords + GLiNER filter) | General pipeline | 0.8971 | 0.8451 | 0.9544 | 0.4312 | **0.5640** | 0.7404 | — | **Adopted as the general baseline** |
+| **No hand dictionary, large models** (`bge-m3` + `reranker-v2-m3`, filter before search) | General pipeline | — | — | — | 0.5049 | **0.5699** | 0.7599 | — | **Best general result** ([07, section 11](./07_long_context_embedders_and_rerankers.md)) |
 
 ### Table 3.2 — Cross-Dataset Generalization (`FinDER`, `FinQABench`, `FinanceBench`)
 
@@ -183,12 +187,13 @@ Having proven that surface normalization cannot recover the 25 missing relevant 
 **How they worked:**
 - **Title-Aware BM25** immediately lifted BM25 `Recall@100` by **+3.36 pp** (0.5234 → 0.5570) at zero runtime cost.
 - **HyDE** was our first breakthrough above the dense baseline, lifting Dense `Recall@100` by **+5.60 pp** (0.8385 → 0.8945) and fully fixing 4 zero-hit queries (`q00034`, `q00123`, `q00204`, `q00210`). However, we caught a subtle regression on multi-document queries (`q00165`, 12 relevant docs) where a single hypothetical passage narrowed topical diversity.
-- **Deterministic Expansion crushed both HyDE and LLM Expansion:**
+- **Deterministic Expansion scored highest at this stage:**
   - Dense `Recall@100` jumped **+9.59 pp** (`0.8385 → 0.9344`).
   - BM25 `Recall@100` jumped **+15.68 pp** over baseline (`0.5234 → 0.6802`).
   - Deduplicated Union Pool Recall reached **0.9708** (up from 0.8815).
   - Failing queries dropped in half from **12 → 6**, and missing document instances dropped by **72% (25 → 7)**.
-- **Why LLM Keyword Expansion lost to a dictionary:** While LLM keywords helped sparse BM25 (+3.46 pp), they **degraded Dense Recall@100 by −2.16 pp (v1) and −4.12 pp (v2)** relative to deterministic expansion. Inspecting the cached JSON outputs revealed two classic LLM failure modes: (1) injecting generic 10-K section headers (*"Risk Factors"*, *"Management's Discussion and Analysis"*) that diluted the dense vector, and (2) entity hallucination (generating *"NVIDIA Corporation NVDA"* on a query about *Visa*).
+- **LLM keywords came close to the dictionary without any hand work:** They helped sparse BM25 more (+3.46 pp), and their Dense Recall@100 was 2.16 pp (v1) and 4.12 pp (v2) below deterministic expansion. The dictionary has an advantage here: it was written after reading these same 64 queries, where one query is worth about 1.6 pp of recall. Inspecting the cached JSON outputs revealed two classic LLM failure modes: (1) injecting generic 10-K section headers (*"Risk Factors"*, *"Management's Discussion and Analysis"*) that diluted the dense vector, and (2) entity hallucination (generating *"NVIDIA Corporation NVDA"* on a query about *Visa*).
+- **A stronger LLM closed most of the gap:** With `gpt-6-luna` keywords and a GLiNER company filter, the full pipeline on the same 110M models scores **0.564**, against 0.574 with the dictionary (doc 04, sections 7 and 8). We carry this version forward because a hand-written list does not transfer to a new corpus.
 
 ---
 
@@ -248,6 +253,11 @@ Extended the study from 3 passage datasets to all 7 (including the four table-he
 - **The remaining ceiling is candidate depth:** on ConvFinQA, R4 Recall@10 equals pool recall@30 (0.675) while depth 100 would allow 0.818.
 - **Cost:** `MaxP + small reranker` gives 91% of R4's table gain at about half the latency (~720 ms vs ~1,380 ms per 30 candidates on a T4).
 
+**Follow-up on FinDER (doc 07, section 11):** we put the full pipeline on the large models without the hand dictionary: LLM keywords, BM25, a GLiNER company filter applied before the search, and a title-aware reranker. It scores **0.570 nDCG@10** with R3, against 0.433 for plain `bge-m3` (+13.7 pp, 95% CI +5.6 to +21.6).
+- The reranker loss on FinDER came from the setup, not the model. The same reranker costs 3.8 pp on plain text and adds 6.5 pp in the full pipeline.
+- The large models add little here: the closest 110M-model run scores 0.564, and the hand dictionary on the small models is still the highest at 0.574.
+- This is 64 queries on one dataset, and the company list comes from the FinDER ids.
+
 ---
 
 ## 5. Summary of Key Engineering Decisions
@@ -256,13 +266,16 @@ Extended the study from 3 passage datasets to all 7 (including the four table-he
 |---|---|---|
 | **Why did the reranker initially hurt dense retrieval?** | Dense ± Reranker vs. BM25 ± Reranker across 3 datasets | **Context Starvation:** The reranker lacked `title` metadata (`"the Company"` problem) and truncated long chunks at 512 tokens. Always give the reranker at least as much metadata context as the first-stage retriever. |
 | **Does surface text cleaning fix retrieval misses?** | `collapse_whitespace`, `table_normalize`, `lemmatize`, `bge_prefix` | **No for Pool Recall:** Surface normalization can sharpen top-10 ordering (+0.86 to +2.47 pp), but recovers zero missing documents when the gap is entity/jargon vocabulary mismatch. |
-| **Dictionary vs. LLM for query expansion?** | Deterministic 20-company/jargon map vs. `gpt-4o-mini` keywords (v1/v2) vs. HyDE | **Deterministic Wins on Bounded Domains:** Curated aliases gave +9.59 pp Dense R@100 and +15.68 pp BM25 R@100 with zero hallucinations. LLM keywords added generic section headers (`MD&A`, `Risk Factors`) that diluted dense embeddings. |
+| **Dictionary vs. LLM for query expansion?** | Deterministic 20-company/jargon map vs. `gpt-4o-mini` keywords (v1/v2) vs. HyDE | **About equal in the final score, so use the LLM:** The dictionary gave the best recall (+9.59 pp Dense R@100), but it was written from these queries and covers 20 companies. `gpt-6-luna` keywords reach 0.564 to 0.570 final nDCG@10 against 0.574, with no hand work. |
 | **Should the reranker see the expanded query?** | Raw query vs. Deterministic-expanded query in `CrossEncoderReranker` | **Asymmetric Query Routing:** Expand queries for Stage 1 (broad recall), but pass the **clean original query** to Stage 2 (precise cross-attention). |
 | **How should asymmetric retrievers be fused?** | Equal-weight RRF (`k=60`) vs. Min-Max CombSUM (`α` sweep `0.00..0.50`) | **Score-Based Weighted Fusion:** When Dense is much stronger than BM25 (`0.93` vs `0.68` recall), Min-Max CombSUM (`α=0.20`) beats rank-only RRF by +9.87 pp nDCG@10. |
 | **Does sliding-window MaxP help everywhere?** | 448-token window / 224 stride across `FinDER`, `FinQABench`, `FinanceBench` | **Gated by Chunk Length:** Only enable MaxP when corpus p95 length significantly exceeds the reranker's positional limit (`FinQABench`). Otherwise, windowing introduces local false-positive noise. |
 | **Is the gain from a bigger model or a longer window?** | Factorial `D0/D1/D2` and `R1/R3/R4` over 7 datasets with paired CIs | **Vary one factor at a time:** embeddings gain mostly from the model; table-dataset reranking gains from context (R3→R4 +10 pp, R1→R3 ≈ 0). A combined swap would have hidden this. |
 | **Should rerankers run on every dataset?** | Plain R1–R4 vs first stage, same sampled queries | **No — gate by dataset family.** Rerank table datasets (+4 to +21 pp); skip or use the title-aware variant on passage datasets (−4 to −29 pp). |
 | **Is a longer embedding window always better?** | D1 (512) vs D2 (2048) | **No.** Only when chunks are long *and* single-topic (FinQA/ConvFinQA). MultiHiertt degrades; keep D1 there. |
+| **Where should the company filter go?** | After the top-100 cut vs. before the search, same keywords, `bge-base` | **Before the search.** Pool recall@100 rises from 0.915 to 0.958, because other companies no longer fill the pool. A wrong company cannot be repaired later, so search everything when no company is found. |
+| **How should company names be matched?** | Hand list vs. GLiNER + Wikidata aliases + edit distance | **Map both sides to one company.** The right company is found on 62 of 64 queries, against 56. Edit distance needs limits: 1 error up to 5 letters, 2 above, and only for words not in the corpus. |
+| **Do larger models help once the pipeline is right?** | 110M models vs. `bge-m3` + `bge-reranker-v2-m3` on `FinDER` | **Very little here:** 0.564 vs. 0.570. The keywords, filter and title-aware reranking matter more than model size. |
 
 ---
 
@@ -303,6 +316,26 @@ Raw Query ("JnJ Mgmt overview")
         Final Ranked Top-10 Chunks (0.5738 Un-gated / 0.6347 Gated nDCG@10)
 ```
 
+### Current General Pipeline, No Hand-Written Dictionary (`FinDER` nDCG@10: `0.5699`)
+
+```text
+Raw Query ("Any other concentration risks observed from Nvidia`s financials?")
+   │
+   ├──► LLM keywords (gpt-6-luna, cached) ──► expanded query for the search
+   ├──► GLiNER + Wikidata aliases ──► company (NVDA)
+   │       └── nothing found: edit distance for typos ("appl" → AAPL), else search every company
+   ▼
+Search only that company's passages (tagged from their titles)
+   ├── Dense bge-m3 ──► Top-100 × 0.80 ─┐
+   └── Title-Aware BM25 ──► Top-100 × 0.20 ─┴──► CombSUM Top-100 (R@100 = 0.9271, nDCG@10 = 0.5049)
+   ▼
+Title-Aware Cross-Encoder (bge-reranker-v2-m3 @ 512, raw query)
+   ▼
+0.90 × Reranker_Norm + 0.10 × CombSUM_Norm ──► Top-10 (0.5699 nDCG@10)
+```
+
+The company list still comes from the `FinDER` ids, and only `FinDER` and `FinanceBench` have titles, so this is not yet proven on another corpus.
+
 ---
 
 ## 7. Gap Analysis vs. Competition Leaderboard & Next Steps
@@ -311,10 +344,12 @@ The **2nd-place solution** in the ICAIF 2024 Finance RAG Challenge reported a `F
 
 Our modular architecture reaches **0.5738 nDCG@10** (and **0.6347** with per-query gating) using **10×–80× smaller models** (`110M` `bge-base-en-v1.5` + `110M` `bge-reranker-base`) and top-100 depth.
 
-> **Update (Phase 6):** the proposed drop-in model upgrade was run — see [Table 3.3](#table-33--phase-6-large-models-across-all-7-datasets-ndcg10-local-qrels) and [07](./07_long_context_embedders_and_rerankers.md). `bge-m3@2048` lifted FinDER dense-only to 0.433 (vs 0.387 hybrid stage-1), but plain `bge-reranker-v2-m3` still hurts passage datasets, so steps 1–2 below remain open.
+> **Update (Phase 6):** the proposed drop-in model upgrade was run — see [Table 3.3](#table-33--phase-6-large-models-across-all-7-datasets-ndcg10-local-qrels) and [07](./07_long_context_embedders_and_rerankers.md). `bge-m3@2048` lifted FinDER dense-only to 0.433 (vs 0.387 hybrid stage-1), but plain `bge-reranker-v2-m3` still hurts passage datasets. With the full pipeline on top, the large models reach 0.570 on FinDER without the hand dictionary, about the same as the 110M models. A bigger backbone alone (step 1) is therefore unlikely to close the gap.
 
 ### Concrete Next Steps to Close the Final ~8 pp Gap
 
-1. **Backbone Model Scaling (Drop-in Upgrade):** Swap `bge-base-en-v1.5` (`110M`) for `BAAI/bge-large-en-v1.5` (`335M`) or `dunzhang/stella_en_1.5B_v5` (`1.5B`), and upgrade `bge-reranker-base` to `BAAI/bge-reranker-v2-m3` (native 8,192-token context, eliminating the need for MaxP windowing on `FinQABench` and `FinanceBench`).
+1. **Backbone Model Scaling (partly done):** `bge-m3` and `bge-reranker-v2-m3` were tested in Phase 6 and add little on `FinDER`. Still untested: swap `bge-base-en-v1.5` (`110M`) for `BAAI/bge-large-en-v1.5` (`335M`) or `dunzhang/stella_en_1.5B_v5` (`1.5B`).
 2. **Label-Free Confidence Gating:** Replace the per-query oracle gate with a test-time confidence router based on Stage-1 score entropy (e.g., invoke the cross-encoder only when the top-1 vs. top-5 CombSUM score margin is below a calibrated threshold `τ`, or when a company filter matches).
-3. **Tabular & Multi-Hop Extension (Phase 6):** Extend our diagnostic harness and CombSUM + Title/Context pipeline to the four tabular datasets (`TATQA`, `FinQA`, `ConvFinQA`, `MultiHiertt`), incorporating markdown-table header prepend and row-level structural serialization.
+3. **Tabular & Multi-Hop Extension (partly done):** Phase 6 measured dense search and plain reranking on the tables. Still open: extend the CombSUM + Title/Context pipeline to the four tabular datasets (`TATQA`, `FinQA`, `ConvFinQA`, `MultiHiertt`), incorporating markdown-table header prepend and row-level structural serialization.
+4. **Test the General Pipeline Beyond `FinDER`:** Build the company list from the documents instead of the ids, and run the same settings on `FinanceBench`, which also has titles.
+5. **Ranking Failures on `FinDER`:** 10 of the 13 zero-hit queries have a relevant passage in the pool that is ranked below 10. Inspect these before changing any model.
