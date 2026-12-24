@@ -266,10 +266,3 @@ All experimental results, architectural decisions, failure analyses, and step-by
 - **[06 — Long Passages, Cross-Dataset Transfer & Validation Gating](analysis/06_long_context_maxp_and_validation_gating.md)** — Working around the 512-token limit of the small reranker, cross-dataset transfer, and validation gating.
 
 - **[07 — Large Embedder & Reranker Benchmark (BGE-M3 @ 2048, Reranker-v2-M3)](analysis/07_long_context_embedders_and_rerankers.md)** — Factorial model-vs-context study on all 7 datasets, paired-bootstrap CIs, failure budget, reranking ceiling and cost on a T4, plus the FinDER follow-up without a hand dictionary (section 11). Regenerate figures with `uv run python -m src.plot_long_context_analysis`. The benchmark runner is `src/run_long_context_benchmark.py`.
-
-## Improvements
-
-1. Using VectorIndexAutoRetriever to filter by metadata along with search query
-2. Using 2 cross-encoder, lighter one for first 50 and second expensive one for top 10.
-3. using different re -ranker for each corpora
-4. how to do table extraction -- keep text about table, keep col header for each row
