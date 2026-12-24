@@ -1,6 +1,108 @@
-# MultiHiertt experiments: results (in progress)
+# MultiHiertt and ConvFinQA experiments: results
 
-Dev half, 146 questions. Baseline: BM25, raw text.
+## Summary
+
+**Word search only.** huggingface.co is blocked in this environment and there is no GPU, so nothing here uses
+embeddings or a reranker. Every number is search order before any reranking.
+
+| nDCG@10 | baseline (`score.py`) | best setup (A) | difference on test [95%] | recall@100, baseline → A (test) |
+|---|---:|---:|---|---|
+| MultiHiertt dev (146) | 0.138 | 0.254 | | |
+| **MultiHiertt test (146)** | 0.111 | **0.220** | +0.109 [+0.083, +0.137] | 0.194 → 0.277 |
+| ConvFinQA dev (63) | 0.478 | 0.722 | | |
+| **ConvFinQA test (63)** | 0.385 | **0.696** | +0.311 [+0.210, +0.414] | 0.857 → 0.984 |
+
+The target of 0.5 on MultiHiertt was not reached, and does not look reachable by improving search on this text.
+Setup B, the second frozen choice, scored 0.216 on the MultiHiertt test and 0.640 on the ConvFinQA test.
+The earlier full setup with `bge-m3` and a reranker scored 0.180 on MultiHiertt (200 sampled queries) and 0.681 on
+ConvFinQA (all 126). Those question sets differ from the halves here, so compare them only roughly.
+
+**Setup A** (`final.py`) adds four scores with equal weights, each divided by its best value for the question:
+1. BM25 on the full passage
+2. BM25 on pieces: each table row as "section, row label, header: value", and text in 128-word windows
+3. BM25 on 128-word windows of the whole passage, half overlapping
+4. Quoted labels: which row labels and headers from the question sit in one table, plus the question's year
+
+BM25 here uses single words and word pairs, no stemming, and drops standard stop words. ConvFinQA also needs a small
+reader for its aligned-column tables.
+
+### What helped (MultiHiertt dev)
+
+- **Standard BM25 word weights: 0.138 → 0.165.** `rank_bm25` gives its 38 most common words here ("the", "of") a floor
+  weight of 1.8, where the standard formula gives almost none. The project's own search uses the same library
+  (`src/retrieval/indexing.py`), so this may help there too. That was not tested.
+- **Word pairs: 0.167 → 0.196** on full text.
+- **Splitting: 0.196 → 0.222** with rows and text windows as separate pieces.
+- **Quoted row labels: 0.217 → 0.254** on top of the three views. The labels come from the tables, not from a written list.
+- On ConvFinQA dev the year in the same table matters most: 0.666 → 0.722.
+
+### What did not help
+
+- Stemming: 0.167 → 0.133 on full text.
+- Tables only (0.119), and the caption in front of each row (0.208 against 0.209 without).
+- Cached LLM keywords: 0.110 alone, and 0.132 added to a question scoring 0.133. These runs used stemmed text.
+- Dropping words that are common across questions, and learned weights (0.257 out of fold against 0.255 for equal weights).
+- Two-step search: recall@100 rose from 0.298 to 0.322 on rows, but nDCG did not move, and little was left on the final mix.
+
+### One-hop and multi-hop questions
+
+The rule was committed before any score was seen: a question is multi-hop if sentence structure splits it into two or
+more facts. It is rough, and some labels containing "and" are still split.
+
+| MultiHiertt, setup A | one-hop | multi-hop | multi-hop, every fact in top 10 / 100 |
+|---|---:|---:|---|
+| dev, baseline → A | 0.121 → 0.200 | 0.152 → 0.303 | 0.40 / 0.70 → 0.71 / 0.90 |
+| test, baseline → A | 0.086 → 0.177 | 0.143 → 0.273 | 0.40 / 0.58 → 0.57 / 0.80 |
+
+- Multi-hop questions score higher, probably because they quote more row labels.
+- Searching each fact separately gave a small gain on rows alone (multi-hop 0.257 → 0.270) and almost none on the final
+  mix. Best score per fact and "one passage per fact first" made things worse. Top 3 then one per fact changed nothing.
+- "Every fact covered" means a correct passage holding most of that fact's words is present. It is a word check, not
+  proof that the answer is there.
+
+### Is 0.5 reachable?
+
+Not by search and reranking on this text, as far as word search can show (dev, all label signals):
+- A **perfect** reranker on our top 100 would score 0.433. It needs the top 1,000 to reach 0.576.
+- Only 26% of the correct passages are in the top 100, and 30% are in the bottom half of the corpus.
+- Starting from the best correct passage, the others have a median similarity rank of 3,276 out of 10,475. Many share
+  little wording with the question or with each other, which fits the brief's note that some are about other companies.
+
+Embeddings could find some passages that words miss. This run could not test that.
+
+### BM25 against the 80/20 mix
+
+**Not answered.** It needs embeddings. BM25 alone was measured (MultiHiertt dev 0.138, or 0.165 with standard weights;
+ConvFinQA dev 0.478 and 0.572). The earlier 80/20 mix scored 0.075 and 0.391 before reranking, but on different question
+sets and with keywords and a year filter. That agrees with the clue without proving it.
+
+### Worth confirming on a GPU
+
+1. BM25 alone, embeddings alone and the 80/20 mix on these same dev questions, with standard BM25 weights.
+2. The existing reranker on setup A's top 100. Setup A feeds it more correct passages than the baseline does.
+3. Embeddings on the row and window pieces, added to setup A, to see whether they find passages with no shared words.
+
+### Notes and limits
+
+- Ids were never used as a signal. Passages are ordered by a hash of their text, so ties do not follow file order.
+  The `score.py` baseline is the exception, as given.
+- About 100 setups were compared on 146 dev questions, so dev scores are somewhat optimistic. Use the test scores.
+- Each test half was scored once, with A and B frozen and committed first. The ConvFinQA table reader was added after
+  seeing its dev half. Without it, A scores 0.641 on dev.
+- Not run: embeddings, ColBERT-style matching and reranking (no models). Header/label fields were tried as a separate
+  score, not as BM25F.
+- `AGENTS.md` is not on this branch, so it could not be read.
+- The run stopped after about 20 minutes, because both test halves were spent and further tuning would have no clean check.
+- Reproduce: `uv run python -m experiments.multihiertt.final multiheirtt dev` (or `convfinqa+tables dev`).
+
+---
+
+# All runs
+
+In rounds 1 to 8 the difference is against BM25 with standard weights (0.165). In the frozen-setup tables it is against
+`score.py`. In the round 2 tables "w" is plain words, "x" no stop words, "s" stemmed.
+
+## MultiHiertt dev (146 questions)
 
 ### Round 1: representation
 
