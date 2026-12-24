@@ -34,6 +34,8 @@ def in_text(d, sp):
     """Quoted labels found anywhere in the passage, as an unbroken run of words."""
     docs = [" " + " ".join(label_key(t)) + " " for t in d.text]
     uniq = list(dict.fromkeys(k for s in sp for k in s))
+    if not uniq:                             # no tables recognised, so no labels to quote
+        return np.zeros((len(sp), len(docs)))
     hit = np.array([[f" {' '.join(k)} " in t for t in docs] for k in uniq])
     idf = np.log(len(docs) / np.maximum(hit.sum(1), 1))
     at = {k: i for i, k in enumerate(uniq)}
@@ -55,6 +57,8 @@ def by_table(d, sp, years=False):
         ks = s + ([("year", y) for y in set(YEAR.findall(d.q[i]))] if years else [])
         for k in ks:
             inv.setdefault(k, []).append(i)
+    if not tabs:
+        return np.zeros((len(d.q), len(d.text)))
     s = np.zeros((len(d.q), len(tabs)))
     for j, keys in enumerate(tabs):
         for k in keys & inv.keys():

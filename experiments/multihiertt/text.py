@@ -28,6 +28,12 @@ def clean(s):
     return re.sub(r"(?<=[a-z])(?=[A-Z][a-z])", " ", s)                # "RentableSquare"
 
 
+def aligned_to_pipes(s):
+    """ConvFinQA draws tables as aligned columns ("sales | $ 2455 | $ 2245" over a dashed rule)."""
+    lines = [ln for ln in s.split("\n") if not re.fullmatch(r"[-\s|]*-[-\s|]*", ln)]
+    return "\n".join(f"| {ln.strip()} |" if " | " in ln and not ln.startswith("|") else ln for ln in lines)
+
+
 def blocks(s):
     """[('table', [row, ...]) or ('text', [line, ...])] in reading order; a row is a list of cells."""
     out = []

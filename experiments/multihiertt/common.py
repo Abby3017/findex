@@ -6,17 +6,20 @@ import numpy as np
 from experiments.multihiertt.engine import order_of, rank, terms
 from experiments.multihiertt.hops import facts, label_joins
 from experiments.multihiertt.score import load, scores
-from experiments.multihiertt.text import clean, labels
+from experiments.multihiertt.text import aligned_to_pipes, clean, labels
 
 
 class Data:
     def __init__(self, name="multiheirtt", split="dev"):
+        name, _, option = name.partition("+")   # "convfinqa+tables" also reads aligned-column tables
         corpus, self.queries, dev, test = load(name)
         self.rel = dev if split == "dev" else test
         self.qids = list(self.rel)
         self.ids = order_of(corpus)
         self.raw = [corpus[i] for i in self.ids]
         self.text = [clean(t) for t in self.raw]
+        if option == "tables":
+            self.text = [aligned_to_pipes(t) for t in self.text]
         self.labels = [labels(t) for t in self.text]
         self.q = [self.queries[q] for q in self.qids]
         self.keep = label_joins([x for ls in self.labels for x in ls])
