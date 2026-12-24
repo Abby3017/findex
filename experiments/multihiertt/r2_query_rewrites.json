@@ -1,0 +1,3372 @@
+{
+"multiheirtt": {
+"What's the total amount of the Net income in the years where Land is greater than 0? (in thousand)": {
+"targets": [
+"Net income"
+],
+"conditions": [
+"Land"
+],
+"sections": [],
+"years": [],
+"unit": "thousand",
+"type": "cond",
+"hyde": [
+"Year Ended December 31, Real estate: Land; Buildings and improvements; Total real estate; Accumulated depreciation; Net income; Net income per share"
+]
+},
+"What will Net revenues reach in 2009 if it continues to grow at its current rate? (in thousands)": {
+"targets": [
+"Net revenues"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "thousand",
+"type": "project",
+"hyde": [
+"Year Ended December 31, 2009 2008 2007: Net revenues; Cost of revenues; Gross profit; Operating income; Net income"
+]
+},
+"what is the annual amortization expense related to customer relationships and network location intangibles , in millions?": {
+"targets": [
+"annual amortization expense",
+"customer relationships",
+"network location intangibles"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "text",
+"hyde": [
+"we amortize acquired customer relationships and network location intangibles on a straight-line basis over 20 years; annual amortization expense related to customer-related intangibles and network location intangibles"
+]
+},
+"What was the total amount of the Camarillo Oaks and Bonita Cedars in the sections where Anavia is greater than 312000?": {
+"targets": [
+"Camarillo Oaks",
+"Bonita Cedars"
+],
+"conditions": [
+"Anavia"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"Property and location, Number of units, Approximate rentable area square feet, Initial cost, Total cost, Accumulated depreciation, Encumbrances: Anavia Anaheim, CA; Camarillo Oaks Camarillo, CA; Bonita Cedars Bonita, CA"
+]
+},
+"What do all Notional sum up, excluding those negative ones in 2008 for As of December 31, 2008 for Financial assets with interest rate risk? (in million)": {
+"targets": [
+"Notional"
+],
+"conditions": [],
+"sections": [
+"As of December 31, 2008",
+"Financial assets with interest rate risk"
+],
+"years": [
+"2008"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Notional, Fair Value, 100bp increase, 100bp decrease: Financial assets with interest rate risk; Fixed maturities; Mortgage loans; Interest rate swaps; Futures; Total"
+]
+},
+"In which section the sum of Net sales has the highest value?": {
+"targets": [
+"Net sales"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Net sales by segment, First quarter Second quarter Third quarter Fourth quarter Total: Net sales; Gross profit; Net income"
+]
+},
+"What is the total value of Labor and related benefitsTransfer and disposal costs Maintenance and repairs Subcontractor costs in 2013?": {
+"targets": [
+"Labor and related benefits",
+"Transfer and disposal costs",
+"Maintenance and repairs",
+"Subcontractor costs"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"Years Ended December 31, 2013 2012 2011: Labor and related benefits; Transfer and disposal costs; Maintenance and repairs; Transportation and subcontractor costs; Fuel; Total cost of operations"
+]
+},
+"What was the sum of Fourth Quarter without those Fourth Quarter smaller than 0, in 2012? (in million)": {
+"targets": [
+"Fourth Quarter"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2012"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"First Quarter, Second Quarter, Third Quarter, Fourth Quarter 2012: Net sales; Gross profit; Net income (loss); Earnings per share"
+]
+},
+"How long does Net interest revenue (including dividends) keep growing?": {
+"targets": [
+"Net interest revenue (including dividends)"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "trend",
+"hyde": [
+"Years Ended November 30: Investment banking; Trading; Net interest revenue (including dividends); Asset management; Total net revenues"
+]
+},
+"What will Investment securities be like in 2013 if it develops with the same increasing rate as current? (in million)": {
+"targets": [
+"Investment securities"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"Average balance December 31, 2012 2011: Investment securities; Loans held for sale; Loans; Total interest-earning assets"
+]
+},
+"In which section the sum ofProduct revenues, net has the highest value?": {
+"targets": [
+"Product revenues, net"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Year Ended December 31: Product revenues, net; Collaborative agreement revenues; Royalty revenues; Total revenues"
+]
+},
+"In the section with the most Bank deposits, what is the growth rate of Collateral financing arrangements?": {
+"targets": [
+"Collateral financing arrangements"
+],
+"conditions": [
+"Bank deposits"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Contractual obligations, less than 1 year, 1-3 years, 3-5 years, after 5 years: Bank deposits; Collateralized financing arrangements; Long-term borrowings; Total"
+]
+},
+"what percentage of citi's home equity portfolio as of december 31 , 2015 was comprised of fixed-rate home equity loans?": {
+"targets": [
+"fixed-rate home equity loans",
+"home equity portfolio"
+],
+"conditions": [],
+"sections": [
+"December 31, 2015"
+],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"Home equity loans include fixed-rate home equity loans and loans extended under home equity lines of credit (HELOCs); of the home equity portfolio, billion was fixed-rate home equity loans December 31, 2015"
+]
+},
+"what percent did the balance increase from the beginning of 2016 to the end of 2017?": {
+"targets": [
+"balance at beginning of year",
+"balance at end of year"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016",
+"2017"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2017 2016 2015: Balance at beginning of year; Additions based on tax positions related to current year; Reductions; Settlements; Balance at end of year"
+]
+},
+"What's the average of Asset allocation and balanced of December 31,2016, and Operating leases of Thereafter ?": {
+"targets": [
+"Asset allocation and balanced",
+"Operating leases"
+],
+"conditions": [],
+"sections": [
+"December 31, 2016",
+"Thereafter"
+],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Equity, Fixed income, Multi-asset: Asset allocation and balanced; Target date/risk; Fiduciary; Total",
+"2017 2018 2019 2020 2021 Thereafter Total: Operating leases; Principal; Interest; Purchase obligations"
+]
+},
+"The total amount of which section ranks first for Years Ended December 31, for Credit loss impairments? (in million)": {
+"targets": [
+"Credit loss impairments"
+],
+"conditions": [],
+"sections": [
+"Years Ended December 31"
+],
+"years": [],
+"unit": "million",
+"type": "argmax",
+"hyde": [
+"Years Ended December 31, Sales, Credit loss impairments, Gross gains, Gross losses: Fixed maturity securities; Equity securities; Net investment gains (losses)"
+]
+},
+"What's the sum of all Qualifying Accounting Hedges-2 that are positive in 2010 for Gross Derivative Assets? (in billion)": {
+"targets": [
+"Qualifying Accounting Hedges"
+],
+"conditions": [],
+"sections": [
+"Gross Derivative Assets"
+],
+"years": [
+"2010"
+],
+"unit": "billion",
+"type": "sum",
+"hyde": [
+"December 31, 2010 Gross Derivative Assets, Gross Derivative Liabilities, Trading Derivatives and Economic Hedges, Qualifying Accounting Hedges, Total: Interest rate contracts Swaps; Foreign exchange contracts; Equity contracts; Commodity contracts; Credit derivatives"
+]
+},
+"what is the implied value of nigen based on the 2000 acquisition?": {
+"targets": [
+"nigen acquisition",
+"purchase price",
+"interest acquired"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2000"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"in 2000 the company acquired an interest in NiGen for cash; the acquisition of NiGen percent ownership purchase price"
+]
+},
+"what's the total amount of No surrender charge of 2010 Individual Fixed Annuities, Change in cash of 2008, and Total reserves of 2010 Individual Variable Annuities ?": {
+"targets": [
+"No surrender charge",
+"Change in cash",
+"Total reserves"
+],
+"conditions": [],
+"sections": [
+"Individual Fixed Annuities",
+"Individual Variable Annuities"
+],
+"years": [
+"2010",
+"2008"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Individual Fixed Annuities, Group Retirement Products, Individual Variable Annuities 2010 2009: No surrender charge; 0% - 2%; Greater than 2% - 4%; Non-surrenderable; Total reserves",
+"2010 2009 2008: Net cash provided by operating activities; Change in cash; Cash at end of year"
+]
+},
+"What was the total amount of Total asset-backed the in the sections where Corporate and other bonds is greater than 100? (in million)": {
+"targets": [
+"Total asset-backed"
+],
+"conditions": [
+"Corporate and other bonds"
+],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"Amortized Cost, Gross Unrealized Gains, Gross Unrealized Losses, Estimated Fair Value: Fixed maturity securities: Corporate and other bonds; States, municipalities and political subdivisions; Asset-backed: Residential mortgage-backed; Commercial mortgage-backed; Total asset-backed; U.S. Treasury"
+]
+},
+"What do all Cash and cash equivalents sum up, excluding those negative ones in Fair Value? (in million)": {
+"targets": [
+"Cash and cash equivalents"
+],
+"conditions": [],
+"sections": [
+"Fair Value"
+],
+"years": [],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Fair Value Level 1 Level 2 Level 3 Total: Cash and cash equivalents; Equity securities; Fixed income; Total assets at fair value"
+]
+},
+"what percentage of citi's home equity portfolio as of december 31 , 2015 was comprised of loans extended under home equity lines of credit ( revolving helocs ) ?": {
+"targets": [
+"loans extended under home equity lines of credit",
+"helocs",
+"home equity portfolio"
+],
+"conditions": [],
+"sections": [
+"December 31, 2015"
+],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"home equity loans include fixed-rate home equity loans and loans extended under home equity lines of credit (HELOCs); revolving HELOCs billion of home equity portfolio December 31, 2015"
+]
+},
+"What's the total amount of the Total revenues in the years where Net realized capital gains (losses) is greater than -716?": {
+"targets": [
+"Total revenues"
+],
+"conditions": [
+"Net realized capital gains (losses)"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"For the years ended December 31: Earned premiums; Net investment income; Net realized capital gains (losses); Other revenues; Total revenues; Benefits, losses and loss adjustment expenses"
+]
+},
+"What is the sum of the Held-for-sale in the sections where Held-for-investment is positive? (in million)": {
+"targets": [
+"Held-for-sale"
+],
+"conditions": [
+"Held-for-investment"
+],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"December 31, Held-for-investment, Held-for-sale, Total: Commercial; Mortgage; Trust preferred securities; Loans; Total"
+]
+},
+"what is the pre-tax aggregate net unrealized loss in 2008?": {
+"targets": [
+"pre-tax aggregate net unrealized loss"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"as of December 31, 2008 the pre-tax aggregate net unrealized loss on cash flow hedges foreign currency forward contracts included in accumulated other comprehensive income"
+]
+},
+"In what sections is Investment Bank greater than 1000?": {
+"targets": [
+"Investment Bank"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Year ended December 31, Investment Bank, Retail Financial Services, Card Services, Commercial Banking, Treasury & Securities Services, Asset Management, Corporate, Total: Revenue; Credit costs; Net income"
+]
+},
+"In the year with lowest amount of Interest in table 2, what's the increasing rate of Operating leases in table 2?": {
+"targets": [
+"Operating leases"
+],
+"conditions": [
+"Interest"
+],
+"sections": [
+"table 2"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Payments due by period Total 2006 2007 2008 Thereafter: Long-term debt; Interest; Operating leases; Purchase obligations; Total"
+]
+},
+"considering the class a common stocks , what is the percentage's increase of the number issued to participating employees in relation non-executive directors amidst 2016 and 2017?": {
+"targets": [
+"class a common stock issued to participating employees",
+"class a common stock issued to non-executive directors"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016",
+"2017"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2017 2016: number of shares of Class A common stock issued to participating employees; employee stock purchase plan; non-executive directors received annual award of Class A common stock"
+]
+},
+"what is the growth rate in revenue related technology and risk management from 2015 to 2016?": {
+"targets": [
+"revenue",
+"technology and risk management"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2016"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Year Ended December 31, 2016 2015: Revenues: Investment management; Administration and distribution fees; Technology and risk management; BlackRock Solutions and advisory; Total revenue"
+]
+},
+"What's the total amount of the Policyholders’ account balances - investment contracts in the years where Policy loans of Assets greater than 0 for Fair Value? (in million)": {
+"targets": [
+"Policyholders' account balances - investment contracts"
+],
+"conditions": [
+"Policy loans"
+],
+"sections": [
+"Assets",
+"Fair Value"
+],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"Carrying Amount, Fair Value: Assets: Commercial mortgage and other loans; Policy loans; Cash and cash equivalents; Liabilities: Policyholders' account balances - investment contracts; Short-term and long-term debt"
+]
+},
+"Which year is Catastrophes for Prior Years the lowest?": {
+"targets": [
+"Catastrophes"
+],
+"conditions": [],
+"sections": [
+"Prior Years"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Current Year, Prior Years, Total Incurred: Attritional, Catastrophes, A&E, Total: Insurance; Reinsurance; Total segment"
+]
+},
+"What will Inventories be like in 2015 if it develops with the same increasing rate as current? (in million)": {
+"targets": [
+"Inventories"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"December 31, 2014 2013: Cash and cash equivalents; Accounts receivable; Inventories; Total current assets"
+]
+},
+"what is the percentage increase from 2008 customer satisfaction index to the 2010 customer satisfaction index?": {
+"targets": [
+"customer satisfaction index"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2010"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2010 2009 2008: Customer satisfaction index; Safety personal injury rate; Average train speed; Terminal dwell time; operating statistics"
+]
+},
+"what was the average operating leases 2014rental expense for operating leases from 2009 to 2011": {
+"targets": [
+"rental expense for operating leases"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009",
+"2010",
+"2011"
+],
+"unit": "",
+"type": "average",
+"hyde": [
+"Rental expense for operating leases was million in 2011, 2010 and 2009; future minimum lease payments under operating leases; Operating leases - rental expense"
+]
+},
+"What is the growing rate of Amplifiers/Radio frequency in table 0 in the year with the most Converters in table 0?": {
+"targets": [
+"Amplifiers/Radio frequency"
+],
+"conditions": [
+"Converters"
+],
+"sections": [
+"table 0"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Revenue by product type percent: Converters; Amplifiers/Radio frequency; Other analog; Power management and reference; Total analog signal processing; Digital signal processing; Total revenue"
+]
+},
+"What's the current growth rate of Exercise of stock options of Shares?": {
+"targets": [
+"Exercise of stock options"
+],
+"conditions": [],
+"sections": [
+"Shares"
+],
+"years": [],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Common Stock Shares, Amount, Additional paid-in capital, Treasury stock: Balance; Net income; Exercise of stock options; Purchase of treasury stock; Dividends"
+]
+},
+"What's the total amount of Management and financial advice fees, Distribution fees, Net investment income and Premiums in 2012? (in million)": {
+"targets": [
+"Management and financial advice fees",
+"Distribution fees",
+"Net investment income",
+"Premiums"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2012"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Years Ended December 31, 2012 2011: Revenues: Management and financial advice fees; Distribution fees; Net investment income; Premiums; Other revenues; Total revenues"
+]
+},
+"In the year with lowest amount of Total marketing, promotion, rewards and Card Member services and other, what's the increasing rate of Card Member rewards in 2014?": {
+"targets": [
+"Card Member rewards"
+],
+"conditions": [
+"Total marketing, promotion, rewards and Card Member services and other"
+],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Years Ended December 31, 2014 2013 2012: Marketing and promotion; Card Member rewards; Card Member services and other; Total marketing, promotion, rewards and Card Member services and other"
+]
+},
+"Without Management and financial advice fees and Distribution fees, how much of Revenues is there in total in 2009? (in million)": {
+"targets": [
+"Revenues",
+"Total revenues"
+],
+"conditions": [
+"Management and financial advice fees",
+"Distribution fees"
+],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Years Ended December 31, 2009 2008: Revenues: Management and financial advice fees; Distribution fees; Net investment income; Premiums; Other revenues; Total revenues"
+]
+},
+"what is the growth rate in net reserves in 2005?": {
+"targets": [
+"net reserves"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2005"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2005 2004: Net reserve for losses and loss adjustment expenses at beginning of year; Net reserves; Reinsurance recoverable; Gross reserves at end of year"
+]
+},
+"In the year with largest value of sales of oil, what's the sum of sales of gas? (in million)": {
+"targets": [
+"sales of gas"
+],
+"conditions": [
+"sales of oil"
+],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"Year Ended December 31: Revenues: Sales of oil; Sales of gas; Sales of natural gas liquids; Total revenues; Production volumes"
+]
+},
+"In what year is Net occupancy greater than 18000?": {
+"targets": [
+"Net occupancy"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Years ended December 31: Noninterest expense: Salaries and employee benefits; Net occupancy; Equipment; Marketing; Total noninterest expense"
+]
+},
+"What is the total value of Operating revenues, Purchased power , Fuel and Other operations and maintenance for Electric ? (in million)": {
+"targets": [
+"Operating revenues",
+"Purchased power",
+"Fuel",
+"Other operations and maintenance"
+],
+"conditions": [],
+"sections": [
+"Electric"
+],
+"years": [],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Electric, Gas, Steam, Other, Total: Operating revenues; Purchased power; Fuel; Gas purchased for resale; Other operations and maintenance; Depreciation and amortization; Operating income"
+]
+},
+"When does Total calendar year effect reach the largest value?": {
+"targets": [
+"Total calendar year effect"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Year ended December 31: Catastrophes; Favorable prior year reserve development; Combined ratio; Total calendar year effect"
+]
+},
+"In the year with the most Net flows, what is the growth rate of Market appreciation/(depreciation)?": {
+"targets": [
+"Market appreciation/(depreciation)"
+],
+"conditions": [
+"Net flows"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Assets under management: Beginning assets; Net flows; Market appreciation/(depreciation); Foreign exchange impact; Ending assets"
+]
+},
+"What's the sum of Active in the range of 100000 and 500000 in 2015? (in million)": {
+"targets": [
+"Active"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"December 31, 2014, Net inflows (outflows), Market change, FX impact, December 31, 2015: Equity: Active; iShares; Non-ETF index; Fixed income: Active; Multi-asset; Alternatives"
+]
+},
+"what is the percentage change in aggregate notional amount of outstanding foreign currency hedges from 2011 to 2012?": {
+"targets": [
+"aggregate notional amount of outstanding foreign currency hedges"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"aggregate notional amount of outstanding foreign currency hedges was million at December 31, 2012 and 2011; foreign currency forward contracts"
+]
+},
+"as of february 19 , 2016 what was the market capitalization": {
+"targets": [
+"market capitalization",
+"number of shares outstanding",
+"closing price"
+],
+"conditions": [],
+"sections": [
+"february 19, 2016"
+],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"As of February 19, 2016 there were holders of record of our common stock; closing price; shares outstanding; aggregate market value; market information"
+]
+},
+"What is the ratio of all value that are in the range of 400 and 1000 to the sum of value, in 2011?": {
+"targets": [
+"value"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"2011 2010 2009: Fair value; Amount; Total"
+]
+},
+"what is the growth rate of net sales from 2014 to 2015?": {
+"targets": [
+"net sales"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014",
+"2015"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Years ended December 31, 2015 2014 2013: Net sales; Cost of sales; Gross margin; Operating earnings; Net earnings"
+]
+},
+"How many kinds of Gross are greater than 10 in for Natural Gas Wells?": {
+"targets": [
+"Gross"
+],
+"conditions": [],
+"sections": [
+"Natural Gas Wells"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Producing wells, Oil Wells Gross Net, Natural Gas Wells Gross Net, Total Gross Net: Area of operation; Texas; Oklahoma; Total"
+]
+},
+"What's the sum of all Shares that are positive in 2017?": {
+"targets": [
+"Shares"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"2017 Shares, Weighted average grant date fair value: Nonvested at beginning of year; Granted; Vested; Forfeited; Nonvested at end of year"
+]
+},
+"what was the percentage change in net sales from 2011 to 2012?": {
+"targets": [
+"net sales"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Years ended December 31, 2012 2011 2010: Net sales; Operating profit; Operating margin; percent change"
+]
+},
+"What is the average amount of Ship improvements of 2015, and Other comprehensive income before reclassifications of Changes in definedbenefit plans ?": {
+"targets": [
+"Ship improvements",
+"Other comprehensive income before reclassifications"
+],
+"conditions": [],
+"sections": [
+"Changes in defined benefit plans"
+],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"December 31, 2015 2014: Ships; Ship improvements; Ships under construction; Land; Computer hardware and software",
+"Changes related to cash flow derivative hedges, Changes in defined benefit plans, Foreign currency translation adjustments: Other comprehensive income (loss) before reclassifications; Amounts reclassified; Ending balance"
+]
+},
+"what's the total amount of Accumulated benefit obligation CHANGE IN PLAN ASSETS of CECONY 2013, and Operating earnings of 2008 ?": {
+"targets": [
+"Accumulated benefit obligation",
+"CHANGE IN PLAN ASSETS",
+"Operating earnings"
+],
+"conditions": [],
+"sections": [
+"CECONY"
+],
+"years": [
+"2013",
+"2008"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Con Edison, CECONY 2013 2012: CHANGE IN PROJECTED BENEFIT OBLIGATION; CHANGE IN PLAN ASSETS; FUNDED STATUS; Accumulated benefit obligation",
+"2008 2007 2006: Net revenue; Operating earnings; Net income"
+]
+},
+"When does Net revenues in December 31 reach the largest value?": {
+"targets": [
+"Net revenues"
+],
+"conditions": [],
+"sections": [
+"December 31"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Quarter ended March 31, June 30, September 30, December 31: Net revenues; Gross profit; Net income; Net income per share"
+]
+},
+"What's the increasing rate of Secured debt in 2006 Ended December 31?": {
+"targets": [
+"Secured debt"
+],
+"conditions": [],
+"sections": [
+"December 31"
+],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Year Ended December 31, 2006 2005: Interest expense: Secured debt; Unsecured senior notes; Unsecured line of credit; Capitalized interest"
+]
+},
+"Does TRICARE subtotal keeps increasing each year between 2003 and 2004 ?": {
+"targets": [
+"TRICARE",
+"TRICARE subtotal"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2003",
+"2004"
+],
+"unit": "",
+"type": "trend",
+"hyde": [
+"Medical membership 2004 2003 2002: Government segment: Medicare Advantage; Medicaid; TRICARE; TRICARE ASO; TRICARE subtotal; Total medical membership"
+]
+},
+"What's the average of the Loans, net for Assets for Carrying Value in the years where Total assets for December 31, is positive?": {
+"targets": [
+"Loans, net"
+],
+"conditions": [
+"Total assets"
+],
+"sections": [
+"Assets",
+"Carrying Value",
+"December 31"
+],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"December 31, Carrying Value, Estimated Fair Value: Financial assets: Cash; Securities; Loans, net; Total assets; Financial liabilities: Deposits"
+]
+},
+"as of december 31 , 2015 , what was the percentage of the loans extended under home equity lines of credit in the citi 2019s home equity loan portfolio": {
+"targets": [
+"loans extended under home equity lines of credit",
+"home equity loan portfolio"
+],
+"conditions": [],
+"sections": [
+"December 31, 2015"
+],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"Citi's home equity loan portfolio fixed-rate home equity loans and loans extended under home equity lines of credit; HELOCs revolving period; December 31, 2015 billion"
+]
+},
+"What do all Residential mortgage-backed securities sum up without those Residential mortgage-backed securities smaller than 20,000, in 2008? (in million)": {
+"targets": [
+"Residential mortgage-backed securities"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"December 31, 2008 Level 1 Level 2 Level 3 Fair value: Residential mortgage-backed securities; Commercial mortgage-backed securities; Asset-backed securities; Corporate bonds; Total"
+]
+},
+"In which year is U.S. dollars sold for Pounds sterling for Contract amount greater than 1?": {
+"targets": [
+"U.S. dollars sold for Pounds sterling"
+],
+"conditions": [],
+"sections": [
+"Contract amount"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Contract amount, Weighted average contractual exchange rate, Fair value: Foreign currency forward exchange contracts: U.S. dollars sold for Pounds sterling; U.S. dollars sold for Euros; Canadian dollars"
+]
+},
+"what portion of the securities approved by the security holders remains available for future issunce?": {
+"targets": [
+"number of securities remaining available for future issuance",
+"equity compensation plans approved by security holders"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "text",
+"type": "ratio",
+"hyde": [
+"Number of securities to be issued upon exercise of outstanding options, Weighted-average exercise price, Number of securities remaining available for future issuance under equity compensation plans: Equity compensation plans approved by security holders; not approved; Total"
+]
+},
+"what percent of warehouse locations are located in japan .": {
+"targets": [
+"warehouse locations",
+"japan"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "percent",
+"type": "ratio",
+"hyde": [
+"Location, Manufacturing, Warehouse, Office, square feet owned leased: United States; Japan; Europe; China; Total; Properties"
+]
+},
+"What do all Change, net of taxes sum up, excluding those negative ones in 2015? (in million)": {
+"targets": [
+"Change, net of taxes"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Net unrealized gains (losses) on investment securities, Debt valuation adjustment, Cash flow hedges, Benefit plans, CTA, Accumulated other comprehensive income (loss): Balance, December 31, 2014; Other comprehensive income before reclassifications; Change, net of taxes; Balance, December 31, 2015"
+]
+},
+"what's the total amount of Group retirement products of Net Investment Income, Cash at end of year of 2011, and Group retirement products 2005 of Total Revenues ?": {
+"targets": [
+"Group retirement products",
+"Cash at end of year"
+],
+"conditions": [],
+"sections": [
+"Net Investment Income",
+"Total Revenues"
+],
+"years": [
+"2011",
+"2005"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Premiums, Policy Fees, Net Investment Income, Net Realized Gains, Total Revenues, Pretax Income: Domestic Life Insurance; Domestic Retirement Services: Group retirement products; Individual fixed annuities; Individual variable annuities; Total",
+"2011 2010: Change in cash; Cash at beginning of year; Cash at end of year"
+]
+},
+"In the year with lowest amount of Interruptible sales in thousands of Dt Delivered, what's the increasing rate of Total firm sales and transportation? (in %)": {
+"targets": [
+"Total firm sales and transportation"
+],
+"conditions": [
+"Interruptible sales"
+],
+"sections": [
+"thousands of Dt Delivered"
+],
+"years": [],
+"unit": "percent",
+"type": "cond-growth",
+"hyde": [
+"Thousands of Dt Delivered, Twelve Months Ended December 31, Variation, Percent Variation: Residential; General; Firm transportation; Total firm sales and transportation; Interruptible sales; NYPA; Generation plants; Total"
+]
+},
+"In the year with the most Other, what is the growth rate of Communications?": {
+"targets": [
+"Communications"
+],
+"conditions": [
+"Other"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Years ended December 31: Salaries and benefits; Communications; Technology; Occupancy; Professional fees; Other; Total expenses"
+]
+},
+"In the section with lowest amount of Net interest income, what's theamount of Net interest income and Total revenue, net of interest expense? (in millions)": {
+"targets": [
+"Net interest income",
+"Total revenue, net of interest expense"
+],
+"conditions": [
+"Net interest income"
+],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"Consumer Banking, Global Commercial Banking, Global Wealth, Global Markets, All Other: Net interest income; Noninterest income; Total revenue, net of interest expense; Provision for credit losses; Noninterest expense; Net income"
+]
+},
+"In the year with largest amount of Granted of Shares in Table 3, what's the increasing rate of Net reserves in Table 4?": {
+"targets": [
+"Net reserves"
+],
+"conditions": [
+"Granted"
+],
+"sections": [
+"Shares",
+"Table 3",
+"Table 4"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Shares, Weighted average grant date fair value: Outstanding at January 1; Granted; Vested; Forfeited",
+"Gross reserves; Reinsurance receivable; Net reserves"
+]
+},
+"In the year with the mostGross written premiums what is the growth rate of Premiums earned?": {
+"targets": [
+"Premiums earned"
+],
+"conditions": [
+"Gross written premiums"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Years Ended December 31: Gross written premiums; Net written premiums; Premiums earned; Incurred losses and LAE; Commission and brokerage; Underwriting gain (loss)"
+]
+},
+"what is the percentage change in the balance of inventories from 2012 to 2013?": {
+"targets": [
+"inventories"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2012",
+"2013"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"December 31, 2013 2012: Inventories; Raw materials; Work in process; Finished goods; Total inventories"
+]
+},
+"what's the total amount of Basic net income available for common shareholders of 2007, and 2025 of Industrial SquareFeet 8,028 12,303 13,525 12,567 13,042 ?": {
+"targets": [
+"basic net income available for common shareholders",
+"Industrial Square Feet"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2007",
+"2025"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"2007 2006 2005: Net income available for common shareholders; Basic; Diluted; Weighted average common shares",
+"Year of expiration, Industrial square feet, Office square feet, annual rent: 2009; 2010; 2025; Total"
+]
+},
+"what is the roi of an investment in loews common stock from 2011 to 2012?": {
+"targets": [
+"loews common stock"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2007 2008 2009 2010 2011 2012 Total return comparison: Loews Common Stock; S&P 500 Index; Loews Peer Group"
+]
+},
+"What was the average value of the Total commercial in the years where Total commercial real estateis positive?": {
+"targets": [
+"Total commercial"
+],
+"conditions": [
+"Total commercial real estate"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"December 31: Commercial and industrial; Commercial real estate: Construction; Commercial; Total commercial real estate; Total commercial; Automobile; Home equity; Residential mortgage; Total consumer; Total loans and leases"
+]
+},
+"What is the sum of Net written premiums for Specialty and Other revenue, primarily operating in 2016?": {
+"targets": [
+"Net written premiums",
+"Other revenue"
+],
+"conditions": [],
+"sections": [
+"Specialty",
+"primarily operating"
+],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Specialty, Commercial, International, Total: Net written premiums; Net earned premiums; Net investment income; Net operating income",
+"Other revenue, primarily operating; contract drilling revenues; Total revenues"
+]
+},
+"what was the decrease observed in the fair market value of plan assets of the benefit pension plans during 2014 and 2015?": {
+"targets": [
+"fair market value of plan assets",
+"pension plans"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014",
+"2015"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"December 31, 2015 2014: Fair market value of plan assets, beginning of period; Actual return on plan assets; Employer contributions; Benefits paid; Fair market value of plan assets, end of period"
+]
+},
+"What is the ratio of Greater than twelve to twenty-four months for Carrying amount of Private to the total in 2009?": {
+"targets": [
+"Greater than twelve to twenty-four months"
+],
+"conditions": [],
+"sections": [
+"Carrying amount",
+"Private"
+],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"December 31, 2009 Private, Public, Total Carrying amount, Fair value, Unrealized loss: Six months or less; Greater than six to nine months; Greater than nine to twelve months; Greater than twelve to twenty-four months; Greater than twenty-four months; Total"
+]
+},
+"What's the sum of Trading account liabilities without those Trading account liabilities smaller than 15000, in 2010? (in million)": {
+"targets": [
+"Trading account liabilities"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2010"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"December 31, 2010 Level 1, Level 2, Level 3, Netting Adjustments, Total: Trading account liabilities: U.S. government and agency securities; Equity securities; Non-U.S. sovereign debt; Corporate securities; Total trading account liabilities"
+]
+},
+"What will Andes SBU be like in 2015 if it continues to grow at the same rate as it did in 2014? (in million)": {
+"targets": [
+"Andes SBU"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2014"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"Years Ended December 31, 2014 2013 2012: Revenue: US SBU; Andes SBU; Brazil SBU; MCAC SBU; Europe SBU; Asia SBU; Corporate and other; Total Revenue; Operating margin"
+]
+},
+"What is the growing rate of total asset-6 in the year with the most gross profit? (in %)": {
+"targets": [
+"total asset"
+],
+"conditions": [
+"gross profit"
+],
+"sections": [],
+"years": [],
+"unit": "percent",
+"type": "cond-growth",
+"hyde": [
+"Selected financial data Year ended December 31: Net sales; Gross profit; Net income; Balance sheet data: Total assets; Long-term debt; Stockholders' equity"
+]
+},
+"what percent of 2008's total other expenses is the total customer indemnification reserve?": {
+"targets": [
+"total other expenses",
+"total customer indemnification reserve"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"2008 2007 2006: Other expenses: Professional fees; Occupancy; Customer indemnification reserve; State Street securities; Total other expenses; reserve to indemnify customers"
+]
+},
+"Which year is Equity securities in Carrying Value the most?": {
+"targets": [
+"Equity securities"
+],
+"conditions": [],
+"sections": [
+"Carrying Value"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"December 31, Carrying Value, Percent of total: Fixed maturity securities; Equity securities; Mortgage loans; Limited partnerships; Short-term investments; Total investments"
+]
+},
+"In the year with lowest amount of Distribution fees, what's the increasing rate of Net investment income? (in %)": {
+"targets": [
+"Net investment income"
+],
+"conditions": [
+"Distribution fees"
+],
+"sections": [],
+"years": [],
+"unit": "percent",
+"type": "cond-growth",
+"hyde": [
+"Years Ended December 31: Revenues: Management and financial advice fees; Distribution fees; Net investment income; Premiums; Other revenues; Total revenues"
+]
+},
+"What is the sum of CET1 capital, Tier 1 capital and Total capital in 2017? (in million)": {
+"targets": [
+"CET1 capital",
+"Tier 1 capital",
+"Total capital"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"December 31, 2017 Basel III Standardized, Advanced, Transitional, Fully Phased-In: CET1 capital; Tier 1 capital; Total capital; Risk-weighted assets; CET1 capital ratio"
+]
+},
+"What is the average value of Total assets and Corporate and other bonds for Fixed maturity securities for Total in 2016? (in million)": {
+"targets": [
+"Total assets",
+"Corporate and other bonds"
+],
+"conditions": [],
+"sections": [
+"Fixed maturity securities",
+"Total"
+],
+"years": [
+"2016"
+],
+"unit": "million",
+"type": "average",
+"hyde": [
+"December 31, 2016 Level 1, Level 2, Level 3, Total: Assets: Fixed maturity securities: Corporate and other bonds; States, municipalities; Asset-backed; Total fixed maturities; Equity securities; Total assets; Liabilities"
+]
+},
+"What is the growing rate of Equity securities, trading for Carrying amount in the year with the most Fixed maturities, available-for-sale ?": {
+"targets": [
+"Equity securities, trading"
+],
+"conditions": [
+"Fixed maturities, available-for-sale"
+],
+"sections": [
+"Carrying amount"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"December 31, Carrying Amount, % of total: Fixed maturities, available-for-sale; Fixed maturities, trading; Equity securities, available-for-sale; Equity securities, trading; Mortgage loans; Policy loans; Limited partnerships; Total investments"
+]
+},
+"In the year with lowest amount of Total segment the lowest for Total Incurred, what's the increasing rate of Catastrophes for Total Incurred?": {
+"targets": [
+"Catastrophes"
+],
+"conditions": [
+"Total segment"
+],
+"sections": [
+"Total Incurred"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Current Year, Prior Years, Total Incurred, Ratio %: Attritional; Catastrophes; A&E; Total segment; Variance"
+]
+},
+"What's the 30% of total for Total transaction and integration charges in 2010? (in million)": {
+"targets": [
+"Total transaction and integration charges"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2010"
+],
+"unit": "million",
+"type": "ratio",
+"hyde": [
+"2010 2009 2008: Transaction costs; Integration charges; Severance and employee-related; Systems integrations; Total transaction and integration charges; merger and restructuring charges"
+]
+},
+"What was the average value of Service cost, Interest cost, Employer contributions in 2015 for Pension Benefits? (in million)": {
+"targets": [
+"Service cost",
+"Interest cost",
+"Employer contributions"
+],
+"conditions": [],
+"sections": [
+"Pension Benefits"
+],
+"years": [
+"2015"
+],
+"unit": "million",
+"type": "average",
+"hyde": [
+"Pension Benefits, Other postretirement benefits 2015 2014: Benefit obligation at beginning of year; Service cost; Interest cost; Actuarial gain; Fair value of plan assets; Employer contributions; Benefits paid; Funded status"
+]
+},
+"what was the percentage change in the additions charged to expense from 2011 to 2012 as part of the allowance for doubtful accounts": {
+"targets": [
+"additions charged to expense",
+"allowance for doubtful accounts"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Schedule II Valuation and qualifying accounts: Balance at beginning of period, Additions charged to expense, Deductions write-offs, Balance at end of period: Allowance for doubtful accounts 2012 2011 2010"
+]
+},
+"What is the growing rate of Commission and brokerage in the year with the most Incurred losses and LAE?": {
+"targets": [
+"Commission and brokerage"
+],
+"conditions": [
+"Incurred losses and LAE"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Years Ended December 31: Gross written premiums; Net written premiums; Premiums earned; Incurred losses and LAE; Commission and brokerage; Other underwriting expenses; Underwriting gain (loss)"
+]
+},
+"In the year with largest amount of Office Net Charge-offs in table 3, what's the increasing rate of Office Net Charge-offs in table 3?": {
+"targets": [
+"Office Net Charge-offs"
+],
+"conditions": [
+"Office Net Charge-offs"
+],
+"sections": [
+"table 3"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"December 31, Outstanding commercial real estate loans, Net charge-offs, Nonperforming: Office; Multi-family rental; Shopping centers/retail; Industrial/warehouse; Hotels/motels; Land and land development; Total non-homebuilder"
+]
+},
+"What was the total amount of Square Feet-1 /Apartment Units excluding those Square Feet-1 /Apartment Units greater than 100000 for Square Feet-1 /Apartment Units?": {
+"targets": [
+"Square Feet /Apartment Units"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "sum",
+"hyde": [
+"Property, Location, Year completed, Square Feet/Apartment Units, Leasable, Ownership: Office buildings; Residential apartment; Retail; Total"
+]
+},
+"in 2009 what was the ratio of the cash to securities segregated special bank accounts for the benefit of securities and futures brokerage customers": {
+"targets": [
+"cash and securities segregated in special bank accounts for the exclusive benefit of securities and futures brokerage customers"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"cash or securities segregated under Rule 15c3-3 in special bank accounts for the benefit of securities and futures brokerage customers; December 31, 2009 cash and securities deposited with clearing organizations"
+]
+},
+"What is the sum of Noninterest expense in 2016? (in million)": {
+"targets": [
+"Noninterest expense"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"2016 2015: Net interest income; Noninterest income; Provision for credit losses; Noninterest expense; Income before income taxes; Net income"
+]
+},
+"If Fixed income of Active develops with the same increasing rate in2016, what will it reach in 2017? (in million)": {
+"targets": [
+"Fixed income",
+"Active"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016",
+"2017"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"December 31, 2015, Net inflows (outflows), Market change, FX impact, December 31, 2016: Active: Equity; Fixed income; Multi-asset; Alternatives; Index and iShares; Long-term"
+]
+},
+"In terms of Assets,which year is Fair Values of Total derivatives designated as hedging instruments on December 31 higher?": {
+"targets": [
+"Total derivatives designated as hedging instruments"
+],
+"conditions": [],
+"sections": [
+"Assets",
+"Fair Values",
+"December 31"
+],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Balance Sheet Location, Fair Values of Asset Derivatives December 31, Liabilities: Derivatives designated as hedging instruments: Interest rate contracts; Foreign exchange contracts; Total derivatives designated as hedging instruments; not designated"
+]
+},
+"What was the total amount of Volume – Units excluding those Volume – Units greater than 1000 inEMEA Latin America": {
+"targets": [
+"Volume - Units"
+],
+"conditions": [],
+"sections": [
+"EMEA",
+"Latin America"
+],
+"years": [],
+"unit": "",
+"type": "sum",
+"hyde": [
+"North America, EMEA, Latin America, Asia Pacific: Volume - Units; Volume - Price; Net sales; percent change"
+]
+},
+"What's the increasing rate of Total segment in 2016 for Total Incurred?": {
+"targets": [
+"Total segment"
+],
+"conditions": [],
+"sections": [
+"Total Incurred"
+],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2016 Current Year, Prior Years, Total Incurred, Ratio %: Attritional; Catastrophes; A&E; Total segment; 2015"
+]
+},
+"What's the total amount of the Losses on reacquired debt in the years where Contract valuation adjustments(d) is greater than 1? (in thousand)": {
+"targets": [
+"Losses on reacquired debt"
+],
+"conditions": [
+"Contract valuation adjustments"
+],
+"sections": [],
+"years": [],
+"unit": "thousand",
+"type": "cond",
+"hyde": [
+"Year ended December 31, 2007 2006 2005 2004 2003: Funds from operations: Net income; Depreciation of real estate assets; Losses on reacquired debt; Contract valuation adjustments; Preferred stock redemption; FFO"
+]
+},
+"What is the growing rate of Earnings (loss) before taxes in Total in the years with the least Federal/foreign in Total?": {
+"targets": [
+"Earnings (loss) before taxes"
+],
+"conditions": [
+"Federal/foreign"
+],
+"sections": [
+"Total"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Year Ended December 31, Regulated, Nonregulated, Total: Earnings (loss) before taxes; Federal/foreign; State; Total income taxes; Effective tax rate"
+]
+},
+"In the year with largest amount of Other borrowings in terms of Carrying Value, what's the value of Deposits in terms of Carrying Value?": {
+"targets": [
+"Deposits"
+],
+"conditions": [
+"Other borrowings"
+],
+"sections": [
+"Carrying Value"
+],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"December 31, Carrying Value, Estimated Fair Value: Financial liabilities: Deposits; Federal funds purchased and securities sold under agreements to repurchase; Other borrowings; Long-term debt"
+]
+},
+"What is the sum of Other comprehensive income before reclassifications for Changes related to cash flow derivative hedges in 2013 and Ship improvements in 2014?": {
+"targets": [
+"Other comprehensive income before reclassifications",
+"Ship improvements"
+],
+"conditions": [],
+"sections": [
+"Changes related to cash flow derivative hedges"
+],
+"years": [
+"2013",
+"2014"
+],
+"unit": "",
+"type": "two",
+"hyde": [
+"Changes related to cash flow derivative hedges, Changes in defined benefit plans, Foreign currency translation adjustments: Accumulated comprehensive income (loss) at January 1, 2013; Other comprehensive income before reclassifications; Amounts reclassified",
+"2014 2013: Ships; Ship improvements; Ships under construction; Land, buildings"
+]
+},
+"Which year is Change, net of taxes the most?": {
+"targets": [
+"Change, net of taxes"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"Accumulated other comprehensive income (loss): Balance December 31; Change, net of taxes; Net unrealized gains on investment securities; Cash flow hedges; Benefit plans; Foreign currency translation adjustment; Balance"
+]
+},
+"what was the percentage change in fuel surcharge program freight revenue from 2012 to 2013?": {
+"targets": [
+"fuel surcharge program freight revenue"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2012",
+"2013"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Our fuel surcharge programs generated freight revenues of billion in 2013 and 2012; fuel surcharge revenue; freight revenues; business volume"
+]
+},
+"what was the percentage change in the allowance for loan losses from 2008 to 2009?": {
+"targets": [
+"allowance for loan losses"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2009"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"December 31, 2009 2008 2007: Allowance for loan losses at beginning of year; Provision; Charge-offs; Recoveries; Balance at end of year"
+]
+},
+"what is the percentage change in interest expense-net , from 2015 to 2016?": {
+"targets": [
+"interest expense-net",
+"interest expense, net"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2016"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2016 2015 2014: Operating profit; Interest expense - net; Interest income; Earnings before income taxes; percent change"
+]
+},
+"what was the percentage change in revenues for investments in 50% ( 50 % ) or less owned investments accounted for using the equity method between 2001 and 2002?": {
+"targets": [
+"revenues",
+"investments in 50% or less owned investments accounted for using the equity method"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2001",
+"2002"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Summarized financial information for investments in 50% or less owned investments accounted for using the equity method Years Ended December 31, 2002 2001 2000: Revenues; Gross margin; Net income (loss); Current assets"
+]
+},
+"What is the sum of Balance at December 31, 2007-1 in 2007? (in million)": {
+"targets": [
+"Balance at December 31, 2007"
+],
+"conditions": [],
+"sections": [
+"December 31, 2007"
+],
+"years": [
+"2007"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Common stock, Additional paid-in capital, Retained earnings, Accumulated other comprehensive income, Treasury stock, Total: Balance at December 31, 2006; Net income; Dividends; Balance at December 31, 2007"
+]
+},
+"What will U.S. high-grade be like in 2005 if it develops with the same increasing rate as current? (in thousand)": {
+"targets": [
+"U.S. high-grade"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2005"
+],
+"unit": "thousand",
+"type": "project",
+"hyde": [
+"Average variable transaction fee per million; Trading volume: U.S. high-grade; European high-grade; Other; Total; Commissions 2004 2003"
+]
+},
+"by what percentage did adjustments to valuation allowances increase from 2011 to 2012>": {
+"targets": [
+"adjustments to valuation allowances",
+"valuation allowance"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2012 2011 2010: Income tax at statutory rate; State taxes; Adjustments to valuation allowances; Foreign operations; Effective tax; Unrecognized tax benefits"
+]
+},
+"What is the sum of the Foreign currency forwards in the years where Interest rate caps greater than 0? (in million)": {
+"targets": [
+"Foreign currency forwards"
+],
+"conditions": [
+"Interest rate caps"
+],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"December 31, Notional Amount, Estimated Fair Value Assets, Liabilities: Interest rate swaps; Interest rate floors; Interest rate caps; Financial futures; Foreign currency swaps; Foreign currency forwards; Options; Credit default swaps; Total"
+]
+},
+"what was the percentage change in share-based compensation expense between 2011 and 2012?": {
+"targets": [
+"share-based compensation expense"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Years ended December 31, 2012 2011 2010: Share-based compensation expense; Stock options; Restricted stock units; Tax benefit; Total share-based compensation expense"
+]
+},
+"what is the growth rate for backlog at year-end from 2015 to 2016?": {
+"targets": [
+"backlog at year-end"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2016"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"2016 2015 2014: Net sales; Operating profit; Operating margin; Backlog at year-end"
+]
+},
+"What is the sum of Net credit losses in 2009 and Gains on sales of real estate and other in 2006? (in million)": {
+"targets": [
+"Net credit losses",
+"Gains on sales of real estate and other"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009",
+"2006"
+],
+"unit": "million",
+"type": "two",
+"hyde": [
+"2009 2008 2007: Net credit losses; Provision for benefits and claims; Credit reserve build; Total provisions",
+"2006 2005: Gains on sales of real estate and other; Income from continuing operations; Net income"
+]
+},
+"If Americas develops with the same growth rate in 2004, what will it reach in 2005? (in million)": {
+"targets": [
+"Americas"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2004",
+"2005"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"2004 2003 2002: Net revenue by region: Americas; Europe; Asia Pacific; Japan; Total; Net sales"
+]
+},
+"What is the percentage of Goodwill in relation to the total on December 31,2016? (in million)": {
+"targets": [
+"Goodwill"
+],
+"conditions": [],
+"sections": [
+"December 31, 2016"
+],
+"years": [
+"2016"
+],
+"unit": "million",
+"type": "ratio",
+"hyde": [
+"December 31, 2016 Purchase price allocation: Cash; Property; Intangible assets; Goodwill; Total assets; Liabilities; Total"
+]
+},
+"What's the average of Provision for credit losses and Gains on sales of debt securities of Restated in 2005? (in million)": {
+"targets": [
+"Provision for credit losses",
+"Gains on sales of debt securities"
+],
+"conditions": [],
+"sections": [
+"Restated"
+],
+"years": [
+"2005"
+],
+"unit": "million",
+"type": "average",
+"hyde": [
+"2005 Restated, As previously reported: Net interest income; Provision for credit losses; Noninterest income; Gains on sales of debt securities; Trading account profits; Net income"
+]
+},
+"What is the ratio for unallocated items to the Other for selling, general and administrative expenses. in 2016?": {
+"targets": [
+"unallocated items",
+"Other"
+],
+"conditions": [],
+"sections": [
+"selling, general and administrative expenses"
+],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"2016 Cost of sales, Selling, general and administrative expenses, Restructuring, Operating profit: segments; Other; Unallocated items; Total"
+]
+},
+"What's the 50% of the sum of all Total expenses? (in million)": {
+"targets": [
+"Total expenses"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "ratio",
+"hyde": [
+"Years ended December 31: Compensation and benefits; Occupancy; Technology; Professional services; Other; Total expenses; Income before taxes"
+]
+},
+"What's the total value of all net income for before consolidation that are in the range of 10 and 600 in 2010? (in million)": {
+"targets": [
+"net income"
+],
+"conditions": [
+"before consolidation"
+],
+"sections": [
+"before consolidation"
+],
+"years": [
+"2010"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"December 31, 2010 Net revenues; Expenses; Net income before consolidation; Consolidation; Equity method investments; Total"
+]
+},
+"what was the percentage change in the the fair value of our foreign currency forward contracts from 2008 to 2009": {
+"targets": [
+"fair value of our foreign currency forward contracts"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2009"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"the fair value of our foreign currency forward contracts was million at December 31, 2009 and 2008; foreign currency risk; notional; hypothetical 10% change"
+]
+},
+"What is the ratio of Commercial – domestic to the total in 2009?": {
+"targets": [
+"Commercial - domestic"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"December 31, 2009: Commercial - domestic; Commercial real estate; Commercial lease financing; Commercial - foreign; Total commercial loans; Nonperforming; Net charge-offs; Total"
+]
+},
+"Which element for RevPAR exceeds 10% of total in 2006?": {
+"targets": [
+"RevPAR"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "argmax",
+"hyde": [
+"2006 vs 2005 Occupancy, Average daily rate, RevPAR: Marriott Hotels & Resorts; Ritz-Carlton; Courtyard; Residence Inn; Total North America"
+]
+},
+"what is the total amount of principle payment paid from 2008 to 2011?": {
+"targets": [
+"principal payment paid",
+"principal payments"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2011"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"principal payments on long-term debt 2008 2009 2010 2011; Repayment of long-term debt; scheduled principal payments"
+]
+},
+"How many Commitment Type continues to decrease each year from 2015 to 2017?": {
+"targets": [
+"Commitment Type"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2017"
+],
+"unit": "",
+"type": "trend",
+"hyde": [
+"Commitment Type, Expiration by period, Total, 2015 2016 2017 Thereafter: Standby letters of credit; Guarantees; Purchase commitments; Total commercial commitments"
+]
+},
+"What do all Planned net MW in operation sum up without those Planned net MW in operation smaller than 4155, in 2006?": {
+"targets": [
+"Planned net MW in operation"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"Project, Location, Net MW in operation, Planned net MW in operation, Estimated completion: UniStar; Generation facilities; under construction; Total 2006"
+]
+},
+"The total amount of which section ranks first for Derivative liabilities -2? (in million)": {
+"targets": [
+"Derivative liabilities"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "argmax",
+"hyde": [
+"Level 1, Level 2, Level 3, Netting, Total: Derivative assets; Derivative liabilities: Interest rate; Foreign exchange; Equity; Credit; Commodity; Total"
+]
+},
+"What is the sum of the Finance — Finance Companies in the sections where Finance — Finance Companies is positive? (in million)": {
+"targets": [
+"Finance - Finance Companies"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"Gross Unrealized Losses, Carrying value, Fair value by sector: Finance - Banks; Finance - Finance Companies; Finance - Insurance; Utilities; Consumer; Total corporate"
+]
+},
+"what is the increase in rent expense from 2008 to 2009?": {
+"targets": [
+"rent expense"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2009"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"Rent expense was million in 2009, 2008 and 2007; future minimum rental commitments under non-cancelable operating leases"
+]
+},
+"What's the current increasing rate of U.S. high-grade?": {
+"targets": [
+"U.S. high-grade"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "growth",
+"hyde": [
+"Average variable transaction fee; Trading volume: U.S. high-grade; European high-grade; Other; Total; Year Ended December 31"
+]
+},
+"what is the annualized return for the investment in the allegion plc during 2013-2017?": {
+"targets": [
+"allegion plc"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013",
+"2017"
+],
+"unit": "",
+"type": "growth",
+"hyde": [
+"December 2, 2013, December 31, 2013 2014 2015 2016 2017 cumulative total return: Allegion plc; S&P 500; S&P 400 Capital Goods"
+]
+},
+"What's the average of the Attritional for Current Year in the years where International is positive? (in million)": {
+"targets": [
+"Attritional"
+],
+"conditions": [
+"International"
+],
+"sections": [
+"Current Year"
+],
+"years": [],
+"unit": "million",
+"type": "cond",
+"hyde": [
+"Current Year, Prior Years, Total Incurred: Attritional: U.S. Reinsurance; International; Bermuda; Insurance; Total Attritional; Catastrophes"
+]
+},
+"what was the average share price that the shares were repurchased in 2011?": {
+"targets": [
+"average share price",
+"shares repurchased",
+"share repurchase"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"during 2011 we repurchased million shares of common stock at an average price of per share under our share repurchase program; total number of shares purchased; average price paid per share"
+]
+},
+"according to the above listed holders of common stock , what was the market share of mktx common stock on march 8 , 2006?": {
+"targets": [
+"mktx common stock",
+"holders of common stock"
+],
+"conditions": [],
+"sections": [
+"march 8, 2006"
+],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "text",
+"hyde": [
+"As of March 8, 2006 we had holders of record of common stock and holders of record of non-voting common stock; shares outstanding; MKTX NASDAQ National Market"
+]
+},
+"If Swaps in terms of Interest rate contracts with Contract/ Notional develops with the same growth rate in 2005, what will it reach in 2006? (in dollars in millions)": {
+"targets": [
+"Swaps"
+],
+"conditions": [],
+"sections": [
+"Interest rate contracts",
+"Contract/Notional"
+],
+"years": [
+"2005",
+"2006"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"December 31, 2005 Contract/Notional, Credit risk, 2004: Interest rate contracts: Swaps; Futures and forwards; Written options; Purchased options; Foreign exchange contracts; Equity contracts"
+]
+},
+"What was the total amount of the Additions to customer relationship and acquisition costs in the sections where Cash Flows from Operating Activities greater than 0?": {
+"targets": [
+"Additions to customer relationship and acquisition costs"
+],
+"conditions": [
+"Cash Flows from Operating Activities"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"Cash Flows from Operating Activities: Net income; Depreciation; Deferred taxes; Cash Flows from Investing Activities: Property and equipment; Additions to customer relationship and acquisition costs; Acquisitions; Cash Flows from Financing Activities"
+]
+},
+"What's the average of total loan in 2011? (in million)": {
+"targets": [
+"total loan"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "million",
+"type": "average",
+"hyde": [
+"December 31, 2011 2010: Commercial; Real estate; Consumer; Credit card; Total loans; Allowance; Net loans"
+]
+},
+"In the section with the most Australia, what is the growth rate of Mill for Australia?": {
+"targets": [
+"Mill"
+],
+"conditions": [
+"Australia"
+],
+"sections": [
+"Australia"
+],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"Net sales, Long-lived assets: United States; Australia; Mexico; Poland; China; mill; recycling; minimill; Total"
+]
+},
+"as of december 31 , 2010 , what was the total committed but unused credit facilities in millions?": {
+"targets": [
+"total committed but unused credit facilities"
+],
+"conditions": [],
+"sections": [
+"december 31, 2010"
+],
+"years": [
+"2010"
+],
+"unit": "million",
+"type": "text",
+"hyde": [
+"As of December 31, 2010 we had committed and unused credit facilities; lines of credit; undrawn revolving credit facility; letters of credit; total available"
+]
+},
+"What's the sum of the Unit redemptions in the years where Mortgages Payable for Carrying Amounts is positive?": {
+"targets": [
+"Unit redemptions"
+],
+"conditions": [
+"Mortgages Payable"
+],
+"sections": [
+"Carrying Amounts"
+],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"Carrying Amounts, Fair Value: Mortgages Payable; Senior unsecured notes; Exchangeable senior debentures",
+"General partner, Limited partners units: Unit redemptions; Net income; Distributions; Balance; Preferred units"
+]
+},
+"What is the growing rate of Net credit losses in the year with the most Provision for benefits and claims?": {
+"targets": [
+"Net credit losses"
+],
+"conditions": [
+"Provision for benefits and claims"
+],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "cond-growth",
+"hyde": [
+"2009 2008 2007: Net credit losses; Credit reserve build / (release); Provision for loan losses; Provision for benefits and claims; Total provisions for credit losses and for benefits and claims"
+]
+},
+"If Total revenues develops with the same growth rate in2011, what will it reach in 2012? (in million)": {
+"targets": [
+"Total revenues"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011",
+"2012"
+],
+"unit": "million",
+"type": "project",
+"hyde": [
+"Years ended December 31, 2011 2010 2009: Total revenues; Total expenses; Income before income taxes; Net income"
+]
+},
+"What is the sum of Target date/risk of FXimpact, Operating leases of Thereafter, and Principal of Total ?": {
+"targets": [
+"Target date/risk",
+"Operating leases",
+"Principal"
+],
+"conditions": [],
+"sections": [
+"FX impact",
+"Thereafter",
+"Total"
+],
+"years": [],
+"unit": "",
+"type": "two",
+"hyde": [
+"Net inflows (outflows), Market change, FX impact: Asset allocation and balanced; Target date/risk; Fiduciary; Total",
+"2017 2018 Thereafter Total: Long-term borrowings: Principal; Interest; Operating leases; Purchase obligations"
+]
+},
+"In the year with largest amount of Institutional of Non-U.S. , what's the sum of loans and lease": {
+"targets": [
+"loans and leases"
+],
+"conditions": [
+"Institutional"
+],
+"sections": [
+"Non-U.S."
+],
+"years": [],
+"unit": "",
+"type": "cond",
+"hyde": [
+"December 31, U.S. Non-U.S.: Institutional: Investment funds; Commercial real estate; Lease financing; Total institutional; Wholesale; Total loans and leases"
+]
+}
+},
+"convfinqa": {
+"in the year of 2006, what amount from the consumer packaging sales was due to foodservice net sales?": {
+"targets": [
+"foodservice net sales",
+"consumer packaging"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2006 2005 2004: Consumer Packaging: Sales; Operating Profit; Foodservice net sales; Bleached board net sales; Shorewood"
+]
+},
+"what were the sales proceeds from cilcorp/medina valley in january 2003?": {
+"targets": [
+"sales proceeds",
+"cilcorp/medina valley"
+],
+"conditions": [],
+"sections": [
+"january 2003"
+],
+"years": [
+"2003"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"acquisition of CILCORP and Medina Valley in January 2003; AES received sales proceeds; purchase price; cash and assumed debt"
+]
+},
+"what was the change in the share price from lowest to highest during the quarter ended september 30 of 2010?": {
+"targets": [
+"share price",
+"high",
+"low"
+],
+"conditions": [],
+"sections": [
+"quarter ended september 30"
+],
+"years": [
+"2010"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2010 High Low dividends: Quarter ended March 31; Quarter ended June 30; Quarter ended September 30; Quarter ended December 31"
+]
+},
+"what were the total accumulated other comprehensive losses in 2015?": {
+"targets": [
+"total accumulated other comprehensive losses",
+"accumulated other comprehensive loss"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"December 31, 2015 2014: Currency translation adjustments; Pension and other benefits; Derivatives accounted for as hedges; Total accumulated other comprehensive losses"
+]
+},
+"what were revenues in 2007?": {
+"targets": [
+"revenues"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2007"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2007 2006 2005: Revenues; Operating income; Net income; Earnings per share"
+]
+},
+"what is the price of ball corporation in 2010?": {
+"targets": [
+"ball corporation"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2010"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"12/31/2005 2006 2007 2008 2009 2010: total return to stockholders: Ball Corporation; DJ US Containers & Packaging; S&P 500"
+]
+},
+"what are the annual long-term obligations in 2014?": {
+"targets": [
+"annual long-term obligations",
+"long-term obligations"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Annual maturities of long-term obligations 2010 2011 2012 2013 2014 Thereafter; Contractual obligations"
+]
+},
+"what is the value of non-tower cash flow for the twelve months ended december 31 2005?": {
+"targets": [
+"non-tower cash flow"
+],
+"conditions": [],
+"sections": [
+"twelve months ended december 31, 2005"
+],
+"years": [
+"2005"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Tower Cash Flow, for the three months ended December 31, 2005; Consolidated Cash Flow for the twelve months ended December 31, 2005; Less: Tower Cash Flow; Plus: four times Tower Cash Flow; Adjusted Consolidated Cash Flow; Non-Tower Cash Flow"
+]
+},
+"as of december 31, 2008, what was the total liability from the 2003 and the 2007 program, combined?": {
+"targets": [
+"total liability",
+"2003 program",
+"2007 program"
+],
+"conditions": [],
+"sections": [
+"december 31, 2008"
+],
+"years": [
+"2008"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"Liability at December 31, 2008; 2003 Program; 2007 Program restructuring; Total; costs incurred; cash payments"
+]
+},
+"what is the amount of long-term debt due in 2014, in thousands?": {
+"targets": [
+"long-term debt"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "thousand",
+"type": "fact",
+"hyde": [
+"Maturities of long-term debt in thousands: 2011; 2012; 2013; 2014; 2015; Thereafter; Total"
+]
+},
+"in the year of 2009, considering the percentage of the total facilities the bbb/baa ones represented, if there had been 50 facilities, how many of them would have been bbb/baa?": {
+"targets": [
+"total facilities",
+"bbb/baa"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"Investment Grade counterparty credit ratings of credit facilities 2009: AAA/Aaa; AA/Aa; A/A; BBB/Baa; number of facilities; Total"
+]
+},
+"what is the value of cadence design system in 2018 less an initial investment of $100?": {
+"targets": [
+"cadence design systems, inc."
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2018"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"12/28/2013 1/3/2015 1/2/2016 12/31/2016 12/30/2017 12/29/2018 cumulative total return: Cadence Design Systems, Inc.; Nasdaq Composite; S&P 500; S&P 500 Information Technology"
+]
+},
+"between the years of 2015 and 2016, what was the change in the estimated sensitivity to a one basis point increase in credit spreads on financial liabilities for which the fair value option was elected?": {
+"targets": [
+"estimated sensitivity to a one basis point increase in credit spreads",
+"financial liabilities",
+"fair value option"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015",
+"2016"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"Credit Spread Risk Sensitivity, December 31, 2016, December 31, 2015: Derivatives; Funding liabilities; estimated sensitivity to a one basis point increase in credit spreads on financial liabilities for which the fair value option was elected"
+]
+},
+"what was the fluctuation in the total return of citi common stock for the five year period ended 2017?": {
+"targets": [
+"citi common stock"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"Comparison of five-year cumulative total return DATE 31-Dec-2012 31-Dec-2017: CITI; S&P 500; S&P FINANCIALS"
+]
+},
+"what was the net change in development costs from 2006 to 2007?": {
+"targets": [
+"development costs"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006",
+"2007"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2007 2006 2005: Acquisition costs unproved proved; Exploration costs; Development costs; Total costs incurred; standardized measure"
+]
+},
+"what was the total value spent on the repurchase of shares during october 2007?": {
+"targets": [
+"repurchase of shares",
+"total number of shares purchased",
+"average price paid per share"
+],
+"conditions": [],
+"sections": [
+"october 2007"
+],
+"years": [
+"2007"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Period, Total Number of Shares Purchased, Average Price Paid per Share, Approximate Dollar Value: October 2007; November 2007; December 2007; Total"
+]
+},
+"what is the maximum potential change that can be made by cme on their current line of credit?": {
+"targets": [
+"line of credit",
+"cme"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "maximum",
+"type": "fact",
+"hyde": [
+"CME line of credit committed with a consortium of banks; the line of credit can be increased from to billion with consent; multi-currency revolving"
+]
+},
+"what was the change in capital expenditures for property, plant and equipment from 2008 to 2009?": {
+"targets": [
+"capital expenditures",
+"property, plant and equipment"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2009"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2009 2008 2007: Cash provided by operating activities; Capital expenditures for property, plant and equipment; Free cash flow; investing activities"
+]
+},
+"what was the percentage of the total investments amount attributable to the track in 2006?": {
+"targets": [
+"track",
+"total cash capital investments"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"Millions of Dollars 2006 2005 2004: Track; Capacity and commercial facilities; Locomotives and freight cars; Other; Total capital investments"
+]
+},
+"what was the unpaid principal balance outstanding of loans sold as a participant in these programs in 2011, in billions?": {
+"targets": [
+"unpaid principal balance outstanding",
+"loans sold as a participant in these programs"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "billion",
+"type": "fact",
+"hyde": [
+"unpaid principal balance outstanding of loans sold as a participant in these programs was billion at December 31, 2011; Federal National Mortgage Association DUS program loss share; FHLMC"
+]
+},
+"what was the total expense for repairs and maintenance incurred in 2013?": {
+"targets": [
+"repairs and maintenance",
+"repairs and maintenance expense"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Repairs and maintenance expense was million for 2013, 2012, 2011; property and equipment; expenditures for repairs and maintenance charged to expense as incurred"
+]
+},
+"what is the sum of long-term debt due in 2004 and 2005?": {
+"targets": [
+"long-term debt"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2004",
+"2005"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"Long-term debt maturities 2004 2005 2006 2007 2008 Thereafter; annual maturities"
+]
+},
+"what were the annual cash dividends paid on common stock per share in 2006, in dollars?": {
+"targets": [
+"cash dividends paid on common stock per share"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2006"
+],
+"unit": "dollar",
+"type": "fact",
+"hyde": [
+"2006 High Low Cash dividends per share: First quarter; Second quarter; Third quarter; Fourth quarter; annual cash dividends"
+]
+},
+"what was the amount of statutory capital and surplus for bermuda subsidiaries in 2010?": {
+"targets": [
+"statutory capital and surplus",
+"bermuda subsidiaries"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2010"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"statutory capital and surplus of Bermuda subsidiaries was million at December 31, 2010; Bermuda Monetary Authority; dividends restrictions"
+]
+},
+"what is the price of jpmorgan chase in 2014?": {
+"targets": [
+"jpmorgan chase"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"December 31, 2009 2010 2011 2012 2013 2014 (in dollars): JPMorgan Chase; KBW Bank Index; S&P Financial Index; S&P 500 Index"
+]
+},
+"what was the difference in the cash capital investments in track between 2004 and 2005?": {
+"targets": [
+"cash capital investments",
+"track"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2004",
+"2005"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"Millions of Dollars 2005 2004 2003: Track; Capacity and commercial facilities; Locomotives and freight cars; Other; Total cash capital investments"
+]
+},
+"what was operating profit in 2011?": {
+"targets": [
+"operating profit"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2011 2010 2009: Net sales; Operating profit; Operating margins; Backlog at year-end"
+]
+},
+"what was the change in the contingent rental liability from 2007 to 2009?": {
+"targets": [
+"contingent rental liability"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2007",
+"2009"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"minimum rentals, contingent rentals, 2009 2008 2007 operating leases rent expense; contingent rental liability"
+]
+},
+"what portion of the long-term debt is reported under the current liabilities section of the balance sheet as of 9/28/08?": {
+"targets": [
+"current portion of long-term debt",
+"long-term debt"
+],
+"conditions": [],
+"sections": [
+"9/28/08"
+],
+"years": [
+"2008"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"9/28/08 9/30/07: Total long-term debt; Less current portion; Long-term debt, net of current portion; balance sheet"
+]
+},
+"what were net inventories in 2003?": {
+"targets": [
+"net inventories",
+"inventories"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2003"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2003 2002: Raw materials; Work in process; Finished goods; LIFO reserve; Net inventories; Inventories, net"
+]
+},
+"what is the sum of the weighted average common shares outstanding for diluted computations in 2017 and 2016?": {
+"targets": [
+"weighted average common shares outstanding for diluted computations"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017",
+"2016"
+],
+"unit": "",
+"type": "sum",
+"hyde": [
+"2017 2016 2015: Weighted average common shares outstanding for basic computations; Weighted average dilutive effect of equity awards; Weighted average common shares outstanding for diluted computations"
+]
+},
+"what is the price of tractor supply company in 2013?": {
+"targets": [
+"tractor supply company"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"12/27/2008 12/26/2009 12/25/2010 12/31/2011 12/29/2012 12/28/2013: Tractor Supply Company; S&P 500; S&P Retail Index"
+]
+},
+"what is the value of cadence design stock in 2018?": {
+"targets": [
+"cadence design systems, inc."
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2018"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"12/28/2013 1/3/2015 1/2/2016 12/31/2016 12/30/2017 12/29/2018: Cadence Design Systems, Inc.; Nasdaq Composite; S&P 500; S&P 500 Information Technology"
+]
+},
+"what was the price of the tractor supply company stock in 2014?": {
+"targets": [
+"tractor supply company"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"12/26/2009 12/25/2010 12/31/2011 12/29/2012 12/28/2013 12/27/2014: Tractor Supply Company; S&P 500; S&P Retail Index"
+]
+},
+"what is the value of the s&p 500 in 2005 less an assumed initial $100 investment?": {
+"targets": [
+"s&p 500"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2005"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2000 2001 2002 2003 2004 2005 cumulative total return assumes initial $100 investment: S&P 500; company common stock; peer group"
+]
+},
+"what were cabinet sales in 2017?": {
+"targets": [
+"cabinets",
+"cabinet sales"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Net sales 2017 2016 2015: Cabinets; Plumbing; Doors; Security; Total net sales; segment"
+]
+},
+"how much does the fuel surcharge revenue in 2014 represent in relation to the one in 2013?": {
+"targets": [
+"fuel surcharge revenue"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014",
+"2013"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"fuel surcharge programs generated freight revenues of billion in 2014 and 2013; fuel surcharge revenue"
+]
+},
+"what was the difference in total shipment volume between 2010 and 2011?": {
+"targets": [
+"total shipment volume"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2010",
+"2011"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2011 2010 Shipment Volume (billion units): European Union; Eastern Europe, Middle East & Africa; Asia; Latin America & Canada; Total; cigarette"
+]
+},
+"in the year of 2016, what percentage did the pension settlement losses represent in relation to the total of special terminations settlements and curtailments?": {
+"targets": [
+"pension settlement losses",
+"special termination settlements and curtailments"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"2016 2015 2014: Special terminations, settlements and curtailments; Pension settlement losses; Service cost; Interest cost; net periodic benefit cost"
+]
+},
+"what was the value of stock-based compensation in 2011?": {
+"targets": [
+"stock-based compensation"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2011"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2011 2010 2009: Stock-based compensation; stock-based compensation expense; Tax benefit; restricted stock; options"
+]
+},
+"what was the cash dividend per share in the last quarter of 2002?": {
+"targets": [
+"cash dividend per share"
+],
+"conditions": [],
+"sections": [
+"last quarter",
+"fourth quarter"
+],
+"years": [
+"2002"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2002 High Low Cash dividend per share: First Quarter; Second Quarter; Third Quarter; Fourth Quarter"
+]
+},
+"what is the expected annual dividends per share in 2007?": {
+"targets": [
+"expected annual dividends per share"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2007"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2007 2006 2005 option pricing assumptions: Expected annual dividends per share; Expected life in years; Expected volatility; Risk-free interest rate; Weighted average fair value"
+]
+},
+"what was the net pension cost in 2018?": {
+"targets": [
+"net pension cost"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2018"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2018 2017 2016: Service cost; Interest cost; Expected return on plan assets; Amortization; Net pension cost; Net periodic benefit cost"
+]
+},
+"by what amount did the net earnings attributable to pmi decrease over the year, in millions?": {
+"targets": [
+"net earnings attributable to pmi"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "million",
+"type": "change",
+"hyde": [
+"For the years ended December 31: Net earnings attributable to PMI; Less distributed and undistributed earnings attributable to share-based payment awards; Net earnings for basic and diluted EPS; Weighted-average shares"
+]
+},
+"what was the percentage of sales to restaurants in 2018?": {
+"targets": [
+"restaurants",
+"percentage of sales"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2018"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Type of customer 2018 2017 2016: Restaurants; Education, government; Travel, leisure and retail; Healthcare; Other; Totals; percentage of sales"
+]
+},
+"what was the difference in cash provided by operating activities between 2013 and 2014?": {
+"targets": [
+"cash provided by operating activities"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2013",
+"2014"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2014 2013 2012: Cash provided by operating activities; Cash used in investing activities; Cash used in financing activities; Free cash flow"
+]
+},
+"what is the balance of total accounts payable and other current liabilities in 2014?": {
+"targets": [
+"total accounts payable and other current liabilities"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2014"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"December 31, 2014 2013: Accounts payable; Income and other taxes payable; Accrued wages and vacation; Dividends and interest; Equipment rents payable; Total accounts payable and other current liabilities"
+]
+},
+"what were, in millions, the total catastrophe losses in the years of 2009 and 2010, combined?": {
+"targets": [
+"catastrophe losses",
+"total catastrophe losses"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009",
+"2010"
+],
+"unit": "million",
+"type": "sum",
+"hyde": [
+"catastrophe losses 2010 2009: earthquake Chile New Zealand; storms; pre-tax net of reinsurance; Total catastrophe losses"
+]
+},
+"what is the difference between the fair and the carrying value of all notes?": {
+"targets": [
+"notes",
+"fair value",
+"carrying value"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "all notes",
+"type": "change",
+"hyde": [
+"Carrying Value, Fair Value: senior notes due; % notes due 2020; Total notes; fair value of long-term notes estimated using market prices"
+]
+},
+"what was the price performance of the advance auto parts stock in january 2009?": {
+"targets": [
+"advance auto parts"
+],
+"conditions": [],
+"sections": [
+"january 2009"
+],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"January 3, 2004 January 1, 2005 December 31, 2005 December 30, 2006 December 29, 2007 January 3, 2009: Advance Auto Parts; S&P 500 Index; S&P Retail Index"
+]
+},
+"what is the net change of compensation cost recognized for rsus from 2008 to 2009?": {
+"targets": [
+"compensation cost recognized for rsus",
+"compensation cost"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2008",
+"2009"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2009 2008 2007: Compensation cost recognized for RSUs; restricted stock units; unrecognized compensation cost; weighted-average grant date fair value"
+]
+},
+"what was the value of credit net in 2017?": {
+"targets": [
+"credit net",
+"credit, net"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2017"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2017 2016 2015: Credit, net; Commissions; Expense; interest income; allowance; receivables"
+]
+},
+"what was the variance in the price of shares in the first quarter of 2002?": {
+"targets": [
+"price of shares",
+"high",
+"low"
+],
+"conditions": [],
+"sections": [
+"first quarter"
+],
+"years": [
+"2002"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2002 High Low: First Quarter; Second Quarter; Third Quarter; Fourth Quarter; common stock price range"
+]
+},
+"what was the free cash flow in 2015?": {
+"targets": [
+"free cash flow"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2015"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2015 2014 2013: Cash provided by operating activities; Less capital expenditures; Dividends paid; Free cash flow"
+]
+},
+"what was the difference in rent expense and certain office equipment expense under agreements between 2012 and 2013?": {
+"targets": [
+"rent expense",
+"certain office equipment expense under agreements"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2012",
+"2013"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"rent expense and certain office equipment expense under these agreements amounted to million in 2013, 2012 and 2011; operating leases for office space; future minimum lease payments"
+]
+},
+"what is the value of advance auto parts stock in 2009 less 100?": {
+"targets": [
+"advance auto parts"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2009"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"December 2004 December 2005 December 2006 January 2009 January 2010: Advance Auto Parts; S&P 500 Index; S&P 500 Specialty Retail Index"
+]
+},
+"what was the net change in value of net earnings attributable to pmi from 2016 to 2017?": {
+"targets": [
+"net earnings attributable to pmi"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016",
+"2017"
+],
+"unit": "",
+"type": "change",
+"hyde": [
+"2017 2016 2015: Net earnings attributable to PMI; Less distributed and undistributed earnings attributable to share-based payment awards; Net earnings for basic and diluted EPS"
+]
+},
+"what is the number of securities to be issued upon exercise of outstanding options warrants and rights under equity compensation plans approved by security holders?": {
+"targets": [
+"number of securities to be issued upon exercise of outstanding options warrants and rights",
+"equity compensation plans approved by security holders"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "fact",
+"hyde": [
+"Plan category, Number of securities to be issued upon exercise of outstanding options, warrants and rights, Weighted-average exercise price, Number of securities remaining available: Equity compensation plans approved by security holders; not approved; Total"
+]
+},
+"what is the assumed fmv of a share?": {
+"targets": [
+"assumed fmv",
+"fair market value of a share"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "fact",
+"hyde": [
+"assumed FMV per share; exercise price; restricted stock; hypothetical fair market value; award; number of shares withheld"
+]
+},
+"as of december 31, 2007, what percentage did the future principal payments of corporate debt due in 2011 represent in relation to the total ones?": {
+"targets": [
+"corporate debt",
+"future principal payments"
+],
+"conditions": [],
+"sections": [
+"december 31, 2007"
+],
+"years": [
+"2011",
+"2007"
+],
+"unit": "",
+"type": "ratio",
+"hyde": [
+"future principal payments 2008 2009 2010 2011 2012 Thereafter: Corporate debt; Mortgage; Total"
+]
+},
+"what was the 2016 net revenue?": {
+"targets": [
+"net revenue"
+],
+"conditions": [],
+"sections": [],
+"years": [
+"2016"
+],
+"unit": "",
+"type": "fact",
+"hyde": [
+"2015 net revenue; volume/weather; retail electric price; other; 2016 net revenue; Amount (In Millions)"
+]
+},
+"what was the purchase price, net of what cash was acquired?": {
+"targets": [
+"purchase price",
+"net of cash acquired"
+],
+"conditions": [],
+"sections": [],
+"years": [],
+"unit": "",
+"type": "fact",
+"hyde": [
+"the purchase price was million, net of cash acquired; acquisition; allocation of purchase price: goodwill; intangible assets"
+]
+}
+}
+}
