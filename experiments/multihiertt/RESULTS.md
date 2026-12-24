@@ -1,6 +1,65 @@
 # MultiHiertt and ConvFinQA experiments: results
 
-## Summary
+## Round 2 summary (dev only)
+
+Three subagents researched and tested the question side, the data side and the embedding side. The numbers in this summary's
+two main tables were reproduced with `score.py`. **Both test halves were already used in round 1, so round 2 has no test score.** Several hundred setups were tried on
+these dev questions, so expect smaller gains on new ones.
+
+| nDCG@10 / recall@100, dev | `score.py` baseline | setup A (round 1) | **combined (round 2)** | against A [95%] |
+|---|---|---|---|---|
+| MultiHiertt (146) | 0.138 / 0.227 | 0.254 / 0.322 | **0.286 / 0.395** | +0.032 [+0.015, +0.049] |
+| ConvFinQA (63) | 0.478 / 0.889 | 0.722 / 0.952 | **0.784 / 0.952** | +0.062 [+0.025, +0.102] |
+
+The combined setup (`r2_combine.py`) is setup A with these changes, added in this order:
+
+| step | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| Setup A | 0.254 | 0.722 |
+| Word pairs within 16 words of each other, instead of the full-text score | 0.259 (noise) | 0.771 |
+| Year rule: halve passages that name none of the question's years | 0.262 (noise) | 0.784 |
+| Same-filing step: move up passages that look like the filing of the top 3 | 0.286 | 0.785, so left out here |
+
+The same-filing step is **trained on MultiHiertt dev labels** and scored out of fold. It uses names, wording, amounts and years in the
+text, never ids or order. Linking to random passages instead gave -0.011. It suits MultiHiertt's labelling, where a whole filing context
+counts as correct, and most passages it adds do not hold the answer: multi-hop questions with every fact in the top 100 fell from 0.90 to 0.84.
+
+### Per side
+
+- **Question side** ([notes](notes/query.md)): the year rule helped. Parsing, part weights, splitting, routing by question type and units did not.
+  Hypothetical tables written by a language model scored 0.266 and 0.792 with the year rule on setup A, but **are not counted**: some hold details that are
+  not in the question, so the model may remember the real filing.
+- **Data side** ([notes](notes/data_side.md)): nearby word pairs and the same-filing step helped. BM25F, BM25+, label cleaning, carried-down headers,
+  rule-made expansions, corpus synonyms, diversity and priors gave nothing on MultiHiertt.
+- **Embedding side** ([notes](notes/embed.md)): only vectors trained on this corpus could be tested. They add nothing to the combined setup
+  (LSA: -0.003 and -0.016).
+
+### BM25 against the 80/20 mix, with corpus-trained vectors only (LSA 512, 128-word windows)
+
+| nDCG@10, dev | vectors alone | BM25, `rank_bm25` | BM25, standard | 80/20 with `rank_bm25` | 80/20 with standard |
+|---|---:|---:|---:|---:|---:|
+| MultiHiertt | 0.115 | 0.138 | 0.165 | 0.130 | 0.132 |
+| ConvFinQA | 0.533 | 0.478 | 0.572 | 0.569 | 0.586 (noise) |
+
+This fits the clue on MultiHiertt, but does not settle it for pretrained models such as `bge-m3`. The two mix columns are the embedding agent's own numbers.
+
+### Is 0.5 reachable on MultiHiertt?
+
+Not by better matching alone, as far as this shows. 54% of the correct passages hold under a third of the question's words. A perfect reranker on the top 100
+would score 0.442 for setup A and 0.503 for the same-filing step (measured without the year rule).
+
+### Blocked, and next
+
+- **Pretrained models did not run.** huggingface.co is open, but weights come from `us.aws.cdn.hf.co`, which is still refused.
+  `r2_embed_pretrained.py` is ready: bge-small, granite-embedding-small, a small ColBERT, then a cross-encoder.
+- With models: compare BM25, embeddings and 80/20 on these questions; rerank the top 200, then apply the same-filing step.
+- A clean check needs new labelled questions, because both test halves are spent.
+- arxiv.org was blocked for the agents, so the papers in the notes were read as search summaries, not in full.
+- Reproduce: `uv run python -m experiments.multihiertt.r2_combine multiheirtt siblings` (or `convfinqa+tables`).
+
+---
+
+## Round 1 summary
 
 **Word search only.** huggingface.co is blocked in this environment and there is no GPU, so nothing here uses
 embeddings or a reranker. Every number is search order before any reranking.
