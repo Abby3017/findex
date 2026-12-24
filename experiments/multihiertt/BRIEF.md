@@ -1,4 +1,4 @@
-# MultiHiertt experiments: brief
+# MultiHiertt experiments (then ConvFinQA): brief
 
 Goal: find out which ways of splitting, cleaning and embedding the passages help
 search on MultiHiertt, our weakest dataset. Focus on how the data is represented.
@@ -39,7 +39,9 @@ Search is the limit: 77% of the correct passages never reach the top 100.
 3. No hand-written word lists and nothing specific to these questions.
 4. One change at a time against the same baseline, then combine what helped.
 5. Record every result, including failures. If something could not run, say why.
-6. Never commit data, labels or keys. This repository is public.
+6. The data for these two datasets is in `data/` on this branch. Commit no other data,
+   no embeddings and no keys: this repository is public. Do not merge this branch into
+   `main`; only results and code move there.
 
 ## Ideas, in order
 
@@ -91,8 +93,28 @@ Report one-hop and multi-hop questions separately, using a rule fixed before loo
 at any scores. Also report how often **every** fact is covered in the top 10 and top
 100, not only nDCG@10.
 
+## Phase 2: ConvFinQA (only after the MultiHiertt test score is recorded)
+
+Earnings reports, where MultiHiertt is annual reports. Load with `load("convfinqa")`.
+
+- 2,066 passages, median 697 words, no titles. 126 labelled questions, one correct
+  passage each, so the 0.40 limit above does not apply.
+- **There is no conversation in this version.** Every question stands alone, and only
+  4 of 126 use a word such as "it" or "that". Do not build chat-history handling.
+- The difficulty is vague questions with no company name ("what was operating profit
+  in 2011?"). 114 of 126 name a year. Many passages can match equally well.
+- Tables here are mostly not in the `| cell |` format: only 19 passages have it. Look
+  at the raw text before reusing the MultiHiertt table code.
+- Now: one setup scores 0.391 before reranking and 0.681 after, recall@100 0.952.
+  Ranking is the limit here, so look at recall@10 before reranking.
+
+Run the winning MultiHiertt representation unchanged first. That shows whether it is
+general. Then test what is specific to this data, such as pieces with the years and
+line items they cover. Dev is only 63 questions, so treat small gaps as noise.
+
 ## Output
 
 `experiments/multihiertt/RESULTS.md`: one table with every experiment (dev nDCG@10,
 recall@100, difference and 95% range), what worked, what did not and why, the single
 test score, and what to confirm on a GPU. Commit after each finished experiment.
+ConvFinQA gets its own section.

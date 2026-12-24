@@ -1,22 +1,23 @@
-"""Fixed scoring for the MultiHiertt experiments. Do not change the split.
+"""Fixed scoring for the MultiHiertt and ConvFinQA experiments. Do not change the split.
 
     from experiments.multihiertt.score import load, report
-    corpus, queries, dev, test = load()        # test is for the final check only
+    corpus, queries, dev, test = load()   # or load("convfinqa"); test is for the final check only
     report("bm25", {qid: [corpus_id, ...]}, dev)
 
-Check: uv run python -m experiments.multihiertt.score   (BM25 on the dev half)
+Check: uv run python -m experiments.multihiertt.score   [convfinqa]   (BM25 on the dev half)
 """
 import hashlib
 import math
 import re
+import sys
 
 import numpy as np
 
 from src.data_reader import load_dataset
 
 
-def load():
-    ds = load_dataset("multiheirtt")
+def load(name="multiheirtt"):
+    ds = load_dataset(name)
     corpus = {}
     for d in ds.corpus:
         corpus.setdefault(d.id_, d.text)
@@ -57,7 +58,7 @@ def report(name, ranked, rel, baseline=None):
 if __name__ == "__main__":
     from rank_bm25 import BM25Okapi
 
-    corpus, queries, dev, test = load()
+    corpus, queries, dev, test = load(*sys.argv[1:2])
     assert not set(dev) & set(test)
     q = next(iter(dev))
     assert scores({q: list(dev[q])}, {q: dev[q]})[0].tolist() == [1, 1, 1]
