@@ -1,0 +1,42 @@
+{
+  "dataset": "finqa",
+  "embed": {
+    "8": {
+      "docs_per_s": 14.82,
+      "tokens_per_s": 14826,
+      "peak_gpu_gb": 1.55
+    },
+    "16": {
+      "docs_per_s": 16.27,
+      "tokens_per_s": 16281,
+      "peak_gpu_gb": 1.95
+    },
+    "32": {
+      "docs_per_s": 15.48,
+      "tokens_per_s": 15488,
+      "peak_gpu_gb": 2.76
+    }
+  },
+  "rerank": {
+    "4": {
+      "pairs_per_s": 18.87,
+      "peak_gpu_gb": 2.48
+    },
+    "8": {
+      "pairs_per_s": 17.82,
+      "peak_gpu_gb": 2.68
+    },
+    "16": {
+      "pairs_per_s": 16.36,
+      "peak_gpu_gb": 3.09
+    }
+  },
+  "best_embed_batch_size": 16,
+  "best_rerank_batch_size": 4,
+  "projection": {
+    "D2_index_min": 16.2,
+    "D1_index_min": 9.9,
+    "R4_26k_pairs_min": 23.0,
+    "R4_140k_pairs_min": 123.7
+  }
+}

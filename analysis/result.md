@@ -17,6 +17,7 @@
    - [Phase 3: Bridging the Financial Vocabulary Gap (HyDE vs. LLM vs. Deterministic Maps)](#phase-3-bridging-the-financial-vocabulary-gap-hyde-vs-llm-vs-deterministic-maps)
    - [Phase 4: Hybrid Score Fusion (CombSUM) & Context-Aware Reranking](#phase-4-hybrid-score-fusion-combsum--context-aware-reranking)
    - [Phase 5: Long-Context MaxP Windowing, Cross-Dataset Transfer & Validation Gating](#phase-5-long-context-maxp-windowing-cross-dataset-transfer--validation-gating)
+   - [Phase 6: Large Embedder & Reranker Benchmark on All 7 Datasets](#phase-6-large-embedder--reranker-benchmark-on-all-7-datasets)
 5. [Summary of Key Engineering Decisions](#5-summary-of-key-engineering-decisions)
 6. [Architecture Evolution: Baseline vs. Final Pipeline](#6-architecture-evolution-baseline-vs-final-pipeline)
 7. [Gap Analysis vs. Competition Leaderboard & Next Steps](#7-gap-analysis-vs-competition-leaderboard--next-steps)
@@ -102,6 +103,21 @@ Our empirical investigation focused deeply on the three **Passage Retrieval** be
 | **Step 6: + MaxP (448/224)** | 0.5714 | 0.7846 | 0.8590 | 0.9667 | 0.6552 | 0.9778 |
 | **Step 7: Dataset-Level Gate (No Test Labels)** | **0.5738** | **0.7690** | **0.9231** | **1.0000** | **0.7876** | **1.0000** |
 | **Step 7: Per-Query Validation Gate (Oracle)** | **0.6347** | **0.8237** | **0.9587** | **1.0000** | **0.8933** | **1.0000** |
+
+### Table 3.3 — Phase 6: Large Models Across All 7 Datasets (nDCG@10, local qrels)
+
+D0 = `bge-base@512`, D1 = `bge-m3@512`, D2 = `bge-m3@2048`. Reranker columns are the best of `bge-reranker-v2-m3@2048` (R4) and the first stage, evaluated on the same sampled queries (see [07](./07_long_context_embedders_and_rerankers.md)).
+
+| Dataset | D0 | D2 | Dense gain | First stage → +R4 rerank (same queries) |
+|---|---:|---:|---:|---|
+| FinQABench | 0.896 | 0.959 | +6.2 pp | 0.959 → 0.877 (rerank hurts) |
+| FinanceBench | 0.774 | 0.827 | +5.3 pp | 0.827 → 0.729 (rerank hurts) |
+| FinDER | 0.341 | 0.433 | +9.2 pp | 0.433 → 0.392 (rerank hurts) |
+| TAT-QA | 0.273 | 0.307 | +3.4 pp | 0.334 → **0.481** |
+| FinQA | 0.231 | 0.332 | +10.1 pp | 0.300 → **0.463** |
+| ConvFinQA | 0.239 | 0.341 | +10.2 pp | 0.341 → **0.549** |
+| MultiHiertt | 0.067 | 0.079 (D1: 0.089) | +1.3 pp | 0.083 (D1) → 0.121 |
+| **Macro (7)** | **0.403** | **0.468** | **+6.5 pp** | |
 
 ---
 
@@ -218,6 +234,22 @@ Finally, we addressed the 512-token cross-encoder context limit and tested how o
 
 ---
 
+### Phase 6: Large Embedder & Reranker Benchmark on All 7 Datasets
+
+- **Deep Dive 7:** [**07 — Large Embedder & Reranker Benchmark (BGE-M3 @ 2048, Reranker-v2-M3)**](./07_long_context_embedders_and_rerankers.md)
+
+**What we did:**
+Extended the study from 3 passage datasets to all 7 (including the four table-heavy sets) with a factorial design that separates *model* from *context window*: dense `D0→D1→D2` (`bge-base@512` → `bge-m3@512` → `bge-m3@2048`) and rerank `R1→R3→R4` (`reranker-base@512` → `reranker-v2-m3@512` → `reranker-v2-m3@2048`) plus MaxP (`R2`). Ran on a Colab T4 with paired bootstrap CIs, a failure budget and a cost ledger.
+
+**What we found:**
+- **Model beats window for embeddings:** ~83% of the +6.5 pp macro dense gain is the model (D0→D1); the 2048 window adds +1.1 pp macro but roughly halves first-stage misses on FinQA/ConvFinQA, and *hurts* MultiHiertt (−0.9 pp, significant).
+- **Reranking flips sign by dataset family:** +4 to +21 pp on table datasets (all significant), −4 to −29 pp on passage datasets. A stronger reranker (R3/R4) narrows but does not remove the passage loss — our Phase 5 prediction that it would was **wrong**.
+- **Table gains are a context effect, passage gains a model effect:** R1→R3 is ~0 on tables but +7–15 pp on FinDER/FinanceBench; R3→R4 is +10 pp on FinQA/ConvFinQA and ~0 on passages.
+- **The remaining ceiling is candidate depth:** on ConvFinQA, R4 Recall@10 equals pool recall@30 (0.675) while depth 100 would allow 0.818.
+- **Cost:** `MaxP + small reranker` gives 91% of R4's table gain at about half the latency (~720 ms vs ~1,380 ms per 30 candidates on a T4).
+
+---
+
 ## 5. Summary of Key Engineering Decisions
 
 | Engineering Question | What We Tested | Outcome & Architectural Rule Learned |
@@ -228,6 +260,9 @@ Finally, we addressed the 512-token cross-encoder context limit and tested how o
 | **Should the reranker see the expanded query?** | Raw query vs. Deterministic-expanded query in `CrossEncoderReranker` | **Asymmetric Query Routing:** Expand queries for Stage 1 (broad recall), but pass the **clean original query** to Stage 2 (precise cross-attention). |
 | **How should asymmetric retrievers be fused?** | Equal-weight RRF (`k=60`) vs. Min-Max CombSUM (`α` sweep `0.00..0.50`) | **Score-Based Weighted Fusion:** When Dense is much stronger than BM25 (`0.93` vs `0.68` recall), Min-Max CombSUM (`α=0.20`) beats rank-only RRF by +9.87 pp nDCG@10. |
 | **Does sliding-window MaxP help everywhere?** | 448-token window / 224 stride across `FinDER`, `FinQABench`, `FinanceBench` | **Gated by Chunk Length:** Only enable MaxP when corpus p95 length significantly exceeds the reranker's positional limit (`FinQABench`). Otherwise, windowing introduces local false-positive noise. |
+| **Is the gain from a bigger model or a longer window?** | Factorial `D0/D1/D2` and `R1/R3/R4` over 7 datasets with paired CIs | **Vary one factor at a time:** embeddings gain mostly from the model; table-dataset reranking gains from context (R3→R4 +10 pp, R1→R3 ≈ 0). A combined swap would have hidden this. |
+| **Should rerankers run on every dataset?** | Plain R1–R4 vs first stage, same sampled queries | **No — gate by dataset family.** Rerank table datasets (+4 to +21 pp); skip or use the title-aware variant on passage datasets (−4 to −29 pp). |
+| **Is a longer embedding window always better?** | D1 (512) vs D2 (2048) | **No.** Only when chunks are long *and* single-topic (FinQA/ConvFinQA). MultiHiertt degrades; keep D1 there. |
 
 ---
 
@@ -275,6 +310,8 @@ Raw Query ("JnJ Mgmt overview")
 The **2nd-place solution** in the ICAIF 2024 Finance RAG Challenge reported a `FinDER` local validation score of **~0.658 nDCG@10** using heavyweight models (`dunzhang/stella_en_1.5B_v5` 1.5B-parameter embedder + `BAAI/bge-reranker-v2.5-gemma2-lightweight` 9B-parameter LLM reranker) and top-500 candidate depth.
 
 Our modular architecture reaches **0.5738 nDCG@10** (and **0.6347** with per-query gating) using **10×–80× smaller models** (`110M` `bge-base-en-v1.5` + `110M` `bge-reranker-base`) and top-100 depth.
+
+> **Update (Phase 6):** the proposed drop-in model upgrade was run — see [Table 3.3](#table-33--phase-6-large-models-across-all-7-datasets-ndcg10-local-qrels) and [07](./07_long_context_embedders_and_rerankers.md). `bge-m3@2048` lifted FinDER dense-only to 0.433 (vs 0.387 hybrid stage-1), but plain `bge-reranker-v2-m3` still hurts passage datasets, so steps 1–2 below remain open.
 
 ### Concrete Next Steps to Close the Final ~8 pp Gap
 

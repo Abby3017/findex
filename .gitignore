@@ -30,5 +30,8 @@ docs/
 notebooks/
 embedding/
 results/
+phoenix_data/
 reports/
 task/
+findex_runs/
+.DS_Store

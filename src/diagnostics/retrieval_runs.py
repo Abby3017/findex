@@ -25,7 +25,13 @@ from pathlib import Path
 
 from src.data_reader import DATASETS, DATA_DIR, Dataset, load_dataset
 from src.retrieval.cleaning import get_cleaner
-from src.retrieval.indexing import BaseIndexer, DenseIndexer, KeywordIndexer
+from src.retrieval.indexing import (
+    SPLADE_MODEL,
+    BaseIndexer,
+    DenseIndexer,
+    KeywordIndexer,
+    SpladeIndexer,
+)
 
 # Production configuration (unchanged, per task constraints).
 DENSE_MODEL = "BAAI/bge-base-en-v1.5"
@@ -110,6 +116,8 @@ def run_retrieval(
     expansion_cache_path: str | Path | None = None,
     bm25_include_title: bool = False,
     top_k_pool: int | None = None,
+    sparse: str = "bm25",
+    sparse_model: str = SPLADE_MODEL,
 ) -> tuple[list[QueryRun], dict]:
     """Retrieve top-k dense + BM25 results for every evaluable query.
 
@@ -145,6 +153,10 @@ def run_retrieval(
             fusion/truncation (default = top_k). Larger pools (e.g. 500)
             improve fusion and reranker headroom, following the 2nd-place
             solution.
+        sparse: "bm25" (KeywordIndexer) or "splade" (SpladeIndexer, always
+            title + text). The sparse results still land in bm25_ids /
+            bm25_scores so every downstream consumer works unchanged.
+        sparse_model: HuggingFace id of the SPLADE model (sparse="splade" only).
 
     Returns:
         (runs, metadata) where metadata records retrieval parameters, model
@@ -182,6 +194,10 @@ def run_retrieval(
     metadata["bm25_index_dir"] = str(bm25_index_dir)
     metadata["bm25_include_title"] = bm25_include_title
     metadata["expander"] = expander_name
+    # Only added when non-default so existing caches stay valid.
+    if sparse != "bm25":
+        metadata["sparse"] = sparse
+        metadata["sparse_model"] = sparse_model
     metadata["dataset_fingerprint"] = dataset_fingerprint(dataset_name)
 
     if cache_path is not None and Path(cache_path).exists():
@@ -201,8 +217,12 @@ def run_retrieval(
         model_name=DENSE_MODEL, cleaner=cleaner, query_instruction=query_instruction
     )
     _load_or_build(dense, Path(dense_index_dir), "default__vector_store.json", ds.corpus)
-    bm25 = KeywordIndexer(cleaner=cleaner, include_title=bm25_include_title)
-    _load_or_build(bm25, Path(bm25_index_dir), "keyword_index.json", ds.corpus)
+    if sparse == "splade":
+        bm25 = SpladeIndexer(model_name=sparse_model, cleaner=cleaner)
+        _load_or_build(bm25, Path(bm25_index_dir), "splade_index.json", ds.corpus)
+    else:
+        bm25 = KeywordIndexer(cleaner=cleaner, include_title=bm25_include_title)
+        _load_or_build(bm25, Path(bm25_index_dir), "keyword_index.json", ds.corpus)
 
     expander = None
     if expander_name != "identity":

@@ -99,8 +99,8 @@ To quantify how much headroom exists for a *query-level confidence router* (or a
 3. **Practical Label-Free Approximations for Test Time:**
    - **Dataset-Level Gate** already lifts the 3-dataset macro average from `0.6679 → 0.7615` (+9.36 pp) with zero test-time complexity.
    - **Score-Margin Confidence Heuristic:** Only invoke the cross-encoder when Stage-1 CombSUM has low top-1 vs. top-2 score margin ($\tilde{s}_1 - \tilde{s}_2 < \tau$) or when an explicit company filter reduced the candidate pool.
-   - **Long-Context Reranker Upgrade:** Swapping `BAAI/bge-reranker-base` (110M, 512 tokens) for `BAAI/bge-reranker-v2-m3` (568M, 8,192 tokens) or `bge-reranker-v2.5-gemma2-lightweight` directly captures the oracle gate's upper bound without needing fallback logic.
+   - **Long-Context Reranker Upgrade:** Swapping `BAAI/bge-reranker-base` (110M, 512 tokens) for `BAAI/bge-reranker-v2-m3` (568M, 8,192 tokens) or `bge-reranker-v2.5-gemma2-lightweight` was predicted to capture the oracle gate's upper bound without fallback logic. **Phase 6 tested this and it did not hold on passage datasets** — see [07](./07_long_context_embedders_and_rerankers.md) §5.
 
 ---
 
-[← Back to Executive Overview (`result.md`)](./result.md)
+[← Back to Executive Overview (`result.md`)](./result.md) · [Next: 07 — Large Embedder & Reranker Benchmark →](./07_long_context_embedders_and_rerankers.md)

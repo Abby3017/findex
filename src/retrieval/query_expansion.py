@@ -305,6 +305,7 @@ def get_expander(
     cleaner: TextCleaner | None = None,
     llm=None,
     cache_path: str | Path | None = None,
+
 ) -> QueryExpander:
     """Factory for query expanders.
 
@@ -318,6 +319,10 @@ def get_expander(
     """
     if name == "deterministic":
         return DeterministicExpander(cleaner=cleaner)
+    if name in ("auto", "auto_alias", "auto_abbr"):
+        from src.retrieval.auto_expansion import load_auto_expander
+
+        return load_auto_expander(name, cleaner)
     if name == "llm_keywords":
         if llm is None:
             raise ValueError("llm is required for llm_keywords expander")
