@@ -4,7 +4,9 @@
 >
 > Rather than treating RAG as black-box prompt tuning, this project demonstrates an **evaluation-driven engineering workflow**: building reproducible baselines, decomposing errors into candidate-pool recall vs. ranking precision, running controlled single-variable ablations, logging negative results, and systematically raising retrieval quality from **0.3414 to 0.5738 nDCG@10 (+68% relative gain)**—and **0.6347 nDCG@10** with validation gating—on the hardest benchmark dataset (`FinDER`) using lightweight open-weight models (`110M` bi-encoder + `110M` cross-encoder).
 >
-> **Latest result:** a version with no hand-written dictionary reaches **0.570 nDCG@10** on `FinDER`, about the same as the 0.574 that needed one ([Phase 6 follow-up](#phase-6-large-embedder--reranker-benchmark-on-all-7-datasets)).
+> **Latest result:** one automatic setup, the same on all seven datasets, raises average nDCG@10 from **0.401 to 0.619** ([details](#one-setup-for-all-seven-datasets)).
+>
+> **On `FinDER` alone,** a version with no hand-written dictionary reaches **0.570 nDCG@10** on `FinDER`, about the same as the 0.574 that needed one ([Phase 6 follow-up](#phase-6-large-embedder--reranker-benchmark-on-all-7-datasets)).
 
 ---
 
@@ -20,6 +22,7 @@
    - [Phase 4: Hybrid Score Fusion (CombSUM) & Context-Aware Reranking](#phase-4-hybrid-score-fusion-combsum--context-aware-reranking)
    - [Phase 5: Long-Context MaxP Windowing, Cross-Dataset Transfer & Validation Gating](#phase-5-long-context-maxp-windowing-cross-dataset-transfer--validation-gating)
    - [Phase 6: Large Embedder & Reranker Benchmark on All 7 Datasets](#phase-6-large-embedder--reranker-benchmark-on-all-7-datasets)
+   - [One Setup for All Seven Datasets](#one-setup-for-all-seven-datasets)
 5. [Summary of Key Engineering Decisions](#5-summary-of-key-engineering-decisions)
 6. [Architecture Evolution: Baseline vs. Final Pipeline](#6-architecture-evolution-baseline-vs-final-pipeline)
 7. [Gap Analysis vs. Competition Leaderboard & Next Steps](#7-gap-analysis-vs-competition-leaderboard--next-steps)
@@ -260,6 +263,51 @@ Extended the study from 3 passage datasets to all 7 (including the four table-he
 
 ---
 
+### One Setup for All Seven Datasets
+
+**What we did:**
+We ran one fixed pipeline on every dataset, once with BM25 and once with SPLADE. Nothing is hand-written or set per dataset:
+1. `gpt-6-luna` keywords are added to the search query.
+2. `bge-m3@2048` and BM25 (or SPLADE) are fused with CombSUM, 0.8 / 0.2.
+3. If the query names a year, passages that mention only other years are dropped. Passages with no year stay.
+4. `bge-reranker-v2-m3@2048` scores the top 100 with the original query and the title where there is one, blended 0.9 / 0.1 with the search score.
+
+There is no company filter here, because few queries outside `FinDER` name a company.
+
+nDCG@10, with every column scored on the same queries:
+
+| Dataset | Queries | Baseline (`bge-base`) | Previous best, setup per dataset | One setup, before rerank | **One setup, BM25** | One setup, SPLADE | BM25 vs. previous best (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| FinQA | 200 | 0.222 | 0.463 | 0.364 | **0.629** | 0.580 | +0.166 [+0.120, +0.213] |
+| ConvFinQA | 126 | 0.239 | 0.549 | 0.391 | **0.681** | 0.650 | +0.132 [+0.073, +0.189] |
+| TAT-QA | 200 | 0.269 | 0.481 | 0.347 | **0.523** | 0.502 | +0.043 [+0.009, +0.080] |
+| MultiHiertt | 200 | 0.063 | 0.121 | 0.075 | **0.180** | 0.148 | +0.059 [+0.039, +0.081] |
+| FinanceBench | 45 | 0.774 | 0.827 | 0.869 | 0.897 | **0.903** | +0.069 [+0.015, +0.121] |
+| FinDER | 64 | 0.341 | **0.570** | 0.441 | 0.542 | 0.544 | -0.027 [-0.054, -0.005] |
+| FinQABench | 30 | 0.896 | **0.959** | 0.950 | 0.877 | 0.877 | -0.081 [-0.145, -0.029] |
+| **Average** | | 0.401 | 0.567 | 0.491 | **0.619** | 0.601 | |
+
+**What we found:**
+- **One setup beats seven hand-picked ones on average,** 0.619 against 0.567, and on five of the seven datasets.
+- **BM25 is the default.** It beats SPLADE by 2 to 5 pp on all four table datasets, and every one of those gaps is significant. The two are about equal on the passage datasets. SPLADE reads only the first 512 tokens, which may be the reason, but we have not tested it.
+- **More relevant passages reach the reranker.** On the table datasets, pool recall@100 rises:
+
+| Dataset | Plain `bge-m3` | One setup, BM25 | One setup, SPLADE |
+|---|---:|---:|---:|
+| FinQA | 0.755 | 0.950 | 0.855 |
+| ConvFinQA | 0.817 | 0.952 | 0.905 |
+| TAT-QA | 0.790 | 0.895 | 0.845 |
+| MultiHiertt | 0.155 | 0.227 | 0.191 |
+
+**What did not work:**
+- **`FinDER` lost 2.7 pp** against the version with a company filter. That version also used the 512-token reranker, so the filter is the main difference but not the only one.
+- **Reranking still hurts `FinQABench`,** 0.950 to 0.877. We kept it on: switching it off for one dataset because of 30 queries would be tuning to the labels.
+- **`MultiHiertt` is still weak.** 77% of its relevant passages never reach the reranker.
+
+**Limits:** the earlier reranked table runs read 30 passages and this one reads 100, so the gain comes from better search and deeper reranking together, and we did not separate them. All seven datasets are financial, so this says nothing yet about other domains. The run is `--unified` in `src/run_long_context_benchmark.py` (Colab Cells 7d and 7e).
+
+---
+
 ## 5. Summary of Key Engineering Decisions
 
 | Engineering Question | What We Tested | Outcome & Architectural Rule Learned |
@@ -275,6 +323,8 @@ Extended the study from 3 passage datasets to all 7 (including the four table-he
 | **Is a longer embedding window always better?** | D1 (512) vs D2 (2048) | **No.** Only when chunks are long *and* single-topic (FinQA/ConvFinQA). MultiHiertt degrades; keep D1 there. |
 | **Where should the company filter go?** | After the top-100 cut vs. before the search, same keywords, `bge-base` | **Before the search.** Pool recall@100 rises from 0.915 to 0.958, because other companies no longer fill the pool. A wrong company cannot be repaired later, so search everything when no company is found. |
 | **How should company names be matched?** | Hand list vs. GLiNER + Wikidata aliases + edit distance | **Map both sides to one company.** The right company is found on 62 of 64 queries, against 56. Edit distance needs limits: 1 error up to 5 letters, 2 above, and only for words not in the corpus. |
+| **BM25 or SPLADE?** | The same setup with each, on all 7 datasets | **BM25.** It is 2 to 5 pp better on the four table datasets, about equal on the rest, and cheaper. |
+| **One setup, or one per dataset?** | One fixed pipeline vs. the earlier best per dataset | **One setup.** Average 0.619 vs. 0.567, with nothing tuned per dataset. |
 | **Do larger models help once the pipeline is right?** | 110M models vs. `bge-m3` + `bge-reranker-v2-m3` on `FinDER` | **Very little here:** 0.564 vs. 0.570. The keywords, filter and title-aware reranking matter more than model size. |
 
 ---
@@ -334,7 +384,7 @@ Title-Aware Cross-Encoder (bge-reranker-v2-m3 @ 512, raw query)
 0.90 × Reranker_Norm + 0.10 × CombSUM_Norm ──► Top-10 (0.5699 nDCG@10)
 ```
 
-The company list still comes from the `FinDER` ids, and only `FinDER` and `FinanceBench` have titles, so this is not yet proven on another corpus.
+The company list still comes from the `FinDER` ids, and only `FinDER` and `FinanceBench` have titles, so the company filter is not yet proven on another corpus. The version without it [runs on all seven](#one-setup-for-all-seven-datasets).
 
 ---
 
@@ -350,6 +400,6 @@ Our modular architecture reaches **0.5738 nDCG@10** (and **0.6347** with per-que
 
 1. **Backbone Model Scaling (partly done):** `bge-m3` and `bge-reranker-v2-m3` were tested in Phase 6 and add little on `FinDER`. Still untested: swap `bge-base-en-v1.5` (`110M`) for `BAAI/bge-large-en-v1.5` (`335M`) or `dunzhang/stella_en_1.5B_v5` (`1.5B`).
 2. **Label-Free Confidence Gating:** Replace the per-query oracle gate with a test-time confidence router based on Stage-1 score entropy (e.g., invoke the cross-encoder only when the top-1 vs. top-5 CombSUM score margin is below a calibrated threshold `τ`, or when a company filter matches).
-3. **Tabular & Multi-Hop Extension (partly done):** Phase 6 measured dense search and plain reranking on the tables. Still open: extend the CombSUM + Title/Context pipeline to the four tabular datasets (`TATQA`, `FinQA`, `ConvFinQA`, `MultiHiertt`), incorporating markdown-table header prepend and row-level structural serialization.
-4. **Test the General Pipeline Beyond `FinDER`:** Build the company list from the documents instead of the ids, and run the same settings on `FinanceBench`, which also has titles.
+3. **Tabular & Multi-Hop Extension (partly done):** The hybrid pipeline now [runs on all four table datasets](#one-setup-for-all-seven-datasets). Still open: `MultiHiertt`, where most relevant passages miss the top 100. Options are matching word by word with the ColBERT mode of `bge-m3` (considered, not tested yet), and indexing table rows with their headers.
+4. **Company Filter Beyond `FinDER`:** The pipeline without the filter now runs everywhere. Still open: build the company list from the documents instead of the ids, and test the filter on `FinanceBench`, which also has titles.
 5. **Ranking Failures on `FinDER`:** 10 of the 13 zero-hit queries have a relevant passage in the pool that is ranked below 10. Inspect these before changing any model.

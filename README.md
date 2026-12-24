@@ -6,19 +6,20 @@ A modular, evaluation-driven Information Retrieval (IR) system built for **Task 
 
 ### Results by Dataset
 
-nDCG@10 on the labelled queries. The baseline is dense search with `bge-base-en-v1.5`, scored on the same queries as our result.
+**One automatic setup, the same on all seven datasets, raises average nDCG@10 from 0.401 to 0.619.** It has no hand-written lists and no settings per dataset: LLM keywords, `bge-m3` + BM25 search, a year filter, and `bge-reranker-v2-m3`.
 
-| Dataset | Type | Queries | Baseline | Best so far | How |
-|---|---|---:|---:|---:|---|
-| FinDER | short analyst queries | 64 | 0.341 | **0.570** | full automatic pipeline (below) |
-| FinQABench | passages | 30 | 0.896 | **0.959** | `bge-m3` search |
-| FinanceBench | passages | 45 | 0.774 | **0.827** | `bge-m3` search |
-| ConvFinQA | tables | 126 | 0.239 | **0.549** | `bge-m3` + `bge-reranker-v2-m3` |
-| TAT-QA | tables | 200 | 0.269 | **0.481** | `bge-m3` + `bge-reranker-v2-m3` |
-| FinQA | tables | 200 | 0.222 | **0.463** | `bge-m3` + `bge-reranker-v2-m3` |
-| MultiHiertt | multi-table | 200 | 0.063 | **0.121** | `bge-m3` + `bge-reranker-v2-m3` |
+| Dataset | Type | Queries | Baseline | Best with a setup per dataset | **One setup for all** |
+|---|---|---:|---:|---:|---:|
+| ConvFinQA | tables | 126 | 0.239 | 0.549 | **0.681** |
+| FinQA | tables | 200 | 0.222 | 0.463 | **0.629** |
+| TAT-QA | tables | 200 | 0.269 | 0.481 | **0.523** |
+| MultiHiertt | multi-table | 200 | 0.063 | 0.121 | **0.180** |
+| FinanceBench | passages | 45 | 0.774 | 0.827 | **0.897** |
+| FinDER | short analyst queries | 64 | 0.341 | **0.570** | 0.542 |
+| FinQABench | passages | 30 | 0.896 | **0.959** | 0.877 |
+| **Average** | | | 0.401 | 0.567 | **0.619** |
 
-The FinQABench and FinanceBench gains are within noise at this sample size. The other five are not. Next, the automatic pipeline runs with one fixed setup on all seven datasets.
+nDCG@10 on labelled queries, with every column scored on the same ones. The baseline is dense search with `bge-base-en-v1.5`. "Best with a setup per dataset" is our earlier best, picked separately for each dataset. The single setup beats it on five datasets, by more than chance would explain. FinDER is lower without its company filter, and FinQABench is lower because the reranker hurts it. Details: [one setup for all seven datasets](analysis/result.md#one-setup-for-all-seven-datasets).
 
 ### An Automatic Pipeline That Matches the Hand-Written One
 
@@ -37,9 +38,11 @@ With 64 queries, a gap this small is noise, so **the automatic version is on par
 
 ### What We Learned
 
+- **BM25 beats SPLADE on tables.** It scores 2 to 5 points higher on all four table datasets, and the two are about equal on the other three ([comparison](analysis/result.md#one-setup-for-all-seven-datasets)).
 - **Good keywords, filtering and titles matter more than model size on FinDER.** Larger models moved the score from 0.564 to 0.570.
 - **Tables need a long reading window.** Reranking with 2,048 tokens instead of 512 adds about 10 points on FinQA and ConvFinQA ([doc 07](analysis/07_long_context_embedders_and_rerankers.md#41-separating-model-from-context-in-the-reranker)).
-- **A reranker needs context.** On plain text it lowered the FinDER score. In the full pipeline, with titles and a company filter, the same model raises it.
+- **A reranker needs context.** On plain text it lowered the FinDER score. In the full pipeline, with titles and a company filter, the same model raises it. FinQABench is the exception: reranking still lowers its score, from 0.950 to 0.877.
+- **MultiHiertt is still the weak spot.** Only 23% of its relevant passages reach the top 100, so the next gain has to come from search, not ranking.
 
 ---
 
@@ -68,9 +71,9 @@ Stage 2: reranking
 | Part | What it does | Read more |
 |---|---|---|
 | **LLM keywords** | Turns "Capex guidance" into the words a filing uses. Replaces the hand-written dictionary. | [Doc 04, section 7](analysis/04_query_expansion_and_hyde.md#7-experiment-3d-bm25-or-splade-and-which-expansion-to-carry-forward) |
-| **GLiNER** | Finds the company in the query. An alias table maps names like "AWS" to the ticker, and edit distance fixes typos like "appl". Used where passages carry a company, which today means FinDER. | [Doc 04, section 8](analysis/04_query_expansion_and_hyde.md#how-the-filter-works), [doc 07, section 11](analysis/07_long_context_embedders_and_rerankers.md#why-the-filter-moved-before-the-search) |
-| **Year filter** | Drops a passage only if it mentions other years and not the one asked for. New, and part of the seven-dataset run. | `docs/colab_runner.md`, Cell 7d |
-| **BM25 or SPLADE** | Exact-word search next to dense search. SPLADE also matches related words. They tie so far, so BM25 is the default because it is cheaper, and both are being compared on all seven datasets. | [Doc 04, section 7](analysis/04_query_expansion_and_hyde.md#7-experiment-3d-bm25-or-splade-and-which-expansion-to-carry-forward) |
+| **GLiNER** | Finds the company in the query. An alias table maps names like "AWS" to the ticker, and edit distance fixes typos like "appl". Used only for the 0.570 FinDER result, not in the single setup, because few queries in the other datasets name a company. | [Doc 04, section 8](analysis/04_query_expansion_and_hyde.md#how-the-filter-works), [doc 07, section 11](analysis/07_long_context_embedders_and_rerankers.md#why-the-filter-moved-before-the-search) |
+| **Year filter** | Drops a passage only if it mentions other years and not the one asked for. Passages with no year are kept. | [Results, one setup](analysis/result.md#one-setup-for-all-seven-datasets) |
+| **BM25 or SPLADE** | Exact-word search next to dense search. SPLADE also matches related words. BM25 is the default: it is cheaper and scores higher on tables. | [Results, one setup](analysis/result.md#one-setup-for-all-seven-datasets), [doc 04, section 7](analysis/04_query_expansion_and_hyde.md#7-experiment-3d-bm25-or-splade-and-which-expansion-to-carry-forward) |
 | **Score fusion** | Combines both searches by score instead of rank. | [Doc 05](analysis/05_hybrid_fusion_and_reranking_pipeline.md) |
 | **Reranker** | Reads the query and passage together. The larger model reads up to 2,048 tokens, enough for most tables. | [Doc 07](analysis/07_long_context_embedders_and_rerankers.md) |
 
@@ -262,7 +265,7 @@ All experimental results, architectural decisions, failure analyses, and step-by
 - **[05 — Hybrid Score Fusion (CombSUM) & Context-Aware Reranking](analysis/05_hybrid_fusion_and_reranking_pipeline.md)** — Replacing equal-weight RRF with Min-Max CombSUM ($\alpha$ sweep), title-aware cross-encoder scoring, score interpolation ($\beta$ sweep), and company/ticker filtering.
 - **[06 — Long Passages, Cross-Dataset Transfer & Validation Gating](analysis/06_long_context_maxp_and_validation_gating.md)** — Working around the 512-token limit of the small reranker, cross-dataset transfer, and validation gating.
 
-- **[07 — Large Embedder & Reranker Benchmark (BGE-M3 @ 2048, Reranker-v2-M3)](analysis/07_long_context_embedders_and_rerankers.md)** — Factorial model-vs-context study on all 7 datasets, paired-bootstrap CIs, failure budget, reranking ceiling and cost on a T4, plus the FinDER follow-up without a hand dictionary (section 11). Regenerate figures with `uv run python -m src.plot_long_context_analysis`. The benchmark runner itself lives on branch `worktree-long-context-colab`.
+- **[07 — Large Embedder & Reranker Benchmark (BGE-M3 @ 2048, Reranker-v2-M3)](analysis/07_long_context_embedders_and_rerankers.md)** — Factorial model-vs-context study on all 7 datasets, paired-bootstrap CIs, failure budget, reranking ceiling and cost on a T4, plus the FinDER follow-up without a hand dictionary (section 11). Regenerate figures with `uv run python -m src.plot_long_context_analysis`. The benchmark runner is `src/run_long_context_benchmark.py`.
 
 ## Improvements
 
