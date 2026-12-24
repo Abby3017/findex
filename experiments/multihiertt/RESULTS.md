@@ -312,3 +312,12 @@ Dev half, 146 questions. Baseline: BM25, raw text.
 | all label signals + facts | 0.658 | 0.952 | +0.086 [+0.014, +0.157] | 0.624 / 0.790 | 1.00 / 1.00 | 0.43 |
 | views + labels in passage + two-step | 0.655 | 0.952 | +0.083 [+0.008, +0.158] | 0.609 / 0.833 | 1.00 / 1.00 | 0.46 |
 | all label signals + two-step | 0.633 | 0.952 | +0.061 [-0.016, +0.138] | 0.609 / 0.727 | 1.00 / 1.00 | 0.40 |
+
+### ConvFinQA test half (single run, table reader on)
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| score.py baseline (rank_bm25) | 0.385 | 0.857 | +0.000 [+0.000, +0.000] | 0.402 / 0.332 | 0.40 / 0.80 | 0.21 |
+| BM25, standard word weights | 0.498 | 0.952 | +0.113 [+0.051, +0.173] | 0.538 / 0.370 | 0.67 / 0.93 | 0.25 |
+| A | 0.696 | 0.984 | +0.311 [+0.210, +0.414] | 0.700 / 0.685 | 0.87 / 0.93 | 0.49 |
+| B | 0.640 | 0.937 | +0.255 [+0.152, +0.365] | 0.626 / 0.684 | 0.87 / 0.93 | 0.44 |
