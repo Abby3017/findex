@@ -102,6 +102,42 @@ EMBED_BS, RERANK_BS = 16, 4      # T4 calibration
     --resume --max-minutes 55 --artifacts-root $ART
 ```
 
+**Cell 7d: one setup for all 7 datasets** (after Cells 1-5; adds `<dataset>|D2+uni|*`)
+
+`+uni` applies the same steps and weights everywhere: cached LLM keywords, `bge-m3` + title-aware
+BM25 (0.8 / 0.2), a year filter before the top-100 cut, then `bge-reranker-v2-m3` @ 2048 on the
+top 100 with the 0.1 stage-1 blend. The year filter drops a passage only if it mentions other years
+and not the one asked for; passages with no year stay. There is no company filter, because only
+FinDER and FinanceBench have titles that name the company.
+
+```python
+EMBED_BS, RERANK_BS = 16, 4      # T4 calibration
+!uv run python -m src.run_long_context_benchmark \
+    --dense D2 --rerank R4 --rerank-on D2 --unified \
+    --device cuda --fp16 --embed-batch-size {EMBED_BS} --rerank-batch-size {RERANK_BS} \
+    --resume --max-minutes 55 --artifacts-root $ART
+```
+
+Re-run the same cell until it no longer prints `STOPPED`. It also computes plain `multiheirtt|D2|R4`,
+which the first run skipped (it reranked D1 there). Look at `D2 R0->D2+uni R4` and `D2->D2+uni R4`.
+The keywords come from `src.build_query_keywords` and arrive with the clone.
+
+**Cell 7e: the same with SPLADE** (adds `<dataset>|D2+uni_splade|*`)
+
+Run it after 7d has finished, in the same notebook. Do not run both at once from two notebooks: they
+write the same `benchmark.json` and rerank cache on Drive, so one would overwrite the other's results.
+Running them in order also reuses the rerank scores of every passage both versions found.
+
+```python
+!uv run python -m src.run_long_context_benchmark \
+    --dense D2 --rerank R4 --rerank-on D2 --unified --sparse splade \
+    --device cuda --fp16 --embed-batch-size {EMBED_BS} --rerank-batch-size {RERANK_BS} \
+    --resume --max-minutes 55 --artifacts-root $ART
+```
+
+Compare `D2+uni->D2+uni_splade R0` and `R4`. SPLADE reads only the first 512 tokens of a passage and
+BM25 reads all of it, so expect SPLADE to be at a disadvantage on the long table passages.
+
 Report only (no GPU work), e.g. after a stop or to re-render:
 
 ```python
@@ -186,6 +222,7 @@ try:
     token = userdata.get("GH_TOKEN") + "@"      # private repo
 except Exception:
     token = ""                                   # public repo
+%cd /content
 !rm -rf /content/findex
 !git clone --branch {BRANCH} https://{token}github.com/Abby3017/findex.git /content/findex
 %cd /content/findex

@@ -54,7 +54,7 @@ from src.evaluate import bootstrap_ci, ndcg_at_k, recall_at_k
 from src.retrieval.auto_expansion import AliasMatcher
 from src.retrieval.cleaning import get_cleaner
 from src.retrieval.indexing import (
-    CACHE_FOLDER, DenseIndexer, KeywordIndexer, index_dir_for, resolve_device,
+    CACHE_FOLDER, DenseIndexer, KeywordIndexer, SpladeIndexer, index_dir_for, resolve_device,
 )
 from src.retrieval.query_expansion import DeterministicExpander
 from src.retrieval.reranking import CrossEncoderReranker
@@ -84,6 +84,13 @@ LENGTH_BUCKETS = [("<=512", 0, 512), ("513-1024", 513, 1024), ("1025-2048", 1025
 CTX_SUFFIX = "+ctx"  # dense id of the context-aware rows, e.g. finder|D2+ctx|R4
 # --finder-general: same recipe without the hand dictionary or corpus-id filter (doc 04 section 8).
 GEN_SUFFIX = "+gen"
+# --unified: one setup for all 7 datasets (LLM keywords, hybrid search, year filter, title-aware rerank).
+UNI_SUFFIX = "+uni"
+UNI_SPLADE_SUFFIX = "+uni_splade"  # --sparse splade: SPLADE in place of BM25, the rest identical
+UNI_SUFFIXES = (UNI_SUFFIX, UNI_SPLADE_SUFFIX)
+SPLADE = "naver/splade-cocondenser-ensembledistil"  # reads 512 tokens at most
+UNI_KEYWORDS = Path(__file__).resolve().parents[1] / "analysis" / "artifacts" / "unified" / "query_keywords.json"
+YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 WORD_RE = re.compile(r"[a-z][a-z.&]{3,}")
 GEN_ASSETS = Path(__file__).resolve().parents[1] / "analysis" / "artifacts" / "finder_general"
 CTX_ALPHA = 0.20     # BM25 weight in min-max CombSUM (fixed, no sweep)
@@ -298,6 +305,16 @@ def filter_hits(hits: list, tags: dict[str, set[str]], companies: set[str]) -> l
     return [h for h in hits if tags[h[0]] & companies] if companies else hits
 
 
+def corpus_years(corpus: list) -> dict[str, set[str]]:
+    return {d.id_: set(YEAR_RE.findall(f"{d.metadata.get('title', '')} {d.text}")) for d in corpus}
+
+
+def filter_years(hits: list, years: dict[str, set[str]], query_text: str) -> list:
+    """Drop hits that mention only OTHER years than the query's; a hit with no year stays."""
+    asked = set(YEAR_RE.findall(query_text))
+    return [h for h in hits if not years[h[0]] or years[h[0]] & asked] if asked else hits
+
+
 def blend_rank(pool: list[str], stage1: dict[str, float], rerank: dict[str, float],
                beta: float = CTX_BETA) -> list[str]:
     """(1-beta)*mm(reranker) + beta*mm(stage-1). Stage-1 is normalised over the full
@@ -367,7 +384,7 @@ class Runner:
         self._rerankers: dict[str, CrossEncoderReranker] = {}
         self._tokenizer = None
         self._loaded: dict[str, str] = {}  # dense_id -> dataset whose vectors the indexer holds
-        self._kw: tuple[str, KeywordIndexer] | None = None
+        self._kw: tuple[str, KeywordIndexer | SpladeIndexer] | None = None
         # Hook: stage-1 query expander. Swap in an automated alias expander here.
         self.expand_query = DeterministicExpander(cleaner=self.cleaner).expand
         if args.finder_general:  # read now: a missing file must fail before GPU work
@@ -375,6 +392,11 @@ class Runner:
                 json.loads((GEN_ASSETS / f).read_text())
                 for f in ("query_keywords.json", "query_entities.json", "wikidata_alias_table.json"))
             self.gen_matcher = AliasMatcher(aliases)
+
+        if args.unified:
+            self.uni_keywords = json.loads(UNI_KEYWORDS.read_text())  # {dataset: {query_id: keywords}}
+            if missing := [d for d in args.datasets if d not in self.uni_keywords]:
+                raise SystemExit(f"No cached keywords for {missing}: run src.build_query_keywords first")
 
     # -- bookkeeping -------------------------------------------------------- #
     def done(self, key: str) -> bool:
@@ -481,6 +503,15 @@ class Runner:
         _write_json(raw_path, raw)
         self.record(key, rows)
 
+    def splade_index(self, ds: Dataset) -> SpladeIndexer:
+        path = index_dir_for(ds.name, "splade", SPLADE, cleaner=self.args.cleaner, root=self.root / "indexes")
+        splade = SpladeIndexer(SPLADE, cleaner=self.cleaner, device=self.args.device)
+        if (path / "splade_index.json").exists():
+            splade.load(path)
+        else:
+            splade.build(ds.corpus, persist_dir=path)
+        return splade
+
     def run_dense_ctx(self, ds: Dataset, dense_id: str, queries: list, relevant_map: dict,
                       rel_tokens: dict[str, int], suffix: str = CTX_SUFFIX) -> None:
         """Stage 1 for --finder-context: expanded query -> dense + title-aware BM25
@@ -488,6 +519,8 @@ class Runner:
 
         `+gen` (--finder-general) expands with cached LLM keywords instead, and keeps only
         the query's company BEFORE each top-100 cut, using companies read from titles.
+        `+uni` (--unified) also uses LLM keywords, and filters by year instead of company.
+        `+uni_splade` is the same with SPLADE in place of BM25.
 
         Dense vectors already embed the title (LlamaIndex EMBED metadata mode), so the
         plain index is reused as is."""
@@ -508,10 +541,17 @@ class Runner:
         tags = tag_companies(ds.corpus, self.gen_matcher) if gen else {}
         known_words = corpus_words(ds.corpus) if gen else set()
         in_corpus = set().union(*tags.values())  # a company with no passages must not empty the pool
+        if suffix == UNI_SPLADE_SUFFIX:
+            kw = self.splade_index(ds)
+        years = corpus_years(ds.corpus) if suffix in UNI_SUFFIXES else {}
         raw: dict[str, list] = {}
         rows: list[dict] = []
         for q in queries:
-            if gen:
+            if suffix in UNI_SUFFIXES:
+                eq = self.cleaner.clean(f"{q.text} {self.uni_keywords[ds.name][q.id_]}")
+                dense, sparse = (filter_years(ix.retrieve(eq, top_k=len(ds.corpus)), years, q.text)[:POOL_K]
+                                 for ix in (indexer, kw))
+            elif gen:
                 eq = self.cleaner.clean(f"{q.text} {self.gen_keywords[q.id_]}")
                 who = query_companies(q.text, self.gen_entities[q.id_], self.gen_matcher, known_words) & in_corpus
                 # shortcut: rank the whole corpus, then filter; use vector-store filters past ~100k chunks.
@@ -552,7 +592,7 @@ class Runner:
             for i, q in enumerate(sample):
                 self.deadline.check()
                 pool = [c for c, _ in raw[q.id_]][:depth]
-                if ctx and not dense_id.endswith(GEN_SUFFIX):  # +gen filtered in stage 1
+                if dense_id.endswith(CTX_SUFFIX):  # +gen and +uni filter in stage 1
                     pool = filter_pool(pool, q.text)
                 todo = [c for c in pool if (ds.name, q.id_, c) not in cache.scores]
                 cached += len(pool) - len(todo)
@@ -585,6 +625,19 @@ class Runner:
         }
         self.record(key, rows)
 
+    def sample(self, queries: list) -> list:
+        """The seeded rerank subset, identical for every config of a dataset."""
+        ordered = sorted(queries, key=lambda q: q.id_)
+        if len(ordered) <= self.args.rerank_sample:
+            return ordered
+        return sorted(random.Random(self.args.seed).sample(ordered, self.args.rerank_sample), key=lambda q: q.id_)
+
+    def record_r0_sample(self, ds_name: str, parent: str, sample: list) -> None:
+        """R0 restricted to the rerank sample = the paired baseline."""
+        r0 = pd.read_csv(self._shard(f"{ds_name}|{parent}|R0"))
+        r0 = r0[r0["query_id"].astype(str).isin({q.id_ for q in sample})]
+        self.bench["aggregate"][f"{ds_name}|{parent}|R0_sample"] = aggregate(r0.to_dict("records"), self.args.eval_k)
+
     def run_finder_context(self, ds: Dataset, queries: list, relevant_map: dict,
                            rel_tokens: dict[str, int], rerank_ids: list[str],
                            suffix: str = CTX_SUFFIX) -> None:
@@ -594,15 +647,13 @@ class Runner:
                   else self.best_dense(ds.name, suffix))
         if not (rerank_ids and parent):
             return
-        sample = sorted(queries, key=lambda q: q.id_)  # all labelled queries (only 64)
+        sample = self.sample(queries)
         texts = {}
         for d in ds.corpus:
             title = self.cleaner.clean(d.metadata.get("title", "")).strip()
             body = self.cleaner.clean(d.text)
             texts[d.id_] = f"{title}\n{body}" if title else body
-        # R0_sample == R0 here (same queries); written so report/bench keys stay uniform.
-        self.bench["aggregate"][f"{ds.name}|{parent}|R0_sample"] = self.bench["aggregate"][
-            f"{ds.name}|{parent}|R0"]
+        self.record_r0_sample(ds.name, parent, sample)
         for rid in rerank_ids:
             self.run_rerank(ds, parent, rid, sample, relevant_map, rel_tokens, texts, ctx=True)
 
@@ -633,22 +684,18 @@ class Runner:
                 rerank_ids = [r for r in a.rerank if r != "R0"]
                 parent = a.rerank_on or self.best_dense(name)
                 if rerank_ids and parent:
-                    rng = random.Random(a.seed)
-                    sample = sorted(queries, key=lambda q: q.id_)
-                    if len(sample) > a.rerank_sample:
-                        sample = sorted(rng.sample(sample, a.rerank_sample), key=lambda q: q.id_)
+                    sample = self.sample(queries)
                     texts = {d.id_: self.cleaner.clean(d.text) for d in ds.corpus}
-                    # R0 restricted to the same sample = the paired baseline.
-                    r0 = pd.read_csv(self._shard(f"{name}|{parent}|R0"))
-                    r0 = r0[r0["query_id"].astype(str).isin({q.id_ for q in sample})]
-                    self.bench["aggregate"][f"{name}|{parent}|R0_sample"] = aggregate(
-                        r0.to_dict("records"), a.eval_k)
+                    self.record_r0_sample(name, parent, sample)
                     for rid in rerank_ids:
                         self.run_rerank(ds, parent, rid, sample, relevant_map, rel_tokens, texts)
                 if a.finder_context and name == "finder":
                     self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids)
                 if a.finder_general and name == "finder":
                     self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids, GEN_SUFFIX)
+                if a.unified:
+                    self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids,
+                                            UNI_SPLADE_SUFFIX if a.sparse == "splade" else UNI_SUFFIX)
         except BudgetExceeded:
             print(f"\nSTOPPED at --max-minutes={a.max_minutes}. Re-run the same command with "
                   "--resume to continue (finished configs and cached scores are kept).", flush=True)
@@ -812,10 +859,13 @@ def write_report(out_dir: Path, eval_k: int = 10) -> None:
         pairs += [(f"R1->R4 (on {p})", (p, "R1"), (p, "R4")) for p in parents]
         pairs += [(f"R3->R4 (on {p})", (p, "R3"), (p, "R4")) for p in parents]
         for d in sub["dense"].unique():  # context-aware vs plain FinDER, same queries
-            if d.endswith((CTX_SUFFIX, GEN_SUFFIX)):
+            if d.endswith((CTX_SUFFIX, GEN_SUFFIX, *UNI_SUFFIXES)):
                 base = d.split("+")[0]
                 pairs += [(f"{base}->{d} {r}", (base, r), (d, r)) for r in ("R0", "R1", "R2", "R3", "R4")]
                 pairs += [(f"{base} R0->{d} {r}", (base, "R0"), (d, r)) for r in ("R3", "R4")]
+            if d.endswith(UNI_SPLADE_SUFFIX):
+                bm25 = d.replace(UNI_SPLADE_SUFFIX, UNI_SUFFIX)
+                pairs += [(f"{bm25}->{d} {r}", (bm25, r), (d, r)) for r in ("R0", "R4")]
             if d.endswith(GEN_SUFFIX):
                 ctx = d.replace(GEN_SUFFIX, CTX_SUFFIX)
                 pairs += [(f"{ctx}->{d} {r}", (ctx, r), (d, r)) for r in ("R0", "R3", "R4")]
@@ -857,6 +907,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--finder-general", action="store_true",
                    help="FinDER only: ADD <D>+gen rows: like --finder-context but with cached LLM keywords and "
                         "GLiNER companies matched to passage titles before search (no hand dictionary, no id filter)")
+    p.add_argument("--unified", action="store_true",
+                   help="ADD <D>+uni rows on every dataset: cached LLM keywords, dense + title BM25, year filter "
+                        "before search, title-aware rerank of the top-100, beta=0.1 blend (no company filter)")
+    p.add_argument("--sparse", default="bm25", choices=["bm25", "splade"],
+                   help="sparse retriever for --unified; splade rows are named <D>+uni_splade")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--artifacts-root", default=".", help="indexes/caches/results root (Drive on Colab)")
     p.add_argument("--out-dir", default="results/long_context")

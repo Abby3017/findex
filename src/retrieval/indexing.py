@@ -433,13 +433,12 @@ class SpladeIndexer(BaseIndexer):
         model_name: str = SPLADE_MODEL,
         cleaner: TextCleaner | None = None,
         batch_size: int = 16,
+        device: str = "auto",
     ) -> None:
         super().__init__(cleaner)
-        import torch
         from sentence_transformers import SparseEncoder
 
-        device = "mps" if torch.backends.mps.is_available() else "cpu"
-        self.model = SparseEncoder(model_name, device=device, cache_folder=CACHE_FOLDER)
+        self.model = SparseEncoder(model_name, device=resolve_device(device), cache_folder=CACHE_FOLDER)
         self.batch_size = batch_size
         self._ids: list[str] = []
         self._matrix = None

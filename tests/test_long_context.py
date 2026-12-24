@@ -168,7 +168,7 @@ def test_finder_context_end_to_end_with_stubs(stub_embedder, tmp_path):
     args = argparse.Namespace(
         artifacts_root=str(tmp_path), out_dir="out", max_minutes=None, cleaner="trim", resume=False,
         eval_k=10, dense=["D1"], rerank_on=None, embed_batch_size=2, device="cpu", fp16=False,
-        rerank_batch_size=2, rerank_depth=30, finder_general=False)
+        rerank_batch_size=2, rerank_depth=30, rerank_sample=200, seed=0, finder_general=False, unified=False)
     r = Runner(args)
 
     seen = []
@@ -211,7 +211,7 @@ def test_finder_general_filters_by_title_company_before_the_cut(stub_embedder, t
     r = Runner(argparse.Namespace(
         artifacts_root=str(tmp_path), out_dir="out", max_minutes=None, cleaner="trim", resume=False,
         eval_k=10, dense=["D1"], rerank_on=None, embed_batch_size=2, device="cpu", fp16=False,
-        rerank_batch_size=2, rerank_depth=30, finder_general=True))
+        rerank_batch_size=2, rerank_depth=30, rerank_sample=200, seed=0, finder_general=True, unified=False))
     r.run_finder_context(ds, queries, {q.id_: {"b"} for q in queries}, {"b": 5}, [], b.GEN_SUFFIX)
     raw = json.loads((r.out_dir / "raw_runs" / "finder__D1+gen.json").read_text())
     assert [c for c, _ in raw["q1"]] == ["b"]  # company comes from the title, not the id
@@ -226,3 +226,42 @@ def test_typo_companies_ignores_real_words_and_limits_errors_by_length():
     assert typo_companies("micorsoft", m, set()) == {"MSFT"}  # swapped letters = 2 errors, long word
     assert typo_companies("what", m, set()) == set()          # 2 errors on a short word
     assert typo_companies("wood", m, {"wood"}) == set()       # 1 error, but a real word
+
+
+def test_filter_years_drops_only_passages_about_other_years():
+    from src.run_long_context_benchmark import corpus_years, filter_years
+    years = corpus_years([Document(id_=i, text=t) for i, t in [
+        ("asked", "sales in 2012"), ("both", "2012 vs 2013"), ("other", "sales in 2013"),
+        ("none", "sales grew"), ("number", "paid 120125 dollars")]])
+    hits = [(i, 1.0) for i in years]
+    assert [i for i, _ in filter_years(hits, years, "revenue in 2012?")] == ["asked", "both", "none", "number"]
+    assert filter_years(hits, years, "revenue?") == hits
+
+
+@pytest.mark.parametrize("suffix", ["+uni", "+uni_splade"])
+def test_unified_end_to_end_with_stubs(stub_embedder, tmp_path, monkeypatch, suffix):
+    import json
+
+    import src.run_long_context_benchmark as b
+    (tmp_path / "kw.json").write_text(json.dumps({"finqa": {"q1": "net sales", "q2": "net sales"}}))
+    monkeypatch.setattr(b, "UNI_KEYWORDS", tmp_path / "kw.json")
+    ds = Dataset("finqa", [Document(id_=i, text=t, metadata={"title": ""}) for i, t in [
+        ("a", "net sales 2012"), ("b", "net sales 2013"), ("c", "net sales")]],
+        [Document(id_=q, text="sales in 2012") for q in ("q1", "q2")], pd.DataFrame())
+    r = Runner(b.build_parser().parse_args(["--datasets", "finqa", "--dense", "D1", "--unified",
+                                            "--rerank-sample", "1", "--artifacts-root", str(tmp_path)]))
+
+    class StubReranker:
+        def score_candidates(self, q, texts):
+            assert q == "sales in 2012"  # raw query, no keywords
+            return [float("2012" in t) for t in texts]
+
+    r.reranker = lambda rid: StubReranker()
+    bm25 = b.KeywordIndexer(cleaner=r.cleaner)
+    bm25.build(ds.corpus)
+    r.splade_index = lambda ds: bm25  # same retrieve() contract, no model download
+    r.run_finder_context(ds, ds.queries, {"q1": {"a"}, "q2": {"a"}}, {"a": 3}, ["R4"], suffix)
+    agg = r.bench["aggregate"]
+    assert {c for c, _ in json.loads((r.out_dir / "raw_runs" / f"finqa__D1{suffix}.json").read_text())["q1"]} == {"a", "c"}
+    assert agg[f"finqa|D1{suffix}|R4"]["ndcg@10"] == 1.0
+    assert [agg[f"finqa|D1{suffix}|{k}"]["n_evaluated_queries"] for k in ("R0", "R0_sample", "R4")] == [2, 1, 1]
