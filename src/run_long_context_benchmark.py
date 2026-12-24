@@ -38,17 +38,20 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
+from nltk.metrics.distance import edit_distance
 
 from src.data_reader import DATA_DIR, DATASETS, Dataset, load_dataset
 from src.diagnostics.retrieval_runs import relevant_by_query
 from src.diagnostics.fusion import comb_sum_fuse, mm_normalize
 from src.evaluate import bootstrap_ci, ndcg_at_k, recall_at_k
+from src.retrieval.auto_expansion import AliasMatcher
 from src.retrieval.cleaning import get_cleaner
 from src.retrieval.indexing import (
     CACHE_FOLDER, DenseIndexer, KeywordIndexer, index_dir_for, resolve_device,
@@ -79,6 +82,10 @@ POOL_DEPTHS = (10, 20, 30, 50, 100)
 LENGTH_BUCKETS = [("<=512", 0, 512), ("513-1024", 513, 1024), ("1025-2048", 1025, 2048), (">2048", 2049, 10**9)]
 # --finder-context (FinDER only): hybrid stage 1 + title-aware rerank (docs 04/05 recipe).
 CTX_SUFFIX = "+ctx"  # dense id of the context-aware rows, e.g. finder|D2+ctx|R4
+# --finder-general: same recipe without the hand dictionary or corpus-id filter (doc 04 section 8).
+GEN_SUFFIX = "+gen"
+WORD_RE = re.compile(r"[a-z][a-z.&]{3,}")
+GEN_ASSETS = Path(__file__).resolve().parents[1] / "analysis" / "artifacts" / "finder_general"
 CTX_ALPHA = 0.20     # BM25 weight in min-max CombSUM (fixed, no sweep)
 CTX_BETA = 0.10      # weight of the stage-1 score in the final blend
 TOKENIZER_MODEL = "BAAI/bge-m3"  # length statistics use one tokenizer for every config
@@ -251,6 +258,46 @@ def filter_pool(pool: list[str], query_text: str) -> list[str]:
     return kept or pool
 
 
+def tag_companies(corpus: list, matcher: AliasMatcher) -> dict[str, set[str]]:
+    """doc id -> companies named in its title. The id itself is never read."""
+    by_title = {t: set(matcher.match(t, fuzzy=False)) for t in {d.metadata.get("title", "") for d in corpus}}
+    return {d.id_: by_title[d.metadata.get("title", "")] for d in corpus}
+
+
+def corpus_words(corpus: list) -> set[str]:
+    return {w.strip(".") for d in corpus
+            for w in WORD_RE.findall(f"{d.metadata.get('title', '')} {d.text}".lower())}
+
+
+def typo_companies(query_text: str, matcher: AliasMatcher, known_words: set[str]) -> set[str]:
+    """Companies whose one-word name is a likely misspelling away ("appl" -> AAPL).
+
+    Words found in the corpus are real words, not typos: without that check "what"
+    matches the Amazon brand "woot". Up to 5 letters may have 1 error, longer words 2.
+    """
+    found = set()
+    for w in (w.strip(".") for w in WORD_RE.findall(query_text.lower())):
+        if w in known_words:
+            continue
+        dist, form = min(((edit_distance(w, f), f) for f in matcher.fuzzy_forms), default=(99, ""))
+        if dist <= (1 if len(w) <= 5 else 2):
+            found.add(matcher.forms[form])
+    return found
+
+
+def query_companies(query_text: str, entities: list[str], matcher: AliasMatcher,
+                    known_words: set[str]) -> set[str]:
+    """Exact aliases in the GLiNER entities; else in the raw query; else likely typos."""
+    return ({t for e in entities for t in matcher.match(e, fuzzy=False)}
+            or set(matcher.match(query_text, fuzzy=False))
+            or typo_companies(query_text, matcher, known_words))
+
+
+def filter_hits(hits: list, tags: dict[str, set[str]], companies: set[str]) -> list:
+    """Hits tagged with one of `companies`; all hits if `companies` is empty."""
+    return [h for h in hits if tags[h[0]] & companies] if companies else hits
+
+
 def blend_rank(pool: list[str], stage1: dict[str, float], rerank: dict[str, float],
                beta: float = CTX_BETA) -> list[str]:
     """(1-beta)*mm(reranker) + beta*mm(stage-1). Stage-1 is normalised over the full
@@ -323,6 +370,11 @@ class Runner:
         self._kw: tuple[str, KeywordIndexer] | None = None
         # Hook: stage-1 query expander. Swap in an automated alias expander here.
         self.expand_query = DeterministicExpander(cleaner=self.cleaner).expand
+        if args.finder_general:  # read now: a missing file must fail before GPU work
+            self.gen_keywords, self.gen_entities, aliases = (
+                json.loads((GEN_ASSETS / f).read_text())
+                for f in ("query_keywords.json", "query_entities.json", "wikidata_alias_table.json"))
+            self.gen_matcher = AliasMatcher(aliases)
 
     # -- bookkeeping -------------------------------------------------------- #
     def done(self, key: str) -> bool:
@@ -430,13 +482,16 @@ class Runner:
         self.record(key, rows)
 
     def run_dense_ctx(self, ds: Dataset, dense_id: str, queries: list, relevant_map: dict,
-                      rel_tokens: dict[str, int]) -> None:
+                      rel_tokens: dict[str, int], suffix: str = CTX_SUFFIX) -> None:
         """Stage 1 for --finder-context: expanded query -> dense + title-aware BM25
         (top-100 each) -> CombSUM(alpha=0.2). Stored as dense id `<D>+ctx`.
 
+        `+gen` (--finder-general) expands with cached LLM keywords instead, and keeps only
+        the query's company BEFORE each top-100 cut, using companies read from titles.
+
         Dense vectors already embed the title (LlamaIndex EMBED metadata mode), so the
         plain index is reused as is."""
-        cid_ = dense_id + CTX_SUFFIX
+        cid_ = dense_id + suffix
         key = f"{ds.name}|{cid_}|R0"
         raw_path = self.out_dir / "raw_runs" / f"{ds.name}__{cid_}.json"
         if self.done(key) and raw_path.exists():
@@ -449,11 +504,23 @@ class Runner:
             kw.build(ds.corpus)
             self._kw = (ds.name, kw)
         kw = self._kw[1]
+        gen = suffix == GEN_SUFFIX
+        tags = tag_companies(ds.corpus, self.gen_matcher) if gen else {}
+        known_words = corpus_words(ds.corpus) if gen else set()
+        in_corpus = set().union(*tags.values())  # a company with no passages must not empty the pool
         raw: dict[str, list] = {}
         rows: list[dict] = []
         for q in queries:
-            eq = self.expand_query(q.text)
-            fused = fuse_stage1(indexer.retrieve(eq, top_k=POOL_K), kw.retrieve(eq, top_k=POOL_K))
+            if gen:
+                eq = self.cleaner.clean(f"{q.text} {self.gen_keywords[q.id_]}")
+                who = query_companies(q.text, self.gen_entities[q.id_], self.gen_matcher, known_words) & in_corpus
+                # shortcut: rank the whole corpus, then filter; use vector-store filters past ~100k chunks.
+                dense, sparse = (filter_hits(ix.retrieve(eq, top_k=len(ds.corpus)), tags, who)[:POOL_K]
+                                 for ix in (indexer, kw))
+            else:
+                eq = self.expand_query(q.text)
+                dense, sparse = indexer.retrieve(eq, top_k=POOL_K), kw.retrieve(eq, top_k=POOL_K)
+            fused = fuse_stage1(dense, sparse)
             raw[q.id_] = fused
             pool = [c for c, _ in fused]
             rows.append(make_row(ds.name, cid_, "R0", q.id_, pool[: self.args.eval_k],
@@ -485,7 +552,7 @@ class Runner:
             for i, q in enumerate(sample):
                 self.deadline.check()
                 pool = [c for c, _ in raw[q.id_]][:depth]
-                if ctx:
+                if ctx and not dense_id.endswith(GEN_SUFFIX):  # +gen filtered in stage 1
                     pool = filter_pool(pool, q.text)
                 todo = [c for c in pool if (ds.name, q.id_, c) not in cache.scores]
                 cached += len(pool) - len(todo)
@@ -519,11 +586,12 @@ class Runner:
         self.record(key, rows)
 
     def run_finder_context(self, ds: Dataset, queries: list, relevant_map: dict,
-                           rel_tokens: dict[str, int], rerank_ids: list[str]) -> None:
+                           rel_tokens: dict[str, int], rerank_ids: list[str],
+                           suffix: str = CTX_SUFFIX) -> None:
         for dense_id in self.args.dense:
-            self.run_dense_ctx(ds, dense_id, queries, relevant_map, rel_tokens)
-        parent = (self.args.rerank_on + CTX_SUFFIX if self.args.rerank_on
-                  else self.best_dense(ds.name, CTX_SUFFIX))
+            self.run_dense_ctx(ds, dense_id, queries, relevant_map, rel_tokens, suffix)
+        parent = (self.args.rerank_on + suffix if self.args.rerank_on
+                  else self.best_dense(ds.name, suffix))
         if not (rerank_ids and parent):
             return
         sample = sorted(queries, key=lambda q: q.id_)  # all labelled queries (only 64)
@@ -579,6 +647,8 @@ class Runner:
                         self.run_rerank(ds, parent, rid, sample, relevant_map, rel_tokens, texts)
                 if a.finder_context and name == "finder":
                     self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids)
+                if a.finder_general and name == "finder":
+                    self.run_finder_context(ds, queries, relevant_map, rel_tokens, rerank_ids, GEN_SUFFIX)
         except BudgetExceeded:
             print(f"\nSTOPPED at --max-minutes={a.max_minutes}. Re-run the same command with "
                   "--resume to continue (finished configs and cached scores are kept).", flush=True)
@@ -742,9 +812,13 @@ def write_report(out_dir: Path, eval_k: int = 10) -> None:
         pairs += [(f"R1->R4 (on {p})", (p, "R1"), (p, "R4")) for p in parents]
         pairs += [(f"R3->R4 (on {p})", (p, "R3"), (p, "R4")) for p in parents]
         for d in sub["dense"].unique():  # context-aware vs plain FinDER, same queries
-            if d.endswith(CTX_SUFFIX):
-                pairs += [(f"{d[:-len(CTX_SUFFIX)]}->{d} {r}", (d[:-len(CTX_SUFFIX)], r), (d, r))
-                          for r in ("R0", "R1", "R2", "R3", "R4")]
+            if d.endswith((CTX_SUFFIX, GEN_SUFFIX)):
+                base = d.split("+")[0]
+                pairs += [(f"{base}->{d} {r}", (base, r), (d, r)) for r in ("R0", "R1", "R2", "R3", "R4")]
+                pairs += [(f"{base} R0->{d} {r}", (base, "R0"), (d, r)) for r in ("R3", "R4")]
+            if d.endswith(GEN_SUFFIX):
+                ctx = d.replace(GEN_SUFFIX, CTX_SUFFIX)
+                pairs += [(f"{ctx}->{d} {r}", (ctx, r), (d, r)) for r in ("R0", "R3", "R4")]
         for label, x, y in pairs:
             ci = paired(x, y)
             if ci:
@@ -780,6 +854,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--finder-context", action="store_true",
                    help="FinDER only: ADD context-aware rows (<D>+ctx: expanded-query dense + title BM25 "
                         "CombSUM a=0.2, title-aware reranker on the top-100, beta=0.1 blend, ticker filter)")
+    p.add_argument("--finder-general", action="store_true",
+                   help="FinDER only: ADD <D>+gen rows: like --finder-context but with cached LLM keywords and "
+                        "GLiNER companies matched to passage titles before search (no hand dictionary, no id filter)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--artifacts-root", default=".", help="indexes/caches/results root (Drive on Colab)")
     p.add_argument("--out-dir", default="results/long_context")

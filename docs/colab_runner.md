@@ -30,12 +30,10 @@ candidates, for at most `--rerank-sample` labelled queries per dataset
 Rule of thumb: if it is not listed under "different", do exactly what you did
 for the earlier run.
 
-**Prerequisite (do this first):** Cell 3 does `git clone` from GitHub, so the
-`--finder-context` commits (`d0f2a9b`, `a60cd05`) must be on GitHub before you
-open Colab. They are local only right now: push `worktree-long-context-colab`
-yourself (`git push origin worktree-long-context-colab`). After Cell 3, check
-that `!git rev-parse HEAD` prints `a60cd05...` (or later); otherwise Colab is
-still on the old code and `--finder-context` will be an unknown flag.
+**Prerequisite (do this first):** Cell 3 does `git clone` from GitHub, so push
+`worktree-long-context-colab` before you open Colab. After Cell 3, check that
+`!git rev-parse HEAD` matches `git rev-parse worktree-long-context-colab` on the
+Mac; otherwise Colab is still on the old code and the new flags are unknown.
 
 **Same as the earlier run**
 
@@ -84,6 +82,25 @@ same cell (redo Cells 2-5 first if the runtime was recycled). Finished rows
 are skipped and cached rerank scores are reused. Defaults not shown
 (`--seed 0`, `--rerank-depth 30`, `--out-dir results/long_context`) match
 Cell 7, so plain rows stay comparable.
+
+**Cell 7c: the general FinDER run** (after Cells 1-5; adds `finder|D2+gen|*`)
+
+`+gen` is the `+ctx` recipe without hand-written lists (doc 04, section 8): cached
+LLM keywords replace the dictionary, and GLiNER names plus the Wikidata alias table
+replace the id filter. Passages are tagged with the company in their title, and the
+search keeps only the query's company *before* the top-100 cut. If no company is found,
+words that never occur in the corpus are matched to names by edit distance (`appl`). The inputs are in
+`analysis/artifacts/finder_general/` and arrive with the clone. They cover the 64
+labelled queries only, and the alias table was built from the tickers in the FinDER ids, so
+`+gen` is still a FinDER result, not proof that the method works on any corpus. The weights are unchanged (alpha 0.2, beta 0.1).
+
+```python
+EMBED_BS, RERANK_BS = 16, 4      # T4 calibration
+!uv run python -m src.run_long_context_benchmark \
+    --datasets finder --dense D2 --rerank R3 R4 --rerank-on D2 --finder-general \
+    --device cuda --fp16 --embed-batch-size {EMBED_BS} --rerank-batch-size {RERANK_BS} \
+    --resume --max-minutes 55 --artifacts-root $ART
+```
 
 Report only (no GPU work), e.g. after a stop or to re-render:
 

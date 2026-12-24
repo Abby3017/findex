@@ -168,7 +168,7 @@ def test_finder_context_end_to_end_with_stubs(stub_embedder, tmp_path):
     args = argparse.Namespace(
         artifacts_root=str(tmp_path), out_dir="out", max_minutes=None, cleaner="trim", resume=False,
         eval_k=10, dense=["D1"], rerank_on=None, embed_batch_size=2, device="cpu", fp16=False,
-        rerank_batch_size=2, rerank_depth=30)
+        rerank_batch_size=2, rerank_depth=30, finder_general=False)
     r = Runner(args)
 
     seen = []
@@ -191,3 +191,38 @@ def test_finder_context_end_to_end_with_stubs(stub_embedder, tmp_path):
     from src.run_long_context_benchmark import write_report
     write_report(r.out_dir, 10)  # report still renders with +ctx rows
     assert "D1+ctx" in (r.out_dir / "report.md").read_text()
+
+
+def test_finder_general_filters_by_title_company_before_the_cut(stub_embedder, tmp_path, monkeypatch):
+    import json
+
+    import src.run_long_context_benchmark as b
+    for name, obj in {"query_keywords.json": {"q1": "revenue", "q2": "revenue", "q3": "revenue"},
+                      "query_entities.json": {"q1": ["Nvidia"], "q2": [], "q3": ["Tesla"]},
+                      "wikidata_alias_table.json": {"NVDA": ["Nvidia"], "MSFT": ["Microsoft"], "TSLA": ["Tesla"]}}.items():
+        (tmp_path / name).write_text(json.dumps(obj))
+    monkeypatch.setattr(b, "GEN_ASSETS", tmp_path)
+    monkeypatch.setattr(b, "POOL_K", 1)  # unfiltered, only one passage would survive the cut
+    corpus = [Document(id_=i, text=t, metadata={"title": ti}) for i, t, ti in [
+        ("a", "revenue revenue", "MSFT Revenue"), ("b", "other text", "NVDA Risk"), ("c", "revenue", "Microsoft")]]
+    queries = [Document(id_="q1", text="nvidia risks"), Document(id_="q2", text="revenue"),
+               Document(id_="q3", text="tesla revenue")]
+    ds = Dataset("finder", corpus, queries, pd.DataFrame())
+    r = Runner(argparse.Namespace(
+        artifacts_root=str(tmp_path), out_dir="out", max_minutes=None, cleaner="trim", resume=False,
+        eval_k=10, dense=["D1"], rerank_on=None, embed_batch_size=2, device="cpu", fp16=False,
+        rerank_batch_size=2, rerank_depth=30, finder_general=True))
+    r.run_finder_context(ds, queries, {q.id_: {"b"} for q in queries}, {"b": 5}, [], b.GEN_SUFFIX)
+    raw = json.loads((r.out_dir / "raw_runs" / "finder__D1+gen.json").read_text())
+    assert [c for c, _ in raw["q1"]] == ["b"]  # company comes from the title, not the id
+    assert raw["q2"] and raw["q3"]             # no company named / company not in corpus: search everything
+
+
+def test_typo_companies_ignores_real_words_and_limits_errors_by_length():
+    from src.retrieval.auto_expansion import AliasMatcher
+    from src.run_long_context_benchmark import typo_companies
+    m = AliasMatcher({"AAPL": ["Apple"], "AMZN": ["Woot"], "MSFT": ["Microsoft"]})
+    assert typo_companies("revenue of appl", m, {"revenue"}) == {"AAPL"}
+    assert typo_companies("micorsoft", m, set()) == {"MSFT"}  # swapped letters = 2 errors, long word
+    assert typo_companies("what", m, set()) == set()          # 2 errors on a short word
+    assert typo_companies("wood", m, {"wood"}) == set()       # 1 error, but a real word
