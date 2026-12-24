@@ -218,3 +218,12 @@ Dev half, 146 questions. Baseline: BM25, raw text.
 | equal weights | 0.255 | 0.318 | +0.090 [+0.060, +0.119] | 0.201 / 0.304 | 0.74 / 0.90 | 0.44 |
 | learned weights, out of fold: linear | 0.257 | 0.326 | +0.091 [+0.063, +0.119] | 0.209 / 0.300 | 0.70 / 0.90 | 0.45 |
 | learned weights, out of fold: linear + squares | 0.255 | 0.316 | +0.089 [+0.061, +0.117] | 0.201 / 0.303 | 0.71 / 0.86 | 0.45 |
+
+### MultiHiertt test half (single run)
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| score.py baseline (rank_bm25) | 0.111 | 0.194 | +0.000 [+0.000, +0.000] | 0.086 / 0.143 | 0.40 / 0.58 | 0.16 |
+| BM25, standard word weights | 0.124 | 0.220 | +0.012 [+0.001, +0.026] | 0.101 / 0.152 | 0.40 / 0.60 | 0.21 |
+| A | 0.220 | 0.277 | +0.109 [+0.083, +0.137] | 0.177 / 0.273 | 0.57 / 0.80 | 0.38 |
+| B | 0.216 | 0.275 | +0.105 [+0.076, +0.135] | 0.161 / 0.284 | 0.63 / 0.82 | 0.35 |
