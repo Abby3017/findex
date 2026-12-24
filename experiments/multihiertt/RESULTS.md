@@ -31,8 +31,8 @@ counts as correct, and most passages it adds do not hold the answer: multi-hop q
   not in the question, so the model may remember the real filing.
 - **Data side** ([notes](notes/data_side.md)): nearby word pairs and the same-filing step helped. BM25F, BM25+, label cleaning, carried-down headers,
   rule-made expansions, corpus synonyms, diversity and priors gave nothing on MultiHiertt.
-- **Embedding side** ([notes](notes/embed.md)): only vectors trained on this corpus could be tested. They add nothing to the combined setup
-  (LSA: -0.003 and -0.016).
+- **Embedding side** ([notes](notes/embed.md)): vectors trained on this corpus add nothing to the combined setup
+  (LSA: -0.003 and -0.016), and neither did pretrained bge-small (below).
 
 ### BM25 against the 80/20 mix, with corpus-trained vectors only (LSA 512, 128-word windows)
 
@@ -41,18 +41,41 @@ counts as correct, and most passages it adds do not hold the answer: multi-hop q
 | MultiHiertt | 0.115 | 0.138 | 0.165 | 0.130 | 0.132 |
 | ConvFinQA | 0.533 | 0.478 | 0.572 | 0.569 | 0.586 (noise) |
 
-This fits the clue on MultiHiertt, but does not settle it for pretrained models such as `bge-m3`. The two mix columns are the embedding agent's own numbers.
+This fits the clue on MultiHiertt, and pretrained bge-small is compared below. The two mix columns are the embedding agent's own numbers.
+
+### Pretrained models (`bge-small-en-v1.5`, `ms-marco-MiniLM-L6-v2` reranker), dev
+
+Run after weight downloads were allowed. **Neither improved the combined setup.** Everything was embedded, not just candidates.
+
+| nDCG@10 | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| BM25 alone, `rank_bm25` / standard weights | 0.138 / 0.165 | 0.478 / 0.572 |
+| bge-small alone, whole passage (first 512 tokens) | 0.066 | 0.342 |
+| bge-small alone, best 256-word piece | 0.095 | 0.441 |
+| 80/20 bge pieces + BM25, `rank_bm25` / standard | 0.110 / 0.111 | 0.471 / 0.488 |
+| **Combined, without the same-filing step** | **0.262** | **0.784** |
+| Combined + bge pieces, equal weight | 0.254 (-0.007 [-0.020, +0.005]) | 0.731 (-0.052 [-0.097, -0.012]) |
+| Reranker only, on the combined top 50 | 0.173 | 0.617 |
+| Combined + reranker, equal weight | 0.252 (-0.010 [-0.023, +0.003]) | 0.724 (-0.060 [-0.113, -0.014]) |
+| Same-filing step, no model / + bge pieces / + reranker | **0.286** / 0.279 / 0.263 | not run |
+
+- **The BM25 clue holds for bge-small:** standard BM25 alone beats both the embeddings and the 80/20 mix on both datasets. Against
+  `rank_bm25` on ConvFinQA the mix is level (0.471 against 0.478). The project uses `bge-m3`, which is larger and reads longer passages, so
+  this is not proof for that model.
+- **Splitting helps embeddings:** 256-word pieces beat whole passages on both datasets, still well below BM25.
+- **Embeddings reach little that is new:** 15 more correct MultiHiertt passages in their top 100, where the combined setup has 171 of 631. ConvFinQA: 1 of 63.
+- **MiniLM is a small reranker trained on web questions.** The project's larger reranker took ConvFinQA from 0.391 to 0.681 in
+  earlier tests, so this result says nothing about how it would do on the combined setup.
 
 ### Is 0.5 reachable on MultiHiertt?
 
 Not by better matching alone, as far as this shows. 54% of the correct passages hold under a third of the question's words. A perfect reranker on the top 100
 would score 0.442 for setup A and 0.503 for the same-filing step (measured without the year rule).
 
-### Blocked, and next
+### Next
 
-- **Pretrained models did not run.** huggingface.co is open, but weights come from `us.aws.cdn.hf.co`, which is still refused.
-  `r2_embed_pretrained.py` is ready: bge-small, granite-embedding-small, a small ColBERT, then a cross-encoder.
-- With models: compare BM25, embeddings and 80/20 on these questions; rerank the top 200, then apply the same-filing step.
+- **Worth a GPU:** the project's own reranker and `bge-m3` on the combined setup, then the same-filing step. Not run here: larger models, a small
+  ColBERT and overlapping windows, because this machine has no GPU.
 - A clean check needs new labelled questions, because both test halves are spent.
 - arxiv.org was blocked for the agents, so the papers in the notes were read as search summaries, not in full.
 - Reproduce: `uv run python -m experiments.multihiertt.r2_combine multiheirtt siblings` (or `convfinqa+tables`).
@@ -482,3 +505,51 @@ In rounds 1 to 8 the difference is against BM25 with standard weights (0.165). I
 | BM25, standard word weights | 0.498 | 0.952 | +0.113 [+0.051, +0.173] | 0.538 / 0.370 | 0.67 / 0.93 | 0.25 |
 | A | 0.696 | 0.984 | +0.311 [+0.210, +0.414] | 0.700 / 0.685 | 0.87 / 0.93 | 0.49 |
 | B | 0.640 | 0.937 | +0.255 [+0.152, +0.365] | 0.626 / 0.684 | 0.87 / 0.93 | 0.44 |
+
+# Pretrained models: all runs (dev)
+
+Differences are against the combined setup without the same-filing step.
+
+### MultiHiertt
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (round 2) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| BM25, rank_bm25 | 0.138 | 0.227 | -0.124 [-0.153, -0.094] | 0.121 / 0.152 | 0.40 / 0.70 | 0.22 |
+| BM25, standard | 0.165 | 0.250 | -0.096 [-0.124, -0.068] | 0.146 / 0.183 | 0.52 / 0.73 | 0.25 |
+| bge full alone | 0.066 | 0.146 | -0.196 [-0.227, -0.162] | 0.050 / 0.080 | 0.21 / 0.38 | 0.08 |
+| 80/20 bge full + rank_bm25 | 0.083 | 0.228 | -0.179 [-0.211, -0.144] | 0.068 / 0.096 | 0.25 / 0.62 | 0.10 |
+| 80/20 bge full + standard | 0.085 | 0.241 | -0.177 [-0.209, -0.142] | 0.071 / 0.097 | 0.26 / 0.73 | 0.10 |
+| combined + bge full | 0.253 | 0.328 | -0.009 [-0.021, +0.003] | 0.208 / 0.293 | 0.71 / 0.90 | 0.45 |
+| bge win256/0 alone | 0.095 | 0.196 | -0.167 [-0.197, -0.135] | 0.087 / 0.102 | 0.27 / 0.44 | 0.14 |
+| 80/20 bge win256/0 + rank_bm25 | 0.110 | 0.235 | -0.151 [-0.182, -0.119] | 0.106 / 0.114 | 0.31 / 0.65 | 0.16 |
+| 80/20 bge win256/0 + standard | 0.111 | 0.250 | -0.150 [-0.181, -0.119] | 0.107 / 0.115 | 0.32 / 0.70 | 0.15 |
+| combined + bge win256/0 | 0.254 | 0.326 | -0.007 [-0.020, +0.005] | 0.212 / 0.292 | 0.70 / 0.90 | 0.46 |
+| reranker only | 0.173 | 0.326 | -0.088 [-0.115, -0.060] | 0.162 / 0.183 | 0.52 / 0.91 | 0.23 |
+| combined + reranker | 0.252 | 0.326 | -0.010 [-0.023, +0.003] | 0.212 / 0.287 | 0.70 / 0.91 | 0.45 |
+
+### MultiHiertt, same-filing step
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (round 2) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| combined + reranker + same-filing | 0.263 | 0.394 | +0.002 [-0.015, +0.018] | 0.223 / 0.299 | 0.68 / 0.86 | 0.45 |
+| combined + bge windows + same-filing | 0.279 | 0.404 | +0.017 [-0.002, +0.037] | 0.232 / 0.320 | 0.68 / 0.84 | 0.46 |
+
+### ConvFinQA
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (round 2) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| BM25, rank_bm25 | 0.478 | 0.889 | -0.306 [-0.394, -0.222] | 0.457 / 0.559 | 0.69 / 0.92 | 0.29 |
+| BM25, standard | 0.572 | 0.952 | -0.211 [-0.289, -0.141] | 0.566 / 0.597 | 0.69 / 1.00 | 0.37 |
+| bge full alone | 0.342 | 0.667 | -0.441 [-0.535, -0.347] | 0.320 / 0.427 | 0.62 / 0.69 | 0.19 |
+| 80/20 bge full + rank_bm25 | 0.376 | 0.905 | -0.407 [-0.500, -0.319] | 0.363 / 0.427 | 0.62 / 0.92 | 0.22 |
+| 80/20 bge full + standard | 0.389 | 0.921 | -0.395 [-0.488, -0.304] | 0.379 / 0.427 | 0.62 / 0.92 | 0.24 |
+| combined + bge full | 0.729 | 0.952 | -0.054 [-0.089, -0.023] | 0.706 / 0.817 | 1.00 / 1.00 | 0.51 |
+| bge win256/0 alone | 0.441 | 0.873 | -0.343 [-0.445, -0.239] | 0.444 / 0.428 | 0.54 / 0.92 | 0.29 |
+| 80/20 bge win256/0 + rank_bm25 | 0.471 | 0.921 | -0.312 [-0.416, -0.214] | 0.479 / 0.443 | 0.54 / 0.92 | 0.33 |
+| 80/20 bge win256/0 + standard | 0.488 | 0.921 | -0.296 [-0.400, -0.201] | 0.499 / 0.443 | 0.54 / 0.92 | 0.35 |
+| combined + bge win256/0 | 0.731 | 0.952 | -0.052 [-0.097, -0.012] | 0.711 / 0.810 | 1.00 / 1.00 | 0.49 |
+| reranker only | 0.617 | 0.952 | -0.167 [-0.258, -0.083] | 0.596 / 0.698 | 0.85 / 1.00 | 0.41 |
+| combined + reranker | 0.724 | 0.952 | -0.060 [-0.113, -0.014] | 0.709 / 0.779 | 1.00 / 1.00 | 0.46 |

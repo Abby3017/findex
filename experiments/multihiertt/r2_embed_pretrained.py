@@ -1,4 +1,4 @@
-"""Pretrained models on the dev questions. NOT RUN YET with real weights: model downloads are blocked here.
+"""Pretrained models on the dev questions. Run with bge-small (views full, win256/0); see RESULTS.md. maxsim and cross were not run.
 
 M=experiments.multihiertt.r2_embed_pretrained;  D=multiheirtt  (then D=convfinqa+tables)
 python -m $M speed  $D BAAI/bge-small-en-v1.5 rowgroups+win    seconds per passage on 128 pieces, and the time for all
