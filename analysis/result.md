@@ -265,6 +265,8 @@ Extended the study from 3 passage datasets to all 7 (including the four table-he
 
 ### One Setup for All Seven Datasets
 
+- **Full tables and analysis:** [**07, section 12**](./07_long_context_embedders_and_rerankers.md#12-follow-up-one-setup-for-all-seven-datasets)
+
 **What we did:**
 We ran one fixed pipeline on every dataset, once with BM25 and once with SPLADE. Nothing is hand-written or set per dataset:
 1. `gpt-6-luna` keywords are added to the search query.
@@ -304,7 +306,7 @@ nDCG@10, with every column scored on the same queries:
 - **Reranking still hurts `FinQABench`,** 0.950 to 0.877. We kept it on: switching it off for one dataset because of 30 queries would be tuning to the labels.
 - **`MultiHiertt` is still weak.** 77% of its relevant passages never reach the reranker.
 
-**Limits:** the earlier reranked table runs read 30 passages and this one reads 100, so the gain comes from better search and deeper reranking together, and we did not separate them. All seven datasets are financial, so this says nothing yet about other domains. The run is `--unified` in `src/run_long_context_benchmark.py` (Colab Cells 7d and 7e).
+**Limits:** the earlier reranked table runs read 30 passages and this one reads 100, so the gain comes from better search and deeper reranking together. On three of the four table datasets both were needed ([07, section 12](./07_long_context_embedders_and_rerankers.md#12-follow-up-one-setup-for-all-seven-datasets)), but we did not measure how much each one adds. All seven datasets are financial, so this says nothing yet about other domains. The run is `--unified` in `src/run_long_context_benchmark.py` (Colab Cells 7d and 7e).
 
 ---
 
