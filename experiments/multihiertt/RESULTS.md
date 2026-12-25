@@ -1,5 +1,43 @@
 # MultiHiertt and ConvFinQA experiments: results
 
+## Round 3 summary (dev only)
+
+A strong reranker (`bge-reranker-v2-m3`), an outside repository, and ideas from five papers ([notes](notes/papers.md)).
+The test halves are spent, so these are dev scores after several hundred trials.
+
+| nDCG@10, dev | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| Round 2 setup, before the same-filing step | 0.262 | **0.784** |
+| + v2-m3 reading one 1,024-character chunk, top 20 / top 50 | 0.257 / 0.259 | 0.758 / 0.760 |
+| + v2-m3 reading the two best pieces, tables with their headers, top 20 | 0.275 (+0.013 [-0.000, +0.028]) | 0.755 (-0.029 [-0.069, +0.008]) |
+| + the same, multi-hop questions also scored fact by fact | 0.273 | 0.760 |
+| + the header-aware reranker at a lighter weight, without facts | 0.275 (+0.014 [+0.002, +0.026]) | 0.761 (-0.023 [-0.063, +0.013]) |
+| Round 2 best on MultiHiertt, with the same-filing step | 0.286 | not used |
+| **Header-aware reranker (lighter weight), then the same-filing step** | **0.298 / recall@100 0.396** | not used |
+
+- **0.298 is the best MultiHiertt dev score, but its lead over 0.286 is not confirmed:** +0.012 [-0.001, +0.026]. The equal-weight version gives 0.290.
+- **Headers matter to the reranker.** Used alone it goes from 0.246 to 0.259 on MultiHiertt and from 0.678 to 0.703 on ConvFinQA.
+- **No reranker helped ConvFinQA.** Keep the round 2 setup there.
+- **Splitting questions at reranking only** (arXiv 2606.08577) made no difference here. Our facts come from sentence rules, not a language model.
+- `bfloat16` makes the reranker over 4 times faster on this CPU (0.077 s against 0.35 s per passage), with scores within 0.004.
+
+### Outside repository: shivam1423/Financial-RAG-System
+
+It reports 0.776 on MultiHiertt and 0.759 on ConvFinQA, but its formula leaves out questions with no correct passage in the top 10
+and ignores correct passages it did not return. Same dev questions, both formulas:
+
+| | standard nDCG@10 | its formula | questions it counts |
+|---|---:|---:|---:|
+| MultiHiertt: its pipeline, re-created | 0.133 | 0.796 | 38% |
+| MultiHiertt: plain BM25 | 0.138 | 0.735 | 44% |
+| MultiHiertt: round 2 best | 0.286 | 0.759 | 75% |
+| ConvFinQA: its pipeline, re-created | 0.585 | 0.838 | 70% |
+| ConvFinQA: round 2 | 0.784 | 0.823 | 95% |
+
+The re-creation (`r3_theirs.py`) leaves out its language-model question variants and approximates its text splitter.
+
+---
+
 ## Round 2 summary (dev only)
 
 Three subagents researched and tested the question side, the data side and the embedding side. The numbers in this summary's
@@ -553,3 +591,61 @@ Differences are against the combined setup without the same-filing step.
 | combined + bge win256/0 | 0.731 | 0.952 | -0.052 [-0.097, -0.012] | 0.711 / 0.810 | 1.00 / 1.00 | 0.49 |
 | reranker only | 0.617 | 0.952 | -0.167 [-0.258, -0.083] | 0.596 / 0.698 | 0.85 / 1.00 | 0.41 |
 | combined + reranker | 0.724 | 0.952 | -0.060 [-0.113, -0.014] | 0.709 / 0.779 | 1.00 / 1.00 | 0.46 |
+
+# Round 3: all runs (dev)
+
+Differences are against the round 2 setup without the same-filing step.
+
+### One chunk per passage, top 50 (ConvFinQA, then MultiHiertt)
+
+| setup | nDCG@10 | recall@100 | difference [95%] | one / multi-hop | all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| BAAI/bge-reranker-v2-m3 only, top 50 | 0.658 | 0.952 | -0.125 [-0.202, -0.054] | 0.620 / 0.807 | 1.00 / 1.00 | 0.46 |
+| combined + BAAI/bge-reranker-v2-m3, equal weight, top 50 | 0.760 | 0.952 | -0.024 [-0.075, +0.026] | 0.742 / 0.827 | 1.00 / 1.00 | 0.57 |
+| combined (search) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| BAAI/bge-reranker-v2-m3 only, top 50 | 0.236 | 0.326 | -0.026 [-0.048, -0.005] | 0.201 / 0.267 | 0.66 / 0.91 | 0.38 |
+| combined + BAAI/bge-reranker-v2-m3, equal weight, top 50 | 0.259 | 0.326 | -0.003 [-0.018, +0.011] | 0.207 / 0.305 | 0.71 / 0.91 | 0.43 |
+
+### One chunk, top 20, ConvFinQA
+
+| setup | nDCG@10 | recall@100 | difference [95%] | one / multi-hop | all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| BAAI/bge-reranker-v2-m3 only, top 20 | 0.678 | 0.952 | -0.105 [-0.178, -0.037] | 0.641 / 0.819 | 1.00 / 1.00 | 0.48 |
+| combined + BAAI/bge-reranker-v2-m3, equal weight, top 20 | 0.758 | 0.952 | -0.026 [-0.070, +0.019] | 0.740 / 0.827 | 1.00 / 1.00 | 0.56 |
+
+### One chunk, top 20, MultiHiertt
+
+| setup | nDCG@10 | recall@100 | difference [95%] | one / multi-hop | all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| BAAI/bge-reranker-v2-m3 only, top 20 | 0.246 | 0.326 | -0.016 [-0.036, +0.004] | 0.207 / 0.281 | 0.69 / 0.91 | 0.40 |
+| combined + BAAI/bge-reranker-v2-m3, equal weight, top 20 | 0.257 | 0.326 | -0.005 [-0.018, +0.008] | 0.201 / 0.306 | 0.74 / 0.91 | 0.42 |
+
+### Headers and facts, top 20 (ConvFinQA, then MultiHiertt)
+
+| setup | nDCG@10 | recall@100 | difference [95%] | one / multi-hop | all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| focus only, top 20 | 0.703 | 0.952 | -0.080 [-0.164, -0.006] | 0.670 / 0.833 | 1.00 / 1.00 | 0.52 |
+| combined + focus, equal weight, top 20 | 0.755 | 0.952 | -0.029 [-0.069, +0.008] | 0.736 / 0.827 | 1.00 / 1.00 | 0.54 |
+| focus + facts only, top 20 | 0.704 | 0.952 | -0.079 [-0.163, +0.001] | 0.670 / 0.838 | 0.92 / 1.00 | 0.54 |
+| combined + focus + facts, equal weight, top 20 | 0.760 | 0.952 | -0.024 [-0.066, +0.014] | 0.736 / 0.850 | 1.00 / 1.00 | 0.56 |
+| combined (search) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| focus only, top 20 | 0.259 | 0.326 | -0.003 [-0.022, +0.018] | 0.216 / 0.297 | 0.70 / 0.91 | 0.44 |
+| combined + focus, equal weight, top 20 | 0.275 | 0.326 | +0.013 [-0.000, +0.028] | 0.217 / 0.327 | 0.77 / 0.91 | 0.50 |
+| focus + facts only, top 20 | 0.259 | 0.326 | -0.002 [-0.022, +0.017] | 0.216 / 0.298 | 0.74 / 0.91 | 0.45 |
+| combined + focus + facts, equal weight, top 20 | 0.273 | 0.326 | +0.011 [-0.002, +0.026] | 0.217 / 0.323 | 0.75 / 0.91 | 0.49 |
+
+### With the same-filing step, MultiHiertt (`score.py`)
+
+```
+none, before the same-filing step: n=146 nDCG@10=0.262 recall@100=0.326 any@100=0.890 | nDCG vs baseline +0.000 [+0.000, +0.000]
+none, with the same-filing step: n=146 nDCG@10=0.286 recall@100=0.395 any@100=0.897 | nDCG vs baseline +0.024 [+0.011, +0.039]
+blend, before the same-filing step: n=146 nDCG@10=0.275 recall@100=0.326 any@100=0.890 | nDCG vs baseline +0.013 [-0.000, +0.028]
+blend, with the same-filing step: n=146 nDCG@10=0.290 recall@100=0.394 any@100=0.877 | nDCG vs baseline +0.029 [+0.013, +0.046]
+add, before the same-filing step: n=146 nDCG@10=0.275 recall@100=0.326 any@100=0.890 | nDCG vs baseline +0.014 [+0.002, +0.026]
+add, with the same-filing step: n=146 nDCG@10=0.298 recall@100=0.396 any@100=0.884 | nDCG vs baseline +0.037 [+0.019, +0.055]
+ConvFinQA add: n=63 nDCG@10=0.761 recall@100=0.952 any@100=0.952 | nDCG vs baseline -0.023 [-0.063, +0.013]
+```
