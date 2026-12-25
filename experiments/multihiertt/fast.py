@@ -58,7 +58,7 @@ class Fast:
         used = np.unique(np.concatenate(qg + [np.array([-1])]))
         used = used[used >= 0]
         if not len(used):
-            return np.zeros((len(queries), len(self.start)))
+            return np.zeros((len(queries), len(self.start) if best else len(self.lens)))
         g = self.grams(self.flat, n)
         same = self.piece[:len(g)] == self.piece[n - 1:]
         col = np.minimum(np.searchsorted(used, g), len(used) - 1)
