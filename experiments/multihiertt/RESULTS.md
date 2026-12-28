@@ -35,6 +35,12 @@ PageRank over links between similar passages (`r3_graph.py`), 24 variants per da
 
 The best of 24 is likely flattered by chance. It is useful mainly as a version of the same-filing step that needs no labels.
 
+### Column and section pieces, after MixRAG (arXiv 2504.09554)
+
+A piece per table column and per table section (`r3_columns.py`), by rules instead of a language model. **No gain:** added at half weight,
+columns give 0.262 on MultiHiertt (0.262 without) and 0.768 on ConvFinQA (0.784 without). At full weight both datasets lose.
+The quoted-label score probably covers the same matches.
+
 ### Outside repository: shivam1423/Financial-RAG-System
 
 It reports 0.776 on MultiHiertt and 0.759 on ConvFinQA, but its formula leaves out questions with no correct passage in the top 10
@@ -723,3 +729,33 @@ ConvFinQA add: n=63 nDCG@10=0.761 recall@100=0.952 any@100=0.952 | nDCG vs basel
 | bge vectors, top-heavy start, alpha 0.5 | 0.754 | 0.952 | -0.029 [-0.057, -0.006] | 0.736 / 0.824 | 1.00 / 1.00 | 0.57 |
 | bge vectors, top-heavy start, alpha 0.5, added to the search score | 0.771 | 0.952 | -0.012 [-0.032, +0.003] | 0.758 / 0.822 | 1.00 / 1.00 | 0.59 |
 | bge vectors, top-heavy start, alpha 0.85 | 0.662 | 0.952 | -0.122 [-0.178, -0.064] | 0.661 / 0.666 | 0.92 / 1.00 | 0.51 |
+
+### Column and section pieces, MultiHiertt
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| columns alone | 0.154 | 0.235 | -0.108 [-0.138, -0.081] | 0.100 / 0.202 | 0.47 / 0.70 | 0.25 |
+| combined + columns | 0.255 | 0.322 | -0.007 [-0.015, +0.002] | 0.205 / 0.299 | 0.69 / 0.90 | 0.45 |
+| combined + half columns | 0.262 | 0.324 | +0.000 [-0.005, +0.007] | 0.211 / 0.308 | 0.71 / 0.90 | 0.49 |
+| sections alone | 0.172 | 0.249 | -0.090 [-0.117, -0.064] | 0.118 / 0.219 | 0.56 / 0.73 | 0.26 |
+| combined + sections | 0.254 | 0.319 | -0.008 [-0.016, -0.000] | 0.208 / 0.295 | 0.69 / 0.90 | 0.45 |
+| combined + half sections | 0.258 | 0.324 | -0.003 [-0.008, +0.001] | 0.207 / 0.304 | 0.71 / 0.90 | 0.47 |
+| columns and sections alone | 0.177 | 0.247 | -0.085 [-0.112, -0.059] | 0.122 / 0.226 | 0.55 / 0.71 | 0.27 |
+| combined + columns and sections | 0.254 | 0.319 | -0.007 [-0.016, +0.001] | 0.207 / 0.296 | 0.69 / 0.90 | 0.45 |
+| combined + half columns and sections | 0.260 | 0.324 | -0.002 [-0.008, +0.005] | 0.210 / 0.305 | 0.71 / 0.90 | 0.48 |
+
+### Column and section pieces, ConvFinQA
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| columns alone | 0.494 | 0.825 | -0.289 [-0.380, -0.201] | 0.526 / 0.371 | 0.46 / 0.62 | 0.32 |
+| combined + columns | 0.748 | 0.952 | -0.036 [-0.067, -0.007] | 0.753 / 0.727 | 0.92 / 1.00 | 0.54 |
+| combined + half columns | 0.768 | 0.952 | -0.015 [-0.039, +0.005] | 0.773 / 0.749 | 1.00 / 1.00 | 0.57 |
+| sections alone | 0.505 | 0.825 | -0.279 [-0.369, -0.186] | 0.537 / 0.379 | 0.46 / 0.62 | 0.35 |
+| combined + sections | 0.748 | 0.952 | -0.036 [-0.069, -0.007] | 0.754 / 0.722 | 0.92 / 1.00 | 0.56 |
+| combined + half sections | 0.771 | 0.952 | -0.013 [-0.034, +0.004] | 0.776 / 0.749 | 1.00 / 1.00 | 0.57 |
+| columns and sections alone | 0.491 | 0.825 | -0.293 [-0.382, -0.205] | 0.521 / 0.374 | 0.46 / 0.62 | 0.32 |
+| combined + columns and sections | 0.747 | 0.952 | -0.036 [-0.067, -0.007] | 0.754 / 0.722 | 0.92 / 1.00 | 0.54 |
+| combined + half columns and sections | 0.766 | 0.952 | -0.017 [-0.040, +0.003] | 0.771 / 0.749 | 1.00 / 1.00 | 0.57 |
