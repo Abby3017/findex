@@ -21,6 +21,20 @@ The test halves are spent, so these are dev scores after several hundred trials.
 - **Splitting questions at reranking only** (arXiv 2606.08577) made no difference here. Our facts come from sentence rules, not a language model.
 - `bfloat16` makes the reranker over 4 times faster on this CPU (0.077 s against 0.35 s per passage), with scores within 0.004.
 
+### Passage graph without labels, after T-RAG (arXiv 2504.01346)
+
+PageRank over links between similar passages (`r3_graph.py`), 24 variants per dataset.
+
+| nDCG@10 / recall@100, dev | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| Combined search | 0.262 / 0.326 | 0.784 / 0.952 |
+| Best graph on MultiHiertt: links by shared names, top-heavy start, alpha 0.5 | 0.275 / 0.369 (+0.013 [+0.000, +0.027]) | no change (its text is lower-case, so no names are found) |
+| Links by bge vectors, same settings | 0.254 / 0.324 | 0.754 / 0.952 |
+| The paper's own setting (vector links, search score as start, alpha 0.85) | 0.017 / 0.281 | 0.037 / 0.857 |
+| Same-filing step, trained on dev labels | **0.286 / 0.395** | not used |
+
+The best of 24 is likely flattered by chance. It is useful mainly as a version of the same-filing step that needs no labels.
+
 ### Outside repository: shivam1423/Financial-RAG-System
 
 It reports 0.776 on MultiHiertt and 0.759 on ConvFinQA, but its formula leaves out questions with no correct passage in the top 10
@@ -649,3 +663,63 @@ add, before the same-filing step: n=146 nDCG@10=0.275 recall@100=0.326 any@100=0
 add, with the same-filing step: n=146 nDCG@10=0.298 recall@100=0.396 any@100=0.884 | nDCG vs baseline +0.037 [+0.019, +0.055]
 ConvFinQA add: n=63 nDCG@10=0.761 recall@100=0.952 any@100=0.952 | nDCG vs baseline -0.023 [-0.063, +0.013]
 ```
+
+### Passage graph, MultiHiertt
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.262 | 0.326 | +0.000 [+0.000, +0.000] | 0.212 / 0.306 | 0.73 / 0.91 | 0.47 |
+| names, score as is, alpha 0.15 | 0.255 | 0.342 | -0.007 [-0.016, +0.004] | 0.208 / 0.297 | 0.70 / 0.91 | 0.47 |
+| names, score as is, alpha 0.5 | 0.183 | 0.347 | -0.079 [-0.104, -0.055] | 0.144 / 0.217 | 0.61 / 0.87 | 0.29 |
+| names, score as is, alpha 0.5, added to the search score | 0.257 | 0.343 | -0.005 [-0.015, +0.005] | 0.215 / 0.293 | 0.70 / 0.92 | 0.47 |
+| names, score as is, alpha 0.85 | 0.053 | 0.307 | -0.208 [-0.247, -0.170] | 0.060 / 0.047 | 0.17 / 0.74 | 0.07 |
+| names, top-heavy start, alpha 0.15 | 0.265 | 0.365 | +0.003 [-0.003, +0.011] | 0.208 / 0.315 | 0.70 / 0.92 | 0.47 |
+| names, top-heavy start, alpha 0.5 | 0.275 | 0.369 | +0.013 [+0.000, +0.027] | 0.214 / 0.329 | 0.73 / 0.90 | 0.47 |
+| names, top-heavy start, alpha 0.5, added to the search score | 0.260 | 0.338 | -0.001 [-0.007, +0.005] | 0.210 / 0.306 | 0.73 / 0.92 | 0.47 |
+| names, top-heavy start, alpha 0.85 | 0.236 | 0.354 | -0.025 [-0.049, -0.002] | 0.187 / 0.280 | 0.60 / 0.87 | 0.40 |
+| rare words, score as is, alpha 0.15 | 0.246 | 0.326 | -0.015 [-0.026, -0.005] | 0.205 / 0.283 | 0.70 / 0.90 | 0.44 |
+| rare words, score as is, alpha 0.5 | 0.179 | 0.331 | -0.082 [-0.107, -0.058] | 0.156 / 0.200 | 0.62 / 0.86 | 0.23 |
+| rare words, score as is, alpha 0.5, added to the search score | 0.248 | 0.328 | -0.014 [-0.025, -0.002] | 0.208 / 0.283 | 0.69 / 0.91 | 0.44 |
+| rare words, score as is, alpha 0.85 | 0.061 | 0.330 | -0.201 [-0.237, -0.166] | 0.073 / 0.049 | 0.22 / 0.83 | 0.05 |
+| rare words, top-heavy start, alpha 0.15 | 0.262 | 0.360 | +0.001 [-0.007, +0.009] | 0.211 / 0.309 | 0.71 / 0.90 | 0.45 |
+| rare words, top-heavy start, alpha 0.5 | 0.259 | 0.363 | -0.003 [-0.017, +0.014] | 0.205 / 0.307 | 0.69 / 0.88 | 0.43 |
+| rare words, top-heavy start, alpha 0.5, added to the search score | 0.250 | 0.337 | -0.011 [-0.019, -0.003] | 0.206 / 0.290 | 0.70 / 0.91 | 0.43 |
+| rare words, top-heavy start, alpha 0.85 | 0.242 | 0.363 | -0.019 [-0.039, +0.002] | 0.195 / 0.285 | 0.65 / 0.86 | 0.42 |
+| bge vectors, score as is, alpha 0.15 | 0.243 | 0.309 | -0.018 [-0.029, -0.007] | 0.188 / 0.293 | 0.71 / 0.86 | 0.43 |
+| bge vectors, score as is, alpha 0.5 | 0.093 | 0.303 | -0.169 [-0.201, -0.137] | 0.056 / 0.125 | 0.38 / 0.83 | 0.12 |
+| bge vectors, score as is, alpha 0.5, added to the search score | 0.248 | 0.311 | -0.013 [-0.024, -0.002] | 0.197 / 0.294 | 0.71 / 0.87 | 0.44 |
+| bge vectors, score as is, alpha 0.85 | 0.017 | 0.281 | -0.244 [-0.279, -0.210] | 0.012 / 0.022 | 0.06 / 0.81 | 0.01 |
+| bge vectors, top-heavy start, alpha 0.15 | 0.261 | 0.336 | -0.000 [-0.005, +0.005] | 0.210 / 0.308 | 0.73 / 0.90 | 0.47 |
+| bge vectors, top-heavy start, alpha 0.5 | 0.254 | 0.324 | -0.008 [-0.018, +0.002] | 0.203 / 0.299 | 0.71 / 0.84 | 0.46 |
+| bge vectors, top-heavy start, alpha 0.5, added to the search score | 0.256 | 0.328 | -0.005 [-0.013, +0.002] | 0.209 / 0.299 | 0.73 / 0.91 | 0.45 |
+| bge vectors, top-heavy start, alpha 0.85 | 0.192 | 0.309 | -0.070 [-0.091, -0.049] | 0.141 / 0.237 | 0.57 / 0.83 | 0.32 |
+
+### Passage graph, ConvFinQA
+
+| setup | nDCG@10 | recall@100 | nDCG vs baseline [95%] | one / multi-hop nDCG | multi-hop: all facts @10 / @100 | P@1 |
+|---|---:|---:|---|---|---|---:|
+| combined (search) | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, score as is, alpha 0.15 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, score as is, alpha 0.5 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, score as is, alpha 0.5, added to the search score | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, score as is, alpha 0.85 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, top-heavy start, alpha 0.15 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, top-heavy start, alpha 0.5 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, top-heavy start, alpha 0.5, added to the search score | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| names, top-heavy start, alpha 0.85 | 0.784 | 0.952 | +0.000 [+0.000, +0.000] | 0.777 / 0.810 | 1.00 / 1.00 | 0.60 |
+| rare words, score as is, alpha 0.15 | 0.779 | 0.952 | -0.004 [-0.031, +0.021] | 0.775 / 0.795 | 1.00 / 1.00 | 0.59 |
+| rare words, score as is, alpha 0.5 | 0.762 | 0.952 | -0.022 [-0.069, +0.026] | 0.770 / 0.731 | 1.00 / 1.00 | 0.59 |
+| rare words, score as is, alpha 0.5, added to the search score | 0.783 | 0.952 | -0.001 [-0.028, +0.025] | 0.779 / 0.795 | 1.00 / 1.00 | 0.59 |
+| rare words, score as is, alpha 0.85 | 0.339 | 0.952 | -0.444 [-0.546, -0.340] | 0.357 / 0.272 | 0.54 / 1.00 | 0.13 |
+| rare words, top-heavy start, alpha 0.15 | 0.785 | 0.952 | +0.001 [-0.016, +0.019] | 0.768 / 0.849 | 1.00 / 1.00 | 0.60 |
+| rare words, top-heavy start, alpha 0.5 | 0.786 | 0.952 | +0.002 [-0.022, +0.025] | 0.783 / 0.795 | 1.00 / 1.00 | 0.60 |
+| rare words, top-heavy start, alpha 0.5, added to the search score | 0.779 | 0.952 | -0.005 [-0.026, +0.016] | 0.776 / 0.792 | 1.00 / 1.00 | 0.59 |
+| rare words, top-heavy start, alpha 0.85 | 0.754 | 0.952 | -0.030 [-0.076, +0.014] | 0.761 / 0.728 | 0.92 / 1.00 | 0.59 |
+| bge vectors, score as is, alpha 0.15 | 0.751 | 0.952 | -0.033 [-0.063, -0.004] | 0.733 / 0.820 | 1.00 / 1.00 | 0.56 |
+| bge vectors, score as is, alpha 0.5 | 0.476 | 0.952 | -0.308 [-0.388, -0.224] | 0.436 / 0.629 | 0.92 / 1.00 | 0.25 |
+| bge vectors, score as is, alpha 0.5, added to the search score | 0.751 | 0.952 | -0.032 [-0.063, -0.004] | 0.734 / 0.818 | 1.00 / 1.00 | 0.57 |
+| bge vectors, score as is, alpha 0.85 | 0.037 | 0.857 | -0.747 [-0.818, -0.674] | 0.040 / 0.024 | 0.08 / 1.00 | 0.00 |
+| bge vectors, top-heavy start, alpha 0.15 | 0.778 | 0.952 | -0.006 [-0.021, +0.006] | 0.766 / 0.824 | 1.00 / 1.00 | 0.59 |
+| bge vectors, top-heavy start, alpha 0.5 | 0.754 | 0.952 | -0.029 [-0.057, -0.006] | 0.736 / 0.824 | 1.00 / 1.00 | 0.57 |
+| bge vectors, top-heavy start, alpha 0.5, added to the search score | 0.771 | 0.952 | -0.012 [-0.032, +0.003] | 0.758 / 0.822 | 1.00 / 1.00 | 0.59 |
+| bge vectors, top-heavy start, alpha 0.85 | 0.662 | 0.952 | -0.122 [-0.178, -0.064] | 0.661 / 0.666 | 0.92 / 1.00 | 0.51 |
