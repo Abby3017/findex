@@ -111,32 +111,42 @@ as ConvFinQA, so TAT-QA is the cleaner check. No reranker and no embeddings are 
 
 ### Does the table format matter to embeddings alone?
 
-Why: in the full setup, word matching can hide what embeddings gain. ConvFinQA, `bge-small`, text windows always included. MultiHiertt is still running.
+Why: in the full setup, word matching can hide what embeddings gain. `bge-small`, text windows always included, difference against raw markup.
 
-| Table format | nDCG@10 | difference [95%] |
-|---|---:|---|
-| Raw table markup | 0.523 | |
-| **Rows as key-value** | **0.627** | +0.103 [+0.017, +0.200] |
-| Rows with caption | 0.601 | +0.078 [+0.009, +0.152] |
-| Columns | 0.596 | +0.072 [-0.010, +0.163] |
-| Row groups | 0.578 | +0.054 [-0.026, +0.144] |
-| Table summaries | 0.490 | -0.034 [-0.110, +0.043] |
-| **Rows, row groups and columns together** | **0.643** | +0.120 [+0.033, +0.214] |
+| Table format | MultiHiertt | difference [95%] | ConvFinQA | difference [95%] |
+|---|---:|---|---:|---|
+| Raw table markup | 0.114 | | 0.523 | |
+| **Rows as key-value** | **0.179** | +0.065 [+0.036, +0.093] | **0.627** | +0.103 [+0.017, +0.200] |
+| Rows with caption | 0.150 | +0.036 [+0.013, +0.061] | 0.601 | +0.078 [+0.009, +0.152] |
+| Rows with caption, section, unit and years | 0.151 | +0.037 [+0.017, +0.059] | 0.581 | +0.058 [-0.012, +0.130] |
+| Row groups | 0.146 | +0.032 [+0.012, +0.052] | 0.578 | +0.054 [-0.026, +0.144] |
+| Columns | 0.131 | +0.017 [-0.007, +0.041] | 0.596 | +0.072 [-0.010, +0.163] |
+| Table summaries | 0.106 | -0.009 [-0.027, +0.010] | 0.490 | -0.034 [-0.110, +0.043] |
+| **Rows, row groups and columns together** | **0.187** | +0.073 [+0.044, +0.101] | **0.643** | +0.120 [+0.033, +0.214] |
 
-**Key-value rows are clearly better than raw tables for embeddings.** The full setup (0.765) does not show it, because it already matches rows by words.
+**Key-value rows are clearly better than raw tables for embeddings, on both datasets.** Adding groups and columns is highest on both, but its lead over rows alone is small.
+Captions made rows worse here, probably because most of them are guessed from the line above the table.
 
 ### All ideas at once, as an ensemble
 
-Why: signals that are weak alone can help together, if they find different passages. ConvFinQA; the current setup scores 0.765.
+Why: signals that are weak alone can help together, if they find different passages.
 
-| Combination | nDCG@10 |
-|---|---:|
-| All pieces in one pool, with captions and the table and text bonus | 0.760 |
-| The same + embeddings | 0.754 |
-| Every signal added, equal weight | 0.667 |
-| Rank fusion of every signal | 0.545 |
+| Combination | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| Current setup | 0.259 | 0.765 |
+| All pieces in one pool, with captions and the table and text bonus | 0.248 | 0.760 |
+| The same + embeddings | 0.266 | 0.754 |
+| Every signal added, equal weight | 0.224 | 0.667 |
+| Every signal added, sharing one weight | 0.248 | 0.743 |
+| Rank fusion of every signal | 0.184 | 0.545 |
 
-The table signals do not find different passages: the current setup has a correct passage in its top 10 for 59 of 63 questions, and all six table signals
-together rescue one of the other four.
+No combination beats the current setup on both. The two datasets differ in why:
 
-<!-- STUDY -->
+| | MultiHiertt | ConvFinQA |
+|---|---:|---:|
+| Questions with no correct passage in the top 10 | 38 of 146 | 4 of 63 |
+| Of these, found by at least one table signal | 17 | 1 |
+| Of these, found by embeddings | 9 | 0 |
+
+On MultiHiertt the signals do find different passages, but simple adding cannot tell when to trust them. The 17 is a best case: it assumes the right signal is
+always known. It also counts any passage with a correct label, which on MultiHiertt often does not hold the answer.

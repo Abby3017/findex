@@ -856,3 +856,78 @@ Kept: nothing
 | starting setup | 0.699 | +0.240 [+0.202, +0.279] | 0.983 | 0.54 | 0.87 |
 | frozen combination | 0.697 | +0.239 [+0.202, +0.276] | 0.977 | 0.53 | 0.88 |
 
+### All ideas together, multiheirtt
+
+### multiheirtt: all ideas together
+
+| Setup | nDCG@10 | difference [95%] | recall@100 |
+|---|---:|---|---:|
+| current setup | 0.259 | | 0.333 |
+| all pieces in one pool, captions, table and text bonus | 0.248 | -0.012 [-0.020, -0.003] | 0.330 |
+| the same + embeddings | 0.266 | +0.006 [-0.004, +0.016] | 0.335 |
+| every signal added, equal weight | 0.224 | -0.035 [-0.059, -0.014] | 0.323 |
+| every signal added, shared weight of 1 | 0.248 | -0.011 [-0.023, -0.000] | 0.330 |
+| every signal by rank fusion | 0.184 | -0.076 [-0.103, -0.050] | 0.304 |
+| only the table signals, no labels or nearby words | 0.194 | -0.065 [-0.093, -0.040] | 0.297 |
+
+| Signal alone | finds a correct passage in its top 10 | of these, missed by the current setup |
+|---|---:|---:|
+| current setup | 108 of 146 | |
+| text windows | 60 | 4 |
+| rows | 75 | 4 |
+| row groups | 70 | 3 |
+| columns | 69 | 2 |
+| table summaries | 77 | 5 |
+| embeddings | 87 | 9 |
+| any of them | | 17 |
+
+### All ideas together, convfinqa
+
+| Setup | nDCG@10 | difference [95%] | recall@100 |
+|---|---:|---|---:|
+| current setup | 0.765 | | 0.952 |
+| all pieces in one pool, captions, table and text bonus | 0.760 | -0.005 [-0.012, +0.001] | 0.952 |
+| the same + embeddings | 0.754 | -0.010 [-0.042, +0.019] | 0.968 |
+| every signal added, equal weight | 0.667 | -0.098 [-0.164, -0.040] | 0.968 |
+| every signal added, shared weight of 1 | 0.743 | -0.022 [-0.060, +0.012] | 0.968 |
+| every signal by rank fusion | 0.545 | -0.220 [-0.310, -0.132] | 0.952 |
+| only the table signals, no labels or nearby words | 0.629 | -0.136 [-0.215, -0.061] | 0.968 |
+
+| Signal alone | finds a correct passage in its top 10 | of these, missed by the current setup |
+|---|---:|---:|
+| current setup | 59 of 63 | |
+| text windows | 45 | 0 |
+| rows | 42 | 1 |
+| row groups | 40 | 0 |
+| columns | 41 | 0 |
+| table summaries | 42 | 0 |
+| embeddings | 52 | 0 |
+| any of them | | 1 |
+
+### Table formats, embeddings only
+
+ConvFinQA first, then MultiHiertt.
+
+
+| Table format (text windows are always included) | nDCG@10 | difference [95%] | recall@100 |
+|---|---:|---|---:|
+| raw markup, 128-word windows | 0.523 | | 0.984 |
+| rows as key-value | 0.627 | +0.103 [+0.017, +0.200] | 0.937 |
+| rows with caption | 0.601 | +0.078 [+0.009, +0.152] | 0.952 |
+| rows with caption, section, unit and years | 0.581 | +0.058 [-0.012, +0.130] | 0.968 |
+| row groups | 0.578 | +0.054 [-0.026, +0.144] | 0.968 |
+| columns | 0.596 | +0.072 [-0.010, +0.163] | 0.905 |
+| table summaries | 0.490 | -0.034 [-0.110, +0.043] | 0.937 |
+| rows, row groups and columns | 0.643 | +0.120 [+0.033, +0.214] | 0.968 |
+
+| Table format (text windows are always included) | nDCG@10 | difference [95%] | recall@100 |
+|---|---:|---|---:|
+| raw markup, 128-word windows | 0.114 | | 0.230 |
+| rows as key-value | 0.179 | +0.065 [+0.036, +0.093] | 0.270 |
+| rows with caption | 0.150 | +0.036 [+0.013, +0.061] | 0.240 |
+| rows with caption, section, unit and years | 0.151 | +0.037 [+0.017, +0.059] | 0.250 |
+| row groups | 0.146 | +0.032 [+0.012, +0.052] | 0.232 |
+| columns | 0.131 | +0.017 [-0.007, +0.041] | 0.229 |
+| table summaries | 0.106 | -0.009 [-0.027, +0.010] | 0.207 |
+| rows, row groups and columns | 0.187 | +0.073 [+0.044, +0.101] | 0.261 |
+
