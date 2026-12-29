@@ -11,6 +11,10 @@ _ROWS_AND_TEXT = frozenset({_Kind.PARAGRAPH, _Kind.ROW})
 
 START = pipeline.SearchConfig()
 CLEANED = pipeline.SearchConfig(clean=True)
+# Frozen on the development questions before the check on TAT-QA and FinQA.
+# No version of ideas 2 to 5 passed the rule in run_experiments.py, so this
+# is the cleaned setup, which already holds table rows and text windows.
+FINAL = CLEANED
 
 
 @dataclasses.dataclass(frozen=True)
