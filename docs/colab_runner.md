@@ -138,6 +138,55 @@ Running them in order also reuses the rerank scores of every passage both versio
 Compare `D2+uni->D2+uni_splade R0` and `R4`. SPLADE reads only the first 512 tokens of a passage and
 BM25 reads all of it, so expect SPLADE to be at a disadvantage on the long table passages.
 
+**Cells 7f to 7h: rerank the table search** (after Cells 1-5; table datasets only)
+
+Takes the 100 best passages of the word-based table search (`experiments/multihiertt/table_search`), scores them again with a
+reranker at 2048 tokens, and measures time and resources. No embedding index is needed. The runs above are not touched: results go
+to their own folder, `$ART/results/table_rerank/`.
+
+| Dataset | Questions | Search only, nDCG@10 |
+|---|---:|---:|
+| ConvFinQA (development half) | 63 | 0.765 |
+| MultiHiertt (development half) | 146 | 0.259 |
+| FinQA | 344 | 0.697 |
+| TAT-QA | 498 | 0.663 |
+
+**7f: quick check of both models, 5 questions per dataset.** Look at `minutes for all` in the last tables to see how long 7g and 7h need.
+These questions count towards the full run.
+
+```python
+!uv run python -m src.run_table_rerank --model=bge --limit=5 --device=cuda --fp16 --artifacts_root=$ART
+!uv run python -m src.run_table_rerank --model=qwen --limit=5 --device=cuda --fp16 --artifacts_root=$ART
+```
+
+**7g: BGE (`BAAI/bge-reranker-v2-m3`), all questions**
+
+```python
+!uv run python -m src.run_table_rerank --model=bge --device=cuda --fp16 --artifacts_root=$ART
+```
+
+**7h: Qwen (`Qwen/Qwen3-Reranker-0.6B`), all questions**
+
+```python
+!uv run python -m src.run_table_rerank --model=qwen --device=cuda --fp16 --artifacts_root=$ART
+```
+
+Each cell stops by itself after 55 minutes and prints `STOPPED`. Run the same cell again (Cells 2-5 first if the runtime was
+recycled) until it prints `DONE`. Do not run two of them at once: they write the same report. The default batch size is 4. If the GPU runs
+out of memory it is halved automatically; on a larger GPU add `--batch_size=16`.
+
+**Download** the folder `$ART/results/table_rerank/`:
+
+| File | Contents |
+|---|---|
+| `report.md` | **Start here.** Scores of the search, the reranker alone and two mixes; time, memory, GPU load and energy |
+| `per_query.csv` | nDCG@10 and the rank of the first correct passage for every question and mix |
+| `scores/*.jsonl` | Reranker scores, seconds and tokens per question |
+| `pools/*.jsonl` | The 100 passages per question from the search |
+| `sessions.jsonl`, `env.jsonl` | Resources per session; GPU, versions and settings |
+
+The mix is chosen on ConvFinQA and MultiHiertt. FinQA and TAT-QA are only read with that choice.
+
 Report only (no GPU work), e.g. after a stop or to re-render:
 
 ```python
