@@ -156,19 +156,47 @@ always known. It also counts any passage with a correct label, which on MultiHie
 Why: the correct passage is usually in the top 10 but first for only about half the questions. Code: `src/run_table_rerank.py` on the branch
 `worktree-long-context-colab`. The reranker reads the 100 best passages of the frozen setup, up to 2,048 tokens each.
 
-**Taken from the owner's summary of the Colab run; the raw files have not been checked here.** Old setup: `bge-m3`, BM25, language model keywords and
-the same BGE reranker, on the same questions.
+Checked from the raw files of the run (Tesla T4, half precision, batch size 4). Scores are mixed half and half with the search. This mix was the best
+one for both models on ConvFinQA and MultiHiertt.
 
-| nDCG@10 | Questions | Old setup | New search only | New search + BGE, half and half | Gain over the old setup [95%] | Added by BGE |
-|---|---:|---:|---:|---:|---|---:|
-| TAT-QA | 200 | 0.523 | 0.660 | **0.676** | +0.153 [+0.105, +0.201] | +0.016 |
-| FinQA | 200 | 0.629 | 0.705 | **0.729** | +0.100 [+0.061, +0.140] | +0.024 |
-| MultiHiertt | 103 | 0.190 | 0.257 | **0.275** | +0.085 [+0.056, +0.116] | +0.018 |
-| ConvFinQA | 63 | 0.710 | **0.765** | 0.762 | +0.052 [+0.016, +0.090] | -0.003 |
+| nDCG@10 | Questions | Search only | + BGE, top 100 | BGE's own gain [95%] | + BGE, top 30 |
+|---|---:|---:|---:|---|---:|
+| TAT-QA | 498 | 0.663 | **0.678** | +0.015 [+0.003, +0.027] | **0.678** |
+| FinQA | 344 | 0.697 | **0.731** | +0.034 [+0.015, +0.053] | 0.722 |
+| MultiHiertt | 146 | 0.259 | **0.274** | +0.015 [+0.001, +0.029] | **0.274** |
+| ConvFinQA | 63 | 0.765 | 0.762 | -0.003 [-0.046, +0.037] | 0.773 |
 
-- **Most of the gain comes from the search, not the reranker.** The ranges are for the gain over the old setup. The range for the part added by BGE is not
-  known yet.
-- The reranker alone is no better than the search. It helps only when mixed half and half.
-- Qwen3-Reranker-0.6B: reported as better on FinQA (+0.024), worse on MultiHiertt (-0.031), and about 2.5 times slower (14 s against 5.5 s per FinQA
-  question). Its TAT-QA run stopped at 5 of 498 questions.
+**BGE adds a small, real gain on three datasets, and 30 passages keep nearly all of it.** Thirty was also the best depth on the two development
+datasets. The reranker alone is below the search on all four.
 
+### BGE against Qwen3-Reranker-0.6B, top 100, same questions
+
+| nDCG@10 | Questions | Search | BGE | Qwen | Both | Qwen against BGE [95%] |
+|---|---:|---:|---:|---:|---:|---|
+| FinQA | 302 of 344 | 0.700 | 0.735 | **0.759** | 0.758 | +0.024 [+0.003, +0.045] |
+| ConvFinQA | 63 | 0.765 | 0.762 | **0.785** | 0.780 | +0.023 [-0.013, +0.064] |
+| MultiHiertt | 146 | 0.259 | **0.274** | 0.243 | 0.264 | -0.031 [-0.053, -0.012] |
+| TAT-QA | 5 of 498 | | | | | not finished |
+
+FinQA and ConvFinQA use the same documents, so Qwen's lead there is one kind of data, not two. TAT-QA has to decide.
+
+### Cost on a T4
+
+| | BGE, top 100 | BGE, top 30 (estimated) | Qwen, top 100 |
+|---|---:|---:|---:|
+| Seconds per question | 3.0 to 6.5 | 0.9 to 1.9 | about 14 (8 on 5 TAT-QA questions) |
+| GPU memory | 1.3 GB | 1.3 GB | 2.4 GB |
+| Energy per 1,000 questions | 59 to 125 Wh | 18 to 38 Wh | about 260 Wh |
+
+The search itself needs no GPU: 15 seconds for all 498 TAT-QA questions, indexing included.
+
+### Against the old setup, as reported by the owner
+
+`bge-m3`, BM25, language model keywords and BGE, on the questions both runs share. These come from the owner's summary and were not recomputed here.
+
+| nDCG@10 | Questions | Old setup | New search + BGE | Gain [95%] |
+|---|---:|---:|---:|---|
+| TAT-QA | 200 | 0.523 | **0.676** | +0.153 [+0.105, +0.201] |
+| FinQA | 200 | 0.629 | **0.729** | +0.100 [+0.061, +0.140] |
+| MultiHiertt | 103 | 0.190 | **0.275** | +0.085 [+0.056, +0.116] |
+| ConvFinQA | 63 | 0.710 | **0.762** | +0.052 [+0.016, +0.090] |
