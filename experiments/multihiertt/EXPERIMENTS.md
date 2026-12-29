@@ -150,3 +150,25 @@ No combination beats the current setup on both. The two datasets differ in why:
 
 On MultiHiertt the signals do find different passages, but simple adding cannot tell when to trust them. The 17 is a best case: it assumes the right signal is
 always known. It also counts any passage with a correct label, which on MultiHiertt often does not hold the answer.
+
+## Round 5: a full-length reranker on Colab
+
+Why: the correct passage is usually in the top 10 but first for only about half the questions. Code: `src/run_table_rerank.py` on the branch
+`worktree-long-context-colab`. The reranker reads the 100 best passages of the frozen setup, up to 2,048 tokens each.
+
+**Taken from the owner's summary of the Colab run; the raw files have not been checked here.** Old setup: `bge-m3`, BM25, language model keywords and
+the same BGE reranker, on the same questions.
+
+| nDCG@10 | Questions | Old setup | New search only | New search + BGE, half and half | Gain over the old setup [95%] | Added by BGE |
+|---|---:|---:|---:|---:|---|---:|
+| TAT-QA | 200 | 0.523 | 0.660 | **0.676** | +0.153 [+0.105, +0.201] | +0.016 |
+| FinQA | 200 | 0.629 | 0.705 | **0.729** | +0.100 [+0.061, +0.140] | +0.024 |
+| MultiHiertt | 103 | 0.190 | 0.257 | **0.275** | +0.085 [+0.056, +0.116] | +0.018 |
+| ConvFinQA | 63 | 0.710 | **0.765** | 0.762 | +0.052 [+0.016, +0.090] | -0.003 |
+
+- **Most of the gain comes from the search, not the reranker.** The ranges are for the gain over the old setup. The range for the part added by BGE is not
+  known yet.
+- The reranker alone is no better than the search. It helps only when mixed half and half.
+- Qwen3-Reranker-0.6B: reported as better on FinQA (+0.024), worse on MultiHiertt (-0.031), and about 2.5 times slower (14 s against 5.5 s per FinQA
+  question). Its TAT-QA run stopped at 5 of 498 questions.
+
