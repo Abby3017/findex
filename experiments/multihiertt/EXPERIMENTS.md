@@ -1,0 +1,76 @@
+# Experiment log: what we tried, why, and what happened
+
+Goal: find the right passages for questions about financial tables, on MultiHiertt and ConvFinQA.
+All scores are nDCG@10 on the development questions unless a row says "test". Higher is better, 1.0 is perfect.
+Difference ranges and every variant are in [RESULTS.md](RESULTS.md). Gains under about 0.02 may be chance: several hundred setups were
+compared on the same 146 and 63 questions.
+
+## Why the scores are low
+
+These five problems are the reason for almost every experiment below.
+
+| | Problem | Example |
+|---|---|---|
+| **P1** | **The question is ambiguous.** No company, and often no year. | "In which section the sum of Net sales has the highest value?" At least 137 passages have a "Net sales" row. |
+| **P2** | **The context was cut off.** The organisers' split separates a table from its title or its introduction. | BlackRock's table begins with "Beginning balance"; the sentence that says which balance is at the end of another passage. |
+| **P3** | **The split hides the table.** One long passage mixes tables and text, so a matching row is diluted. Some passages even join two companies' reports. | NVIDIA's notes follow Con Edison's in one passage. |
+| **P4** | **Numbers and symbols are inconsistent.** Units, brackets, footnote marks, broken characters. | In ConvFinQA a dash became "2014" and "company's" became "company 2019s". |
+| **P5** | **Tables have several levels.** A row means nothing without the heading above it. | "Active" appears under both "Equity" and "Fixed income". |
+
+A sixth problem is in the labels, and no search can fix it: MultiHiertt marks whole report sections as correct. 54% of its correct
+passages hold under a third of the question's words.
+
+## Round 1: splitting, wording and multi-hop search
+
+Start: the project's BM25, 0.138 on MultiHiertt and 0.478 on ConvFinQA.
+
+| Experiment | Problem | Why we tried it | Before | After (MultiHiertt) | What we learned |
+|---|---|---|---:|---:|---|
+| Standard BM25 word weights | | The library gives words such as "the" too much weight | 0.138 | **0.165** | Kept. ConvFinQA 0.478 to 0.572 |
+| Stemming ("sales" to "sale") | | Match different word forms | 0.167 | 0.133 | Hurts: labels are quoted exactly |
+| Word pairs | P1 | "net sales" is more precise than "net" and "sales" | 0.167 | **0.196** | Kept |
+| Tables only | P3 | Tables hold most answers | 0.133 | 0.119 | Hurts: 36% of correct passages have no table |
+| Tables apart from text | P3 | Stop text from diluting the table | 0.133 | 0.156 | Helps |
+| 128 words, 64 overlap | P2, P3 | Small pieces, nothing cut in half | 0.133 | **0.174** | Kept. 256 words is worse (0.149) |
+| Each table row as text | P3, P5 | A row with its headers can be matched alone | 0.196 | **0.209** | Kept |
+| Line before the table on each row | P2 | Give the row its context back | 0.209 | 0.208 | No gain |
+| Several views added up | P3 | Different questions need different pieces | 0.196 | **0.226** | Kept |
+| Quoted row labels and year in one table | P1 | Questions quote row labels word for word | 0.217 | **0.254** | Kept. Largest single gain |
+| Split the question, search each fact | | Multi-hop questions ask for two things | 0.209 | 0.216 | Too small to trust |
+| Two-step search | P2 | Use words of the first result to find the rest | 0.209 | 0.212 | Finds more passages, ranks them no better |
+| Cached keywords from a language model | P1 | Add missing terms | 0.133 | 0.110 | Hurts: the keywords are too general |
+
+**Test score, one run: MultiHiertt 0.111 to 0.220, ConvFinQA 0.385 to 0.696.**
+
+## Round 2: questions, data and embeddings
+
+Start: 0.254 on MultiHiertt, 0.722 on ConvFinQA.
+
+| Experiment | Problem | Why we tried it | MultiHiertt | ConvFinQA | What we learned |
+|---|---|---|---:|---:|---|
+| Question words close together (16 words) | P3 | Long passages match by accident | 0.259 | **0.771** | Kept |
+| + half score without the question's year | P1 | The year is often the only clue | 0.262 | **0.784** | Kept |
+| + move up passages from the same filing as the top 3 | P2 | The labels cover whole sections | **0.286** | 0.785 | Kept for MultiHiertt only. Uses dev labels, scored out of fold |
+| Made-up answer tables (HyDE) | P1 | A guess may be closer to the real table | 0.266 | 0.792 | Not counted: the model may remember the real filing |
+| Question type routing, part weights | P1 | Different questions, different search | 0.260 | 0.710 | No reliable gain |
+| BM25 per field, synonyms, generated text | P5 | Treat labels, headers and text differently | about 0.254 | | No gain |
+| Embeddings trained on our passages | P1 | Match meaning, not words | 0.256 | 0.754 | No gain on both |
+| Pretrained embeddings, `bge-small` | P1 | Same, with a real model | 0.254 | 0.731 | Hurts. Alone: 0.095 and 0.441 |
+| 80/20 mix of embeddings and BM25 | | The project's setting | 0.111 | 0.488 | BM25 alone is better: 0.165 and 0.572 |
+
+## Round 3: rerankers and ideas from papers
+
+Start: 0.262 on MultiHiertt (before the same-filing step), 0.784 on ConvFinQA.
+
+| Experiment | Problem | Why we tried it | MultiHiertt | ConvFinQA | What we learned |
+|---|---|---|---:|---:|---|
+| Small reranker, MiniLM | P1 | Reads question and passage together | 0.252 | 0.724 | Hurts |
+| Strong reranker, `bge-reranker-v2-m3` | P1 | Used by another project | 0.259 | 0.760 | No gain |
+| Same, shown tables with their headers | P2, P5 | It could not see which year a number belonged to | **0.275** | 0.755 | Helps MultiHiertt only |
+| + same-filing step | P2 | Both helped | **0.298** | | Best MultiHiertt dev score; +0.012 over 0.286 is unproven |
+| Split questions at reranking only | | A paper reports gains | 0.273 | 0.760 | No gain |
+| Graph of similar passages (T-RAG paper) | P2 | Link related passages without labels | 0.275 | 0.784 | Links by names help a little |
+| Column and section labels (MixRAG paper) | P5 | Describe columns as well as rows | 0.262 | 0.768 | No gain |
+| Another project's full pipeline, re-created | | It reports 0.776 and 0.759 | 0.133 | 0.585 | Its scoring leaves out failed questions |
+
+<!-- ROUND4 -->
