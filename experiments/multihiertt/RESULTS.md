@@ -1,5 +1,34 @@
 # MultiHiertt and ConvFinQA experiments: results
 
+## Where each idea from the brief is
+
+MultiHiertt dev nDCG@10. "Before" is the same setup without the idea, so each row is a like-for-like comparison.
+
+| Idea in `BRIEF.md` | Code | Before | With the idea |
+|---|---|---:|---:|
+| **1. Pieces, scored by the best piece** | `exp1_represent.py` lines 22 to 25; cutting: `windows` and `table_text` in `text.py`; best piece: `score` in `engine.py` | | |
+| 1a. Tables only | same | 0.133 | 0.119 |
+| 1b. Tables apart from text | same | 0.133 | 0.156 |
+| 1c. 128 words, no overlap | same | 0.133 | 0.163 |
+| 1d. **128 words, 64 overlap** | same | 0.133 | **0.174** |
+| 1e. 256 words, no overlap | same | 0.133 | 0.145 |
+| 1f. 256 words, 128 overlap | same | 0.133 | 0.149 |
+| 1d again, with word pairs and no stemming | `exp3_views.py` | 0.196 | 0.204 |
+| 2. Table rows as text | `exp3_views.py`; `table_views` in `text.py` | 0.196 | 0.209 |
+| 2. Rows without numbers | `exp3_views.py` | 0.209 | 0.212 |
+| 3. Context line in front of each row | `exp3_views.py` ("rows+caption") | 0.209 | 0.208 |
+| 4. Several views per passage | `exp3_views.py` | 0.196 | 0.226 |
+| 5. Multi-hop: split and merge, cover every hop | `hops.py`, `exp4_hops.py` | 0.209 | 0.216, 0.211 |
+| 5. Multi-hop: two steps | `exp5_twostep.py` | 0.209 | 0.212 |
+| 5. Multi-hop: rerank per hop | `r3_focus.py` | 0.275 | 0.273 |
+| 6. Row labels and headers as a separate score | `exp6_query.py` (`quoted_labels`) | 0.217 | 0.251 |
+| 6. BM25F proper | `r2_data.py`, [notes](notes/data_side.md) | | no gain |
+| 7. ColBERT-style matching | `r2_embed_tower.py`; own small model only | 0.254 | 0.262 |
+| 8. Rerank the best setup | `r3_focus.py` | 0.262 | 0.275 |
+
+Rows 1a to 1f used stemmed text, where the full passage scores 0.133. The round 1 table further down compares them with
+unstemmed full text (0.165) instead, which makes the gain look smaller.
+
 ## Round 3 summary (dev only)
 
 A strong reranker (`bge-reranker-v2-m3`), an outside repository, and ideas from five papers ([notes](notes/papers.md)).
