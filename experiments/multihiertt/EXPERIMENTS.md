@@ -200,3 +200,34 @@ The search itself needs no GPU: 15 seconds for all 498 TAT-QA questions, indexin
 | FinQA | 200 | 0.629 | **0.729** | +0.100 [+0.061, +0.140] |
 | MultiHiertt | 103 | 0.190 | **0.275** | +0.085 [+0.056, +0.116] |
 | ConvFinQA | 63 | 0.710 | **0.762** | +0.052 [+0.016, +0.090] |
+
+## Round 6: does training on financial tables carry over?
+
+Why: before training a model ourselves, we test ready-made ones. `bge-small-finance-matryoshka` is `bge-small` trained by its author on 17,643 pairs from
+the TAT-QA training set. Its page names no other training data, so the other three datasets show whether the skill carries over.
+`finance-retriever-bge-small` was trained on 6,000 questions about 10-K text. All read the same key-value rows and text windows.
+
+**Embeddings alone, nDCG@10**
+
+| | bge-small | trained on TAT-QA | gain [95%] | trained on 10-K text |
+|---|---:|---:|---|---:|
+| FinQA (344) | 0.504 | **0.594** | +0.090 [+0.057, +0.124] | 0.498 |
+| ConvFinQA (63) | 0.627 | **0.689** | +0.062 [+0.003, +0.118] | 0.653 |
+| MultiHiertt (146) | 0.179 | 0.186 | +0.007 [-0.019, +0.033] | 0.177 |
+| TAT-QA (498), its own kind of data | 0.425 | **0.541** | +0.115 [+0.088, +0.143] | 0.475 |
+
+**Added to our search at half weight, nDCG@10**
+
+| | search only | + bge-small | + trained on TAT-QA | gain [95%] |
+|---|---:|---:|---:|---|
+| FinQA | 0.697 | 0.697 | **0.715** | +0.018 [+0.004, +0.034] |
+| TAT-QA | 0.663 | 0.659 | 0.673 | +0.010 [+0.003, +0.019] |
+| ConvFinQA | 0.765 | 0.767 | 0.757 | -0.008 [-0.037, +0.018] |
+| MultiHiertt | 0.259 | 0.261 | 0.261 | +0.002 [-0.007, +0.010] |
+
+- **Training on tables carries over** to FinQA and ConvFinQA. Training on 10-K text did not, except on TAT-QA.
+- **It does not help MultiHiertt**, where many correct passages share almost nothing with the question.
+- It is the first embedding model that adds to our search on FinQA. The gain is smaller than BGE reranking (+0.034).
+- Not used, because they were trained on this challenge's own questions: the `stella ... FinanceRAG` models.
+- No BGE or Qwen reranker trained on English financial tables was found on Hugging Face or GitHub.
+
