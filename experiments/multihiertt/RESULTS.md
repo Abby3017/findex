@@ -1,5 +1,7 @@
 # MultiHiertt and ConvFinQA experiments: results
 
+For the short list of what was tried and why, see [EXPERIMENTS.md](EXPERIMENTS.md). This file holds every number.
+
 ## Where each idea from the brief is
 
 MultiHiertt dev nDCG@10. "Before" is the same setup without the idea, so each row is a like-for-like comparison.
@@ -788,3 +790,69 @@ ConvFinQA add: n=63 nDCG@10=0.761 recall@100=0.952 any@100=0.952 | nDCG vs basel
 | columns and sections alone | 0.491 | 0.825 | -0.293 [-0.382, -0.205] | 0.521 / 0.374 | 0.46 / 0.62 | 0.32 |
 | combined + columns and sections | 0.747 | 0.952 | -0.036 [-0.067, -0.007] | 0.754 / 0.722 | 0.92 / 1.00 | 0.54 |
 | combined + half columns and sections | 0.766 | 0.952 | -0.017 [-0.040, +0.003] | 0.771 / 0.749 | 1.00 / 1.00 | 0.57 |
+
+# Round 4: all runs
+
+### Idea 1, against the starting setup
+
+| Idea | Setup | MultiHiertt nDCG@10 | difference [95%] | recall@100 | ConvFinQA nDCG@10 | difference [95%] | recall@100 | pieces per passage |
+|---|---|---:|---|---:|---:|---|---:|---:|
+|  | starting setup | 0.263 | +0.000 [+0.000, +0.000] | 0.335 | 0.769 | +0.000 [+0.000, +0.000] | 0.952 | 12 / 14 |
+| 1 | text and numbers cleaned | 0.259 | -0.003 [-0.014, +0.007] | 0.333 | 0.765 | -0.005 [-0.023, +0.013] | 0.952 | 12 / 14 |
+
+### Ideas 2 to 5 alone, against the cleaned setup
+
+| Idea | Setup | MultiHiertt nDCG@10 | difference [95%] | recall@100 | ConvFinQA nDCG@10 | difference [95%] | recall@100 | pieces per passage |
+|---|---|---:|---|---:|---:|---|---:|---:|
+| 2 | rows removed, text only | 0.230 | -0.029 [-0.042, -0.016] | 0.313 | 0.734 | -0.030 [-0.067, +0.004] | 0.952 | 5 / 9 |
+| 2 | + embeddings of rows | 0.260 | +0.001 [-0.008, +0.010] | 0.337 | 0.757 | -0.007 [-0.028, +0.010] | 0.968 | 12 / 14 |
+| 2 | + embeddings of rows and text | 0.261 | +0.002 [-0.007, +0.010] | 0.339 | 0.767 | +0.002 [-0.018, +0.022] | 0.968 | 12 / 14 |
+| 3 | caption on every row | 0.259 | -0.000 [-0.006, +0.005] | 0.332 | 0.763 | -0.002 [-0.006, +0.000] | 0.952 | 12 / 14 |
+| 3 | caption, section, unit and years on every row | 0.255 | -0.004 [-0.009, +0.001] | 0.335 | 0.757 | -0.008 [-0.022, +0.000] | 0.952 | 12 / 14 |
+| 3 | + one summary per table | 0.252 | -0.007 [-0.014, -0.001] | 0.330 | 0.748 | -0.017 [-0.042, +0.005] | 0.952 | 13 / 15 |
+| 4a | row groups instead of rows | 0.252 | -0.007 [-0.015, +0.001] | 0.316 | 0.750 | -0.015 [-0.034, -0.001] | 0.952 | 7 / 10 |
+| 4a | row groups compete with rows | 0.258 | -0.002 [-0.005, +0.001] | 0.330 | 0.765 | +0.000 [+0.000, +0.000] | 0.952 | 13 / 16 |
+| 4a | + row groups as a separate score | 0.254 | -0.005 [-0.011, +0.000] | 0.330 | 0.748 | -0.016 [-0.042, +0.005] | 0.952 | 13 / 16 |
+| 4b | columns instead of rows | 0.250 | -0.009 [-0.019, +0.000] | 0.320 | 0.758 | -0.007 [-0.022, +0.005] | 0.952 | 9 / 12 |
+| 4b | columns compete with rows | 0.258 | -0.001 [-0.007, +0.004] | 0.334 | 0.764 | -0.001 [-0.002, +0.000] | 0.952 | 15 / 17 |
+| 4b | + columns as a separate score | 0.253 | -0.006 [-0.014, +0.001] | 0.330 | 0.747 | -0.018 [-0.042, +0.002] | 0.952 | 15 / 17 |
+| 5 | + a quarter of the other kind | 0.256 | -0.004 [-0.009, +0.001] | 0.334 | 0.763 | -0.001 [-0.007, +0.003] | 0.952 | 12 / 14 |
+| 5 | + half of the other kind | 0.250 | -0.009 [-0.016, -0.003] | 0.331 | 0.766 | +0.001 [-0.005, +0.007] | 0.952 | 12 / 14 |
+| 5 | table and text added in full | 0.248 | -0.011 [-0.020, -0.003] | 0.327 | 0.744 | -0.020 [-0.044, -0.000] | 0.952 | 12 / 14 |
+
+### Best version of each idea, added one by one
+
+| Idea | Setup | MultiHiertt nDCG@10 | difference [95%] | recall@100 | ConvFinQA nDCG@10 | difference [95%] | recall@100 | pieces per passage |
+|---|---|---:|---|---:|---:|---|---:|---:|
+| 2 | + embeddings of rows and text | 0.261 | +0.002 [-0.007, +0.010] | 0.339 | 0.767 | +0.002 [-0.018, +0.022] | 0.968 | 12 / 14 |
+| 4a | + row groups compete with rows | 0.258 | -0.002 [-0.005, +0.001] | 0.330 | 0.765 | +0.000 [+0.000, +0.000] | 0.952 | 13 / 16 |
+| 4b | + columns compete with rows | 0.258 | -0.001 [-0.007, +0.004] | 0.334 | 0.764 | -0.001 [-0.002, +0.000] | 0.952 | 15 / 17 |
+| 3 | + caption on every row | 0.259 | -0.000 [-0.006, +0.005] | 0.332 | 0.763 | -0.002 [-0.006, +0.000] | 0.952 | 12 / 14 |
+| 5 | + a quarter of the other kind | 0.256 | -0.004 [-0.009, +0.001] | 0.334 | 0.763 | -0.001 [-0.007, +0.003] | 0.952 | 12 / 14 |
+
+Kept: nothing
+
+### The combination, and what each kept idea adds to it
+
+| Idea | Setup | MultiHiertt nDCG@10 | difference [95%] | recall@100 | ConvFinQA nDCG@10 | difference [95%] | recall@100 | pieces per passage |
+|---|---|---:|---|---:|---:|---|---:|---:|
+|  | combination | 0.259 | +0.000 [+0.000, +0.000] | 0.333 | 0.765 | +0.000 [+0.000, +0.000] | 0.952 | 12 / 14 |
+
+### Final check, tatqa
+
+| Setup | nDCG@10 | difference [95%] | recall@100 | correct first | any correct in top 10 |
+|---|---:|---|---:|---:|---:|
+| BM25, rank_bm25, whole passages | 0.433 | +0.000 [+0.000, +0.000] | 0.845 | 0.30 | 0.59 |
+| BM25, standard weights and word pairs, whole passages | 0.591 | +0.158 [+0.130, +0.187] | 0.938 | 0.45 | 0.75 |
+| starting setup | 0.653 | +0.220 [+0.188, +0.252] | 0.954 | 0.51 | 0.81 |
+| frozen combination | 0.663 | +0.230 [+0.199, +0.262] | 0.954 | 0.53 | 0.82 |
+
+### Final check, finqa
+
+| Setup | nDCG@10 | difference [95%] | recall@100 | correct first | any correct in top 10 |
+|---|---:|---|---:|---:|---:|
+| BM25, rank_bm25, whole passages | 0.459 | +0.000 [+0.000, +0.000] | 0.895 | 0.30 | 0.65 |
+| BM25, standard weights and word pairs, whole passages | 0.625 | +0.167 [+0.131, +0.204] | 0.974 | 0.45 | 0.81 |
+| starting setup | 0.699 | +0.240 [+0.202, +0.279] | 0.983 | 0.54 | 0.87 |
+| frozen combination | 0.697 | +0.239 [+0.202, +0.276] | 0.977 | 0.53 | 0.88 |
+

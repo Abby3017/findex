@@ -22,8 +22,8 @@ _DATASETS = ("multiheirtt", "convfinqa")
 _MIN_GAIN = 0.003
 _MAX_LOSS = 0.005
 
-_search: pipeline.TableSearch | None = None
-_data: evaluation.EvaluationSet | None = None
+# Filled once per worker process, which serves a single dataset.
+_WORKER_STATE: dict[str, object] = {}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -35,14 +35,15 @@ class Outcome:
 
 
 def _start_worker(name: str, cache_dir: pathlib.Path) -> None:
-    global _search, _data  # One dataset per worker process.
-    _data = evaluation.load_dev_set(name)
-    _search = pipeline.TableSearch(_data, cache_dir)
+    data = evaluation.load_dev_set(name)
+    _WORKER_STATE["data"] = data
+    _WORKER_STATE["search"] = pipeline.TableSearch(data, cache_dir)
 
 
 def _run_config(config: pipeline.SearchConfig) -> Outcome:
-    result = evaluation.evaluate(_data, _search.search(config))
-    return Outcome(result, _search.pieces_per_passage(config))
+    data, search = _WORKER_STATE["data"], _WORKER_STATE["search"]
+    result = evaluation.evaluate(data, search.search(config))
+    return Outcome(result, search.pieces_per_passage(config))
 
 
 class ExperimentRunner:

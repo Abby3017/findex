@@ -44,6 +44,12 @@ class SearchConfig:
     embedding_weight: float = 0.5
 
 
+def scale_top(scores: np.ndarray) -> np.ndarray:
+    """Scales scores to 0..1 between the 100th best and the best passage."""
+    floor = -np.sort(-scores, axis=1)[:, 99:100]
+    return ranking.scale_by_best(np.maximum(scores - floor, 0))
+
+
 class TableSearch:
     """Scores every passage of an evaluation set for every question.
 
@@ -152,29 +158,60 @@ class TableSearch:
         return ranking.scale_by_best(pooled)
 
     @functools.cache
-    def _embedding_scores(
-        self,
-        clean: bool,
-        kinds: frozenset[_Kind],
-        style: pieces_lib.ContextStyle,
-        bonus: float,
+    def _kind_similarities(
+        self, clean: bool, kind: _Kind, style: pieces_lib.ContextStyle
     ) -> np.ndarray:
+        """Returns the similarity of every question and piece of a kind."""
         # Imported here because loading the model library takes seconds.
         # pylint: disable-next=import-outside-toplevel
         from experiments.multihiertt.table_search import embeddings
 
-        pieces = self._pieces(clean, kinds, style)
-        scores = embeddings.score_texts(
+        pieces = self._pieces(clean, frozenset({kind}), style)
+        return embeddings.score_texts(
             self._questions(clean),
             [piece.text for piece in pieces],
             self._cache_dir,
         )
+
+    @functools.cache
+    def search_by_embedding(
+        self,
+        clean: bool,
+        kinds: frozenset[_Kind],
+        style: pieces_lib.ContextStyle = pieces_lib.ContextStyle.NONE,
+        bonus: float = 0.0,
+    ) -> np.ndarray:
+        """Scores passages by embeddings alone.
+
+        Args:
+            clean: Whether text and numbers are cleaned.
+            kinds: The pieces to search. Each kind is embedded on its own, so
+                vectors are shared between experiments.
+            style: The context line on table pieces.
+            bonus: Share of the weaker of table and text that is added.
+
+        Returns:
+            An array of shape (questions, passages), scaled to 0..1 over the
+            100 best passages. Cosine scores are all alike, so the 100th best
+            counts as zero.
+        """
+        pieces, similarities = [], []
+        for kind in sorted(kinds, key=lambda kind: kind.value):
+            # Context lines do not apply to paragraphs.
+            kind_style = (
+                pieces_lib.ContextStyle.NONE
+                if kind is _Kind.PARAGRAPH
+                else style
+            )
+            pieces += self._pieces(clean, frozenset({kind}), kind_style)
+            similarities.append(
+                self._kind_similarities(clean, kind, kind_style)
+            )
+        scores = np.maximum(np.concatenate(similarities, axis=1), 0)
         pooled = ranking.pool_pieces(
-            np.maximum(scores, 0), pieces, self._passage_count, bonus
+            scores, pieces, self._passage_count, bonus
         )
-        # Cosine scores are all alike, so the 100th best counts as zero.
-        floor = -np.sort(-pooled, axis=1)[:, 99:100]
-        return ranking.scale_by_best(np.maximum(pooled - floor, 0))
+        return scale_top(pooled)
 
     def search(self, config: SearchConfig) -> np.ndarray:
         """Returns scores of shape (questions, passages) for a setup."""
@@ -192,7 +229,7 @@ class TableSearch:
                 0.0,
             )
         if config.embedding_kinds:
-            scores = scores + config.embedding_weight * self._embedding_scores(
+            scores = scores + config.embedding_weight * self.search_by_embedding(
                 config.clean,
                 config.embedding_kinds,
                 config.context_style,

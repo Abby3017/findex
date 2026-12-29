@@ -73,4 +73,40 @@ Start: 0.262 on MultiHiertt (before the same-filing step), 0.784 on ConvFinQA.
 | Column and section labels (MixRAG paper) | P5 | Describe columns as well as rows | 0.262 | 0.768 | No gain |
 | Another project's full pipeline, re-created | | It reports 0.776 and 0.759 | 0.133 | 0.585 | Its scoring leaves out failed questions |
 
-<!-- ROUND4 -->
+## Round 4: your table ideas, in a new clean package
+
+Code: [`table_search/`](table_search/README.md). Versions and the keep rule were fixed before scoring: gain at least 0.003 on average, lose no more than
+0.005 on either dataset. The new code starts at 0.263 and 0.769, close to the old code's 0.262 and 0.784.
+
+| Idea | Problem | Why we tried it | Best version | MultiHiertt | ConvFinQA | What we learned |
+|---|---|---|---|---:|---:|---|
+| Starting setup | | Table rows, text windows, labels, nearby words, year | | 0.263 | 0.769 | |
+| 1. Clean numbers and text | P4 | False years and broken words mislead the search | | 0.259 | 0.765 | No real change. Kept, because the text is now right |
+| 2. Rows as key-value | P3, P5 | A clear meaning for each row | **already in the setup** | **0.259** | **0.765** | Removing rows costs 0.029 and 0.030, so they matter |
+| 2. Embeddings of rows and text | P1 | Match meaning, not only words | added at half weight | 0.261 | 0.767 | Within chance |
+| 3. Caption, section, unit, years on every row | P2 | Rows lose their context | caption only | 0.259 | 0.763 | No gain. Most captions here are guessed from the line above |
+| 3. One summary per table | P2, P5 | A row cannot show what else is in the table | | 0.252 | 0.748 | Hurts |
+| 4a. Row groups | P5 | Keep a heading and its subtotal together | compete with rows | 0.258 | 0.765 | No gain. Instead of rows: 0.252, 0.750 with about a third fewer pieces |
+| 4b. Columns with values | P5 | "Total of everything in 2017" is a column | compete with rows | 0.258 | 0.764 | No gain, about 3 more pieces per passage |
+| 5. Table and text scored together | P3 | Some answers need both | a quarter of the other kind | 0.256 | 0.763 | No gain; more bonus is worse on MultiHiertt |
+| 6. Table continuation | P3 | Tables run over pages | | | | Not testable: page breaks are not in this data |
+
+**No new version passed the rule, so there was nothing to combine.** The likely reason: the quoted-label score, nearby words and rows already use the same information,
+and the questions that still fail are ambiguous (P1) or have unrelated labels, which no table format can fix.
+
+### Final check on data never used before
+
+The setup was frozen and committed first. One run each, all labelled questions.
+
+| nDCG@10 | TAT-QA (498) | FinQA (344) |
+|---|---:|---:|
+| BM25 as in the project (`rank_bm25`, whole passages) | 0.433 | 0.459 |
+| BM25, standard word weights and word pairs | 0.591 | 0.625 |
+| Starting setup | 0.653 | 0.699 |
+| **Frozen setup (cleaned)** | **0.663** | **0.697** |
+| Gain over the project's BM25 [95%] | +0.230 [+0.199, +0.262] | +0.239 [+0.202, +0.276] |
+
+**The setup works on new data.** Most of the gain comes from the simplest change, standard word weights with word pairs. FinQA uses the same documents
+as ConvFinQA, so TAT-QA is the cleaner check. No reranker and no embeddings are used here.
+
+<!-- STUDY -->
