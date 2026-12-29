@@ -109,4 +109,34 @@ The setup was frozen and committed first. One run each, all labelled questions.
 **The setup works on new data.** Most of the gain comes from the simplest change, standard word weights with word pairs. FinQA uses the same documents
 as ConvFinQA, so TAT-QA is the cleaner check. No reranker and no embeddings are used here.
 
+### Does the table format matter to embeddings alone?
+
+Why: in the full setup, word matching can hide what embeddings gain. ConvFinQA, `bge-small`, text windows always included. MultiHiertt is still running.
+
+| Table format | nDCG@10 | difference [95%] |
+|---|---:|---|
+| Raw table markup | 0.523 | |
+| **Rows as key-value** | **0.627** | +0.103 [+0.017, +0.200] |
+| Rows with caption | 0.601 | +0.078 [+0.009, +0.152] |
+| Columns | 0.596 | +0.072 [-0.010, +0.163] |
+| Row groups | 0.578 | +0.054 [-0.026, +0.144] |
+| Table summaries | 0.490 | -0.034 [-0.110, +0.043] |
+| **Rows, row groups and columns together** | **0.643** | +0.120 [+0.033, +0.214] |
+
+**Key-value rows are clearly better than raw tables for embeddings.** The full setup (0.765) does not show it, because it already matches rows by words.
+
+### All ideas at once, as an ensemble
+
+Why: signals that are weak alone can help together, if they find different passages. ConvFinQA; the current setup scores 0.765.
+
+| Combination | nDCG@10 |
+|---|---:|
+| All pieces in one pool, with captions and the table and text bonus | 0.760 |
+| The same + embeddings | 0.754 |
+| Every signal added, equal weight | 0.667 |
+| Rank fusion of every signal | 0.545 |
+
+The table signals do not find different passages: the current setup has a correct passage in its top 10 for 59 of 63 questions, and all six table signals
+together rescue one of the other four.
+
 <!-- STUDY -->

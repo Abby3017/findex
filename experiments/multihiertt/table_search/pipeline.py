@@ -141,13 +141,24 @@ class TableSearch:
         )
 
     @functools.cache
-    def _piece_scores(
+    def score_pieces(
         self,
         clean: bool,
         kinds: frozenset[_Kind],
         style: pieces_lib.ContextStyle,
-        bonus: float,
+        bonus: float = 0.0,
     ) -> np.ndarray:
+        """Scores passages by the best BM25 match among some pieces.
+
+        Args:
+            clean: Whether text and numbers are cleaned.
+            kinds: The pieces that compete.
+            style: The context line on table pieces.
+            bonus: Share of the weaker of table and text that is added.
+
+        Returns:
+            An array of shape (questions, passages), best passage at 1.0.
+        """
         pieces = self._pieces(clean, kinds, style)
         scores = bm25.score_texts(
             self._questions(clean), [piece.text for piece in pieces]
@@ -215,14 +226,14 @@ class TableSearch:
 
     def search(self, config: SearchConfig) -> np.ndarray:
         """Returns scores of shape (questions, passages) for a setup."""
-        scores = self._shared_scores(config.clean) + self._piece_scores(
+        scores = self._shared_scores(config.clean) + self.score_pieces(
             config.clean,
             config.main_kinds,
             config.context_style,
             config.other_kind_bonus,
         )
         if config.extra_kind is not None:
-            scores = scores + config.extra_weight * self._piece_scores(
+            scores = scores + config.extra_weight * self.score_pieces(
                 config.clean,
                 frozenset({config.extra_kind}),
                 config.context_style,
@@ -235,10 +246,14 @@ class TableSearch:
                 config.context_style,
                 config.other_kind_bonus,
             )
-        factors = signals.year_factors(
-            self._questions(config.clean), self._full_texts(config.clean)
+        return scores * self.year_factors(config.clean)
+
+    @functools.cache
+    def year_factors(self, clean: bool) -> np.ndarray:
+        """Returns 0.5 where a passage lacks the question's years, else 1."""
+        return signals.year_factors(
+            self._questions(clean), self._full_texts(clean)
         )
-        return scores * factors
 
     def pieces_per_passage(self, config: SearchConfig) -> float:
         """Returns how many pieces a passage has on average in a setup."""
