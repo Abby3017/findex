@@ -231,3 +231,48 @@ the TAT-QA training set. Its page names no other training data, so the other thr
 - Not used, because they were trained on this challenge's own questions: the `stella ... FinanceRAG` models.
 - No BGE or Qwen reranker trained on English financial tables was found on Hugging Face or GitHub.
 
+
+## Round 7: row groups, columns and voting in the full search
+
+Why: earlier we added only rows and text windows to the full search as embeddings. Row groups, columns and "several matching pieces count" had been tested
+on embeddings alone, never in the full search. Details: `notes/embedding_voting.md`.
+
+The setup was chosen on ConvFinQA and MultiHiertt from 16 (two models, four mixes, best piece or voting): `bge-small`, rows + columns, best piece.
+
+| nDCG@10 | Search only | + rows | + rows and columns | against search [95%] |
+|---|---:|---:|---:|---|
+| ConvFinQA (63), used to choose | 0.765 | 0.767 | 0.769 | +0.004 [-0.017, +0.024] |
+| MultiHiertt (146), used to choose | 0.259 | 0.262 | 0.260 | +0.001 [-0.008, +0.009] |
+| FinQA (344), check | 0.697 | 0.697 | 0.703 | +0.005 [-0.007, +0.019] |
+| TAT-QA (498), check | 0.663 | 0.659 | 0.663 | -0.000 [-0.008, +0.008] |
+
+- **It does not help.** Every range includes zero, for all 16 setups.
+- **Columns help embeddings alone** by 0.007 to 0.017, but the word search already finds the same passages.
+- **Voting is worse than the best piece** when embeddings are used alone, by 0.045 to 0.214. Added to the search it makes no clear difference.
+
+**Lesson:** cutting tables in more ways does not improve the full search. We stop here with new kinds of pieces for these small models.
+
+## Round 8: an agent that follows linked passages (20 questions)
+
+Why: on MultiHiertt the other correct passages are mostly parts of the same report section and share few words with the question. A person would find them by
+reading on from a good passage. We test if an agent can, and if simple text clues are enough. Details: `notes/agent_pilot.md`.
+
+Per question the agent had 5 searches and 15 reads. It never saw ids or labels, and all answers were saved before scoring.
+
+| MultiHiertt, nDCG@10 | 20 random development questions | All 146 |
+|---|---:|---:|
+| Search only | 0.286 | 0.259 |
+| Simple text clues, no language model | 0.304 | **0.241** |
+| **Agent** | **0.443** | not run |
+
+- **The agent gains 0.157** [+0.072, +0.241]. It was better on 11 questions, equal on 8 and worse on 1. Recomputed with separate scoring code.
+- **About half of the gain is a better first passage**: correct for 16 of 20 questions, against 11. The rest is related passages below it.
+- **The simple clues fail.** On all 146 questions they lose 0.018. The same names and years appear all over a report.
+- **Most of the added passages do not help to answer.** Only 3 of the 10 hold any of the figures asked for. The other 7 match the labels only.
+- **The ceiling is low.** The agent was shown only 30 of the 79 correct passages, and at least 13 of the 79 are about another company.
+- **Estimated cost:** 37 seconds and about 0.28 dollars per question.
+
+**Limits:** 20 questions, one run and one model. These are public reports, so the model may remember some. It declared outside knowledge on 6 questions.
+
+**Lesson:** reading the candidates is what helps, above all to choose the first passage. Next to test, if wanted: a language model that only orders the top
+passages, which is cheaper, against the agent on the other 126 development questions.
