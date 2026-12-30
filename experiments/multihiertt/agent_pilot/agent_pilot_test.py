@@ -5,6 +5,7 @@ import json
 import numpy as np
 import pytest
 
+from experiments.multihiertt.agent_pilot import audit
 from experiments.multihiertt.agent_pilot import clues
 from experiments.multihiertt.agent_pilot import prepare
 from experiments.multihiertt.agent_pilot import score_pilot
@@ -126,3 +127,10 @@ def test_unknown_codes_are_refused(tmp_path):
 def test_put_first_keeps_the_rest_in_order():
     scores = score_pilot.put_first(np.array([5.0, 4.0, 3.0, 2.0]), [3, 1])
     assert np.argsort(-scores).tolist() == [3, 1, 0, 2]
+
+
+def test_audit_reports_only_other_commands():
+    allowed = "cd /x && ./ask read Q01 ABC | head -5\nA=/x/ask; $A start Q02"
+    assert not audit.find_other_commands(allowed, "/x/ask")
+    peek = "/x/ask start Q01; cat /data/labels.tsv; head /data/labels.tsv"
+    assert len(audit.find_other_commands(peek, "/x/ask")) == 2

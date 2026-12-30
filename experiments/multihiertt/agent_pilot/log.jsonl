@@ -1,0 +1,244 @@
+{"time": 1798664219.4, "handle": "Q01", "action": "start", "argument": "", "output_length": 5037}
+{"time": 1798664223.8, "handle": "Q01", "action": "read", "argument": "LNC", "output_length": 3490}
+{"time": 1798664225.5, "handle": "Q01", "action": "read", "argument": "MEH", "output_length": 2088}
+{"time": 1798664227.2, "handle": "Q01", "action": "read", "argument": "WLJ", "output_length": 2230}
+{"time": 1798664228.8, "handle": "Q01", "action": "read", "argument": "RAX", "output_length": 4899}
+{"time": 1798664230.4, "handle": "Q01", "action": "related", "argument": "MEH", "output_length": 7600}
+{"time": 1798664231.9, "handle": "Q01", "action": "related", "argument": "LNC", "output_length": 8476}
+{"time": 1798664233.4, "handle": "Q01", "action": "related", "argument": "WLJ", "output_length": 8082}
+{"time": 1798664241.2, "handle": "Q01", "action": "search", "argument": "The following table presents the results of operations of our Asset Management segment / Annuities segment years ended December 31, 2009 2008 change, pretax income", "output_length": 9817}
+{"time": 1798664243.1, "handle": "Q01", "action": "search", "argument": "Advice & Wealth Management segment 2009 compared to 2008 net investment income increased, general and administrative expense, Asset Management segment managed assets Threadneedle", "output_length": 9749}
+{"time": 1798664244.6, "handle": "Q01", "action": "read", "argument": "KWB", "output_length": 3718}
+{"time": 1798664246.1, "handle": "Q01", "action": "read", "argument": "JIE", "output_length": 2658}
+{"time": 1798664247.7, "handle": "Q01", "action": "read", "argument": "ITB", "output_length": 3143}
+{"time": 1798664249.3, "handle": "Q01", "action": "read", "argument": "YQM", "output_length": 2694}
+{"time": 1798664256.8, "handle": "Q01", "action": "read", "argument": "LJG", "output_length": 5120}
+{"time": 1798664258.3, "handle": "Q01", "action": "read", "argument": "KWB", "output_length": 3717}
+{"time": 1798664259.8, "handle": "Q01", "action": "read", "argument": "JIE", "output_length": 2658}
+{"time": 1798664261.4, "handle": "Q01", "action": "read", "argument": "ITB", "output_length": 3143}
+{"time": 1798664263.0, "handle": "Q01", "action": "read", "argument": "YQM", "output_length": 2694}
+{"time": 1798664264.5, "handle": "Q01", "action": "refused", "request": "search", "argument": "Asset Management segment results 2009 2008 managed assets net flows; Advice & Wealth Management general and administrative expense increased 2009"}
+{"time": 1798664274.5, "handle": "Q01", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"Ameriprise Financial\",\n\"passages\": [\n{\"code\":\"LNC\",\"role\":\"answers\",\"reason\":\"Protection segment table, single 2009 column: 1,972 less 47 and 97 leaves 1,828; question names no segment, so other segment tables are possible\"},\n{\"code\":\"WLJ\",\"role\":\"same section\",\"reason\":\"Advice & Wealth Management table of the same 2009 v 2008 discussion; alternative answer (297+85=382)\"},\n{\"code\":\"LJG\",\"role\":\"same section\",\"reason\":\"Annuities table, same report; G&A 192 continues in LNC; alternative answer 1,580\"},\n{\"code\":\"ITB\",\"role\":\"same section\",\"reason\":\"Continues Protection discussion (premiums, other revenues 386, DAC 159) and Corporate & Other table\"},\n{\"code\":\"JIE\",\"role\":\"same section\",\"reason\":\"End of Asset Management and start of Annuities text, 2009 v 2008\"},\n{\"code\":\"KWB\",\"role\":\"same section\",\"reason\":\"Opens the segment section; totals 3,216, 2,265, 1,971 agree with the segment tables\"}\n],\n\"outside_knowledge\": \"none\"}\n", "output_length": 13}
+{"time": 1798664276.0, "handle": "Q02", "action": "start", "argument": "", "output_length": 3976}
+{"time": 1798664280.7, "handle": "Q02", "action": "read", "argument": "EWW", "output_length": 2356}
+{"time": 1798664282.3, "handle": "Q02", "action": "read", "argument": "GCI", "output_length": 2804}
+{"time": 1798664283.9, "handle": "Q02", "action": "read", "argument": "QFK", "output_length": 2977}
+{"time": 1798664285.4, "handle": "Q02", "action": "related", "argument": "GCI", "output_length": 7952}
+{"time": 1798664287.3, "handle": "Q02", "action": "search", "argument": "CECONY gas sales and deliveries Thousands of Dt Delivered, Total firm sales and transportation, Interruptible sales, variation, percent variation", "output_length": 8769}
+{"time": 1798664298.2, "handle": "Q02", "action": "read", "argument": "MHT", "output_length": 3841}
+{"time": 1798664299.7, "handle": "Q02", "action": "read", "argument": "XDA", "output_length": 4114}
+{"time": 1798664301.3, "handle": "Q02", "action": "read", "argument": "PBH", "output_length": 3253}
+{"time": 1798664302.9, "handle": "Q02", "action": "related", "argument": "EWW", "output_length": 7783}
+{"time": 1798664304.9, "handle": "Q02", "action": "search", "argument": "CECONY's results of gas operations for the year ended December 31, 2017 compared with 2016; gas sales and deliveries, excluding off-system sales, in 2017 compared with 2016 were", "output_length": 7425}
+{"time": 1798664313.9, "handle": "Q02", "action": "search", "argument": "Gas 2017 compared with 2016 other operations and maintenance expenses, depreciation and amortization increased due to higher gas utility plant balances, taxes other than income taxes; Steam CECONY's results of steam operations 2017", "output_length": 8538}
+{"time": 1798664315.4, "handle": "Q02", "action": "read", "argument": "NPW", "output_length": 533}
+{"time": 1798664316.9, "handle": "Q02", "action": "read", "argument": "TNU", "output_length": 2572}
+{"time": 1798664318.3, "handle": "Q02", "action": "read", "argument": "OSG", "output_length": 672}
+{"time": 1798664324.6, "handle": "Q02", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"CECONY (Con Edison)\",\n\"passages\": [\n{\"code\":\"EWW\",\"role\":\"answers\",\"reason\":\"Gas table 2017 v 2016: lowest interruptible volume 7,553 in 2017, total firm +6.9%; the question gives no year, and tables of other years fit equally well\"},\n{\"code\":\"NPW\",\"role\":\"same section\",\"reason\":\"2017 v 2016 gas results table (revenues 1,901/1,508), ends announcing the EWW table\"},\n{\"code\":\"TNU\",\"role\":\"same section\",\"reason\":\"Ends announcing the 2017 gas results table in NPW\"},\n{\"code\":\"GCI\",\"role\":\"answers\",\"reason\":\"Alternative, not the same section as EWW: 2014 v 2013 table, lowest 10,498 in 2014, +12.7%\"},\n{\"code\":\"XDA\",\"role\":\"answers\",\"reason\":\"Alternative, not the same section as EWW: 2018 v 2017 table, lowest 7,351 in 2018, +13.2%\"},\n{\"code\":\"MHT\",\"role\":\"answers\",\"reason\":\"Alternative, not the same section as EWW: 2015 v 2014 table, lowest 6,332 in 2015, +3.9%\"}\n],\n\"outside_knowledge\": \"none\"}\n", "output_length": 13}
+{"time": 1798664326.0, "handle": "Q03", "action": "start", "argument": "", "output_length": 3951}
+{"time": 1798664332.8, "handle": "Q03", "action": "read", "argument": "HTD", "output_length": 2536}
+{"time": 1798664334.2, "handle": "Q03", "action": "read", "argument": "ZCR", "output_length": 3241}
+{"time": 1798664335.7, "handle": "Q03", "action": "related", "argument": "HTD", "output_length": 8729}
+{"time": 1798664337.5, "handle": "Q03", "action": "search", "argument": "JPMorgan Chase 2008 allowance for credit losses, wholesale and consumer, summary of changes in the allowance, provision for credit losses Washington Mutual", "output_length": 9450}
+{"time": 1798664339.4, "handle": "Q03", "action": "search", "argument": "Investment Bank line of business table wholesale loans, lending-related commitments, nonperforming loans, net charge-offs, allowance by business segment", "output_length": 9353}
+{"time": 1798664346.4, "handle": "Q03", "action": "read", "argument": "EXU", "output_length": 983}
+{"time": 1798664347.8, "handle": "Q03", "action": "read", "argument": "LRG", "output_length": 2782}
+{"time": 1798664349.2, "handle": "Q03", "action": "read", "argument": "OMN", "output_length": 4467}
+{"time": 1798664350.6, "handle": "Q03", "action": "read", "argument": "OGP", "output_length": 4854}
+{"time": 1798664352.1, "handle": "Q03", "action": "read", "argument": "XDF", "output_length": 4277}
+{"time": 1798664353.5, "handle": "Q03", "action": "related", "argument": "EXU", "output_length": 7903}
+{"time": 1798664359.0, "handle": "Q03", "action": "search", "argument": "ALLOWANCE FOR CREDIT LOSSES JPMorgan Chase's allowance for credit losses covers the wholesale and consumer loan portfolios, risk management reviews, as of December 31, 2008 deemed appropriate", "output_length": 9048}
+{"time": 1798664365.1, "handle": "Q03", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"JPMorgan Chase & Co.\",\n\"passages\": [\n{\"code\":\"HTD\",\"role\":\"answers\",\"reason\":\"Three column sections; Investment Bank is over 1,000 in provision for loan losses (2,216) and total provision (2,015), not in lending-related commitments\"},\n{\"code\":\"OMN\",\"role\":\"same section\",\"reason\":\"2008/2007 allowance and net charge-offs by segment; totals 23,164 and 6,545 match OGP. Could itself be the answer: IB over 1,000 only under allowance for loan losses\"},\n{\"code\":\"XDF\",\"role\":\"same section\",\"reason\":\"Same table as OMN, followed by unrelated text\"},\n{\"code\":\"EXU\",\"role\":\"same section\",\"reason\":\"Provision for credit losses text for 2008 that belongs with the HTD table\"},\n{\"code\":\"LRG\",\"role\":\"same section\",\"reason\":\"2008 Annual Report p.110 text on the allowance, 23.8 billion\"},\n{\"code\":\"OGP\",\"role\":\"same section\",\"reason\":\"Allowance roll-forward 2008/2007; provisions 21,237 and -258 match HTD\"}\n],\n\"outside_knowledge\": \"none\"}\n", "output_length": 13}
+{"time": 1798664366.5, "handle": "Q04", "action": "start", "argument": "", "output_length": 5183}
+{"time": 1798664374.2, "handle": "Q04", "action": "search", "argument": "consolidated results of operations year ended December 31, 2009 compared to 2008 Management and financial advice fees Distribution fees Net investment income Premiums change", "output_length": 9674}
+{"time": 1798664375.7, "handle": "Q04", "action": "read", "argument": "WFE", "output_length": 13242}
+{"time": 1798664377.1, "handle": "Q04", "action": "read", "argument": "ZQA", "output_length": 5107}
+{"time": 1798664378.9, "handle": "Q04", "action": "search", "argument": "Net investment income increased percent, distribution fees decreased, Ameriprise segment results of operations operating basis table", "output_length": 9872}
+{"time": 1798664390.8, "handle": "Q04", "action": "read", "argument": "XJT", "output_length": 3782}
+{"time": 1798664392.3, "handle": "Q04", "action": "read", "argument": "XCS", "output_length": 5092}
+{"time": 1798664394.3, "handle": "Q04", "action": "search", "argument": "Protection segment 2012 compared to 2011 pretax operating income expenses benefits claims auto and home; Annuities segment operating basis 2012 2011 amortization of DAC unlocking", "output_length": 9793}
+{"time": 1798664395.8, "handle": "Q04", "action": "read", "argument": "AUC", "output_length": 12446}
+{"time": 1798664405.4, "handle": "Q04", "action": "read", "argument": "QRP", "output_length": 4356}
+{"time": 1798664407.0, "handle": "Q04", "action": "read", "argument": "SKD", "output_length": 3732}
+{"time": 1798664408.5, "handle": "Q04", "action": "read", "argument": "CFI", "output_length": 7906}
+{"time": 1798664410.0, "handle": "Q04", "action": "read", "argument": "VLL", "output_length": 2578}
+{"time": 1798664412.1, "handle": "Q04", "action": "search", "argument": "2012 Annuities and Protection expenses: variable annuity net outflows closed book third party; benefits claims losses 2012 compared to 2011 auto and home catastrophe Superstorm Sandy; Corporate & Other segment", "output_length": 9060}
+{"time": 1798664419.5, "handle": "Q04", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"Ameriprise Financial\",\n\"passages\": [\n{\"code\":\"WFE\",\"role\":\"answers\",\"reason\":\"Protection 2012 v 2011: lowest distribution fees 91 in 2012, net investment income 430 v 426, +1%; the question names no segment or year, so this is a best guess\"},\n{\"code\":\"QRP\",\"role\":\"same section\",\"reason\":\"Annuities 2012 v 2011 with the segment description; it precedes Protection, and the 43 million model adjustment carries on into the start of WFE\"},\n{\"code\":\"CFI\",\"role\":\"same section\",\"reason\":\"2012/2011 segment summary and unlocking table; Protection 2,088/1,690/398 and Annuities figures agree\"},\n{\"code\":\"VLL\",\"role\":\"same section\",\"reason\":\"Corporate & Other 2012 v 2011 operating table; net 20, expenses 290 and loss 270 agree with CFI\"},\n{\"code\":\"OLZ\",\"role\":\"answers\",\"reason\":\"Alternative from a different report, not the same section as WFE: Protection 2009 v 2008, lowest distribution fees 97 in 2009, net investment income +67%\"},\n{\"code\":\"SKD\",\"role\":\"answers\",\"reason\":\"Alternative: same Protection 2012 v 2011 figures, but benefits and G&A are recast (1,146 and 224), so probably another year's report\"}\n],\n\"outside_knowledge\": \"none\"}\n", "output_length": 13}
+{"time": 1798664219.2, "handle": "Q05", "action": "start", "argument": "", "output_length": 4039}
+{"time": 1798664223.2, "handle": "Q05", "action": "read", "argument": "BYV", "output_length": 3880}
+{"time": 1798664224.9, "handle": "Q05", "action": "read", "argument": "AVZ", "output_length": 12043}
+{"time": 1798664226.6, "handle": "Q05", "action": "read", "argument": "VKX", "output_length": 7895}
+{"time": 1798664228.2, "handle": "Q05", "action": "read", "argument": "UMV", "output_length": 2225}
+{"time": 1798664230.2, "handle": "Q05", "action": "search", "argument": "effect of reserve re-estimates net of reinsurance on calendar year operations by accident year Total calendar year effect Canada", "output_length": 8403}
+{"time": 1798664236.4, "handle": "Q05", "action": "related", "argument": "BYV", "output_length": 7450}
+{"time": 1798664238.0, "handle": "Q05", "action": "related", "argument": "VKX", "output_length": 7529}
+{"time": 1798664239.6, "handle": "Q05", "action": "related", "argument": "AVZ", "output_length": 8246}
+{"time": 1798664241.6, "handle": "Q05", "action": "search", "argument": "Everest Ten Year GAAP Loss Development Table net of reinsurance reserves re-estimated cumulative redundancy (deficiency) asbestos", "output_length": 8881}
+{"time": 1798664251.3, "handle": "Q05", "action": "read", "argument": "YWJ", "output_length": 3057}
+{"time": 1798664342.6, "handle": "Q05", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Everest Re\",\"passages\":[\n{\"code\":\"BYV\",\"role\":\"answers\",\"reason\":\"Re-estimate table for ten years to 2013 with Total calendar year effect; largest is $211.8M in 2008; includes its own intro and closing text\"},\n{\"code\":\"AVZ\",\"role\":\"answers\",\"reason\":\"Alternative, not same section: next year's report (to 2014) has the same row; largest also 211.8 in 2008\"},\n{\"code\":\"VKX\",\"role\":\"answers\",\"reason\":\"Alternative, not same section: report to 2015 has the same row; largest is 220.5 in 2015\"}],\n\"outside_knowledge\":\"none; company name comes from passage YWJ (Everest Re, same Ten Year/A&E wording). The question does not say which report year is meant\"}\n", "output_length": 13}
+{"time": 1798664252.7, "handle": "Q06", "action": "start", "argument": "", "output_length": 4391}
+{"time": 1798664264.9, "handle": "Q06", "action": "read", "argument": "YGI", "output_length": 5693}
+{"time": 1798664266.4, "handle": "Q06", "action": "related", "argument": "YGI", "output_length": 7401}
+{"time": 1798664268.2, "handle": "Q06", "action": "search", "argument": "Waste Management operating expenses 2013 compared to 2012 fuel, disposal and franchise fees, landfill operating costs, risk management increase driven by", "output_length": 8027}
+{"time": 1798664286.0, "handle": "Q06", "action": "search", "argument": "Our operating expenses include labor and related benefits, transfer and disposal costs, maintenance and repairs, subcontractor costs (excluding depreciation and amortization) Greenstar RCI Wheelabrator 2013", "output_length": 9352}
+{"time": 1798664287.9, "handle": "Q06", "action": "search", "argument": "selling, general and administrative expenses labor and related benefits professional fees provision for bad debts other period-to-period change 2013 2012 2011 table", "output_length": 8403}
+{"time": 1798664302.8, "handle": "Q06", "action": "refused", "request": "read", "argument": "JKE"}
+{"time": 1798664304.4, "handle": "Q06", "action": "read", "argument": "WXZ", "output_length": 1931}
+{"time": 1798664305.9, "handle": "Q06", "action": "refused", "request": "related", "argument": "JKE"}
+{"time": 1798664324.5, "handle": "Q06", "action": "search", "argument": "\u2030 Risk management, landfill operating costs, disposal and franchise fees 2013 compared to 2012 Oakleaf Greenstar; depreciation and amortization of landfill airspace; operating expenses comprised of (i) labor (ii) transfer and disposal", "output_length": 8405}
+{"time": 1798664330.6, "handle": "Q06", "action": "read", "argument": "TAB", "output_length": 3930}
+{"time": 1798664332.1, "handle": "Q06", "action": "read", "argument": "AJP", "output_length": 7165}
+{"time": 1798664344.1, "handle": "Q06", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Waste Management, Inc.\",\"passages\":[\n{\"code\":\"YGI\",\"role\":\"answers\",\"reason\":\"Operating expense table: 2013 labor 2,506, transfer 973, maintenance 1,181, subcontractor 1,182 (sum 5,842)\"},\n{\"code\":\"TAB\",\"role\":\"same section\",\"reason\":\"Depreciation and amortization table 2013/2012/2011 in the same period-to-period format; next part of the results discussion\"},\n{\"code\":\"WXZ\",\"role\":\"same section\",\"reason\":\"Restructuring table 2013/2012/2011, with Greenstar, RCI, Oakleaf and July 2012 restructuring as in YGI\"}],\n\"outside_knowledge\":\"none; TAB and WXZ are neighbouring subsections of the results discussion, not the operating expense subsection itself\"}\n", "output_length": 13}
+{"time": 1798664254.2, "handle": "Q07", "action": "start", "argument": "", "output_length": 3723}
+{"time": 1798664269.7, "handle": "Q07", "action": "read", "argument": "LYZ", "output_length": 3044}
+{"time": 1798664271.3, "handle": "Q07", "action": "read", "argument": "NSU", "output_length": 3482}
+{"time": 1798664272.8, "handle": "Q07", "action": "related", "argument": "NSU", "output_length": 6633}
+{"time": 1798664289.6, "handle": "Q07", "action": "search", "argument": "freight revenue by commodity group 2013 2012 2011 agricultural automotive chemicals coal industrial products intermodal Mexico business", "output_length": 7061}
+{"time": 1798664291.4, "handle": "Q07", "action": "search", "argument": "Union Pacific 2013 operating expenses compensation and benefits fuel locomotive diesel fuel price 2013 versus 2012", "output_length": 8033}
+{"time": 1798664307.3, "handle": "Q07", "action": "read", "argument": "ILG", "output_length": 2852}
+{"time": 1798664308.7, "handle": "Q07", "action": "read", "argument": "DVR", "output_length": 114}
+{"time": 1798664310.3, "handle": "Q07", "action": "related", "argument": "ILG", "output_length": 6746}
+{"time": 1798664314.3, "handle": "Q07", "action": "search", "argument": "2013 fuel expense locomotive diesel fuel price per gallon gross ton-miles 2013 compensation and benefits wage inflation training Operating Expenses % Change 2013 v 2012", "output_length": 7003}
+{"time": 1798664345.6, "handle": "Q07", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Union Pacific\",\"passages\":[\n{\"code\":\"NSU\",\"role\":\"answers\",\"reason\":\"2013 report: fuel surcharge freight revenues $2.6B in 2013 and $2.6B in 2012, essentially flat\"},\n{\"code\":\"ILG\",\"role\":\"same section\",\"reason\":\"Operating expense discussion 2013 v 2012 v 2011, same logistics management arrangement; later part of the results section\"},\n{\"code\":\"LYZ\",\"role\":\"answers\",\"reason\":\"Alternative, not same section: 2014 report repeats $2.6B for 2013 and 2012, essentially flat\"}],\n\"outside_knowledge\":\"Company name inferred from recognising the six commodity groups wording; passage APS names Union Pacific with the same groups\"}\n", "output_length": 13}
+{"time": 1798664255.8, "handle": "Q08", "action": "start", "argument": "", "output_length": 4601}
+{"time": 1798664274.3, "handle": "Q08", "action": "read", "argument": "GUI", "output_length": 5385}
+{"time": 1798664275.8, "handle": "Q08", "action": "read", "argument": "PDE", "output_length": 3337}
+{"time": 1798664277.3, "handle": "Q08", "action": "related", "argument": "GUI", "output_length": 7639}
+{"time": 1798664293.1, "handle": "Q08", "action": "search", "argument": "Citigroup pretax and after-tax changes in each component of AOCI 2018 2017 2016 tax effect after-tax", "output_length": 8867}
+{"time": 1798664295.1, "handle": "Q08", "action": "search", "argument": "Citigroup recognized pretax gain (loss) related to amounts in AOCI reclassified to Consolidated Statement of Income realized (gains) losses on sales of investments benefit plans amortization", "output_length": 7907}
+{"time": 1798664312.3, "handle": "Q08", "action": "search", "argument": "Citi 2018 change, net of taxes AOCI pretax tax effect after-tax balance December 31, 2018 December 31, 2017 net unrealized gains investment securities debt valuation adjustment CTA excluded component of fair value hedges", "output_length": 8485}
+{"time": 1798664326.0, "handle": "Q08", "action": "related", "argument": "PDE", "output_length": 6810}
+{"time": 1798664347.1, "handle": "Q08", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Citigroup\",\"passages\":[\n{\"code\":\"GUI\",\"role\":\"answers\",\"reason\":\"Note 19 AOCI table with the exact row Change, net of taxes for 2016 (-3,022), 2017 (-2,791), 2018 (-2,499); holds its own heading and footnotes\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664219.8, "handle": "Q09", "action": "start", "argument": "", "output_length": 4842}
+{"time": 1798664223.8, "handle": "Q09", "action": "read", "argument": "JOK", "output_length": 5490}
+{"time": 1798664225.6, "handle": "Q09", "action": "related", "argument": "JOK", "output_length": 6836}
+{"time": 1798664227.6, "handle": "Q09", "action": "search", "argument": "Corporate and other bonds Total asset-backed fixed maturity securities CNA gross unrealized losses in millions", "output_length": 8991}
+{"time": 1798664234.8, "handle": "Q09", "action": "search", "argument": "December 31, 2015 Level 1 Level 2 Level 3 Total Corporate and other bonds life settlement contracts payable to brokers fixed maturities trading", "output_length": 7407}
+{"time": 1798664236.8, "handle": "Q09", "action": "search", "argument": "Level 3 reconciliation Balance January 1, 2016 net realized gains losses transfers into Level 3 life settlement contracts CNA Fair Value (Continued) valuation methodologies", "output_length": 9137}
+{"time": 1798664247.6, "handle": "Q09", "action": "search", "argument": "Loews December 31, 2015 (In millions) Fixed maturity securities: Corporate and other bonds; States, municipalities; Residential mortgage-backed; Redeemable preferred stock; Fixed maturities available-for-sale; Diamond Offshore Boardwalk", "output_length": 9718}
+{"time": 1798664255.6, "handle": "Q09", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"Loews Corporation (parent of CNA)\",\n \"passages\": [{\"code\":\"JOK\",\"role\":\"answers\",\"reason\":\"Fair value table at December 31, 2016 with Corporate and other bonds and Total asset-backed by level, in millions\"}],\n \"outside_knowledge\": \"The passage names only CNA and 'the Company'; that the reporting parent is Loews is from memory. It did not affect the choice of passage.\"}\n", "output_length": 13}
+{"time": 1798664238.3, "handle": "Q10", "action": "start", "argument": "", "output_length": 4470}
+{"time": 1798664257.2, "handle": "Q10", "action": "read", "argument": "IMX", "output_length": 7600}
+{"time": 1798664258.7, "handle": "Q10", "action": "related", "argument": "IMX", "output_length": 7791}
+{"time": 1798664260.5, "handle": "Q10", "action": "search", "argument": "contractual obligations table Interest Operating leases by year of expected payment, increase in operating leases", "output_length": 8036}
+{"time": 1798664262.0, "handle": "Q10", "action": "read", "argument": "SUT", "output_length": 4507}
+{"time": 1798664263.6, "handle": "Q10", "action": "read", "argument": "IGH", "output_length": 4271}
+{"time": 1798664268.6, "handle": "Q10", "action": "read", "argument": "XWL", "output_length": 4152}
+{"time": 1798664270.1, "handle": "Q10", "action": "read", "argument": "SDO", "output_length": 3576}
+{"time": 1798664271.6, "handle": "Q10", "action": "read", "argument": "LJF", "output_length": 599}
+{"time": 1798664273.1, "handle": "Q10", "action": "related", "argument": "SDO", "output_length": 7174}
+{"time": 1798664281.0, "handle": "Q10", "action": "search", "argument": "in millions Long-term borrowings: Principal Interest Operating leases Purchase obligations Investment commitments Total contractual obligations Contingent payments related to business acquisitions", "output_length": 7785}
+{"time": 1798664282.5, "handle": "Q10", "action": "read", "argument": "VWN", "output_length": 5113}
+{"time": 1798664284.1, "handle": "Q10", "action": "read", "argument": "MTD", "output_length": 1079}
+{"time": 1798664292.8, "handle": "Q10", "action": "related", "argument": "XWL", "output_length": 6701}
+{"time": 1798664294.4, "handle": "Q10", "action": "read", "argument": "GSH", "output_length": 627}
+{"time": 1798664301.4, "handle": "Q10", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"BlackRock\",\n \"passages\": [\n {\"code\":\"XWL\",\"role\":\"answers\",\"reason\":\"Contractual obligations at December 31, 2017 by year with rows Interest (lowest single year 2022, 81) and Operating leases (118 to 109)\"},\n {\"code\":\"MTD\",\"role\":\"same section\",\"reason\":\"Investment commitments of $298 million at December 31, 2017 match the table row; could be from the matching note instead\"},\n {\"code\":\"GSH\",\"role\":\"same section\",\"reason\":\"Contingent payments, $236 million fair value at December 31, 2017, matches the table footnote; could be from the matching note\"},\n {\"code\":\"SBT\",\"role\":\"same section\",\"reason\":\"50 Hudson Yards lease text of May 2017 that XWL breaks off in; probably the note version of the same text\"},\n {\"code\":\"VWN\",\"role\":\"answers\",\"reason\":\"Less likely alternative (UPS 2014): commitments are the second table there, but the row is 'Debt Interest'\"}],\n \"outside_knowledge\": \"none\"}\n", "output_length": 13}
+{"time": 1798664239.9, "handle": "Q11", "action": "start", "argument": "", "output_length": 4734}
+{"time": 1798664302.9, "handle": "Q11", "action": "read", "argument": "JOD", "output_length": 4531}
+{"time": 1798664304.5, "handle": "Q11", "action": "related", "argument": "JOD", "output_length": 8302}
+{"time": 1798664310.1, "handle": "Q11", "action": "read", "argument": "TVJ", "output_length": 1872}
+{"time": 1798664311.6, "handle": "Q11", "action": "read", "argument": "FKU", "output_length": 389}
+{"time": 1798664313.7, "handle": "Q11", "action": "search", "argument": "support activities employees Customer Satisfaction Index survey customers 2010 improvement service; Return on average common shareholders' equity Debt to capital adjusted", "output_length": 8033}
+{"time": 1798664315.6, "handle": "Q11", "action": "search", "argument": "Union Pacific 2010 Return on invested capital as adjusted (ROIC), lease adjusted debt to capital 2010 2009 2008 customer satisfaction", "output_length": 9151}
+{"time": 1798664319.9, "handle": "Q11", "action": "read", "argument": "QAS", "output_length": 2266}
+{"time": 1798664321.3, "handle": "Q11", "action": "related", "argument": "QAS", "output_length": 6366}
+{"time": 1798664323.0, "handle": "Q11", "action": "search", "argument": "Union Pacific Customer Satisfaction Index surveys; Return on Average Common Shareholders' Equity 2010 2009 2008 net income $2,780 $1,890 $2,335", "output_length": 8731}
+{"time": 1798664329.1, "handle": "Q11", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"Union Pacific\",\n \"passages\": [\n {\"code\":\"JOD\",\"role\":\"answers\",\"reason\":\"Railroad performance table 2010/2009/2008 with customer satisfaction index 89, 88, 83\"},\n {\"code\":\"QAS\",\"role\":\"same section\",\"reason\":\"Debt to capital / adjusted debt to capital, 2010 and 2009; later part of the same Other Operating/Performance and Financial Statistics section\"}],\n \"outside_knowledge\": \"JOD does not name the company; it follows from matching 2009 and 2008 values in MRB. That the debt-to-capital tables sit in the same report section is partly familiarity with the layout of Union Pacific reports.\"}\n", "output_length": 13}
+{"time": 1798664241.5, "handle": "Q12", "action": "start", "argument": "", "output_length": 4551}
+{"time": 1798664330.8, "handle": "Q12", "action": "search", "argument": "customer indemnification reserve total other expenses 2008", "output_length": 8286}
+{"time": 1798664334.9, "handle": "Q12", "action": "search", "argument": "State Street other expenses 2008 table: customer indemnification obligation $200 million, securities processing, insurance, total other expenses", "output_length": 9395}
+{"time": 1798664336.4, "handle": "Q12", "action": "read", "argument": "IGB", "output_length": 1105}
+{"time": 1798664337.8, "handle": "Q12", "action": "related", "argument": "IGB", "output_length": 7355}
+{"time": 1798664342.4, "handle": "Q12", "action": "search", "argument": "NOTE Expenses. The components of other expenses consisted of the following for the years ended December 31: (In millions) 2009 2008 2007 Customer indemnification obligation, Insurance, Regulator fees, Litigation, Total other expenses", "output_length": 9442}
+{"time": 1798664344.3, "handle": "Q12", "action": "search", "argument": "customer indemnification obligation Lehman Brothers collateralized repurchase agreements $200 million expenses total operating expenses 2008 State Street", "output_length": 7533}
+{"time": 1798664350.7, "handle": "Q12", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"State Street (not named in the passage)\",\n \"passages\": [{\"code\":\"IGB\",\"role\":\"answers\",\"reason\":\"States the 2008 customer indemnification reserve of $200 million; the table with total other expenses that it goes with was not found\"}],\n \"outside_knowledge\": \"State Street is suggested by other passages about loans acquired from Lehman repurchase agreements (EXT, TTQ) and by memory. My memory that State Street's 2008 expense note lists a customer indemnification obligation also supported the choice.\"}\n", "output_length": 13}
+{"time": 1798664361.6, "handle": "Q13", "action": "start", "argument": "", "output_length": 5914}
+{"time": 1798664365.4, "handle": "Q13", "action": "read", "argument": "BHL", "output_length": 1159}
+{"time": 1798664366.8, "handle": "Q13", "action": "read", "argument": "EPY", "output_length": 2633}
+{"time": 1798664368.2, "handle": "Q13", "action": "read", "argument": "LDY", "output_length": 3511}
+{"time": 1798664369.6, "handle": "Q13", "action": "read", "argument": "VBG", "output_length": 4323}
+{"time": 1798664371.0, "handle": "Q13", "action": "read", "argument": "KIA", "output_length": 2613}
+{"time": 1798664372.4, "handle": "Q13", "action": "related", "argument": "BHL", "output_length": 8098}
+{"time": 1798664374.1, "handle": "Q13", "action": "related", "argument": "EPY", "output_length": 9188}
+{"time": 1798664379.7, "handle": "Q13", "action": "search", "argument": "Invesco Before Consolidation year ended December 31, 2010 net income cash flows consolidated investment products condensed consolidating", "output_length": 10276}
+{"time": 1798664381.5, "handle": "Q13", "action": "search", "argument": "Invesco operating revenues and net revenues investment management fees service and distribution fees 2010 compared 2009 consolidated investment products impact", "output_length": 10596}
+{"time": 1798664389.5, "handle": "Q13", "action": "search", "argument": "Invesco summary operating information 2010 consolidation of CLOs ASC Topic 810 impact on results; discussion of before consolidation column, Results of Operations", "output_length": 10060}
+{"time": 1798664391.0, "handle": "Q13", "action": "read", "argument": "LGW", "output_length": 5287}
+{"time": 1798664392.6, "handle": "Q13", "action": "read", "argument": "XOZ", "output_length": 4502}
+{"time": 1798664445.6, "handle": "Q13", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Invesco\",\"passages\":[\n{\"code\":\"BHL\",\"role\":\"answers\",\"reason\":\"2010 condensed consolidating income statement, Before Consolidation net income 456.1\"},\n{\"code\":\"EPY\",\"role\":\"same section\",\"reason\":\"2009 half of the same table plus footnotes (1)-(3)\"},\n{\"code\":\"LGW\",\"role\":\"same section\",\"reason\":\"2010 vs 2009 operating revenues discussion, totals 3,487.7 and 2,627.3 agree\"},\n{\"code\":\"XOZ\",\"role\":\"same section\",\"reason\":\"2010 vs 2009 other income discussion, refers back to these statements\"},\n{\"code\":\"VBG\",\"role\":\"answers\",\"reason\":\"alternative: same 2010 table as repeated in the following year's report\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664394.1, "handle": "Q14", "action": "start", "argument": "", "output_length": 5766}
+{"time": 1798664400.7, "handle": "Q14", "action": "read", "argument": "KNP", "output_length": 9897}
+{"time": 1798664402.2, "handle": "Q14", "action": "related", "argument": "KNP", "output_length": 9820}
+{"time": 1798664404.1, "handle": "Q14", "action": "search", "argument": "Marriott gains and other income table: gains on sales of real estate and other, gain on forgiveness of debt, income from cost method joint ventures 2006 2005 2004", "output_length": 8479}
+{"time": 1798664406.1, "handle": "Q14", "action": "search", "argument": "Citi Holdings 2010 2009 2008 revenues net credit losses Brokerage and Asset Management, Local Consumer Lending, Special Asset Pool", "output_length": 9928}
+{"time": 1798664419.3, "handle": "Q14", "action": "read", "argument": "KNP", "output_length": 9897}
+{"time": 1798664420.9, "handle": "Q14", "action": "related", "argument": "KNP", "output_length": 9820}
+{"time": 1798664422.8, "handle": "Q14", "action": "search", "argument": "Citi Holdings Brokerage and Asset Management, Local Consumer Lending, Special Asset Pool 2010 vs 2009 net credit losses", "output_length": 9948}
+{"time": 1798664447.2, "handle": "Q14", "action": "read", "argument": "VHM", "output_length": 12520}
+{"time": 1798664448.6, "handle": "Q14", "action": "read", "argument": "YOF", "output_length": 2421}
+{"time": 1798664450.1, "handle": "Q14", "action": "read", "argument": "QMY", "output_length": 3994}
+{"time": 1798664480.9, "handle": "Q14", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Citigroup (Citi Holdings); the passage also holds Marriott International text with the 2006 figure\",\"passages\":[\n{\"code\":\"KNP\",\"role\":\"answers\",\"reason\":\"Holds both Citi Holdings net credit losses 2009 (24,585) and gains on sales of real estate and other 2006 (26)\"},\n{\"code\":\"VHM\",\"role\":\"same section\",\"reason\":\"Local Consumer Lending part of the Citi Holdings discussion, as of December 31, 2010, net credit losses 2009 19,185\"},\n{\"code\":\"QMY\",\"role\":\"same section\",\"reason\":\"Special Asset Pool results 2010/2009/2008; 5,399 net credit losses in 2009 plus LCL agree with Citi Holdings total\"},\n{\"code\":\"YOF\",\"role\":\"same section\",\"reason\":\"Ends with the opening of the Special Asset Pool part as of December 31, 2010, directly before QMY\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664407.7, "handle": "Q15", "action": "start", "argument": "", "output_length": 5461}
+{"time": 1798664424.3, "handle": "Q15", "action": "read", "argument": "RBO", "output_length": 4548}
+{"time": 1798664425.9, "handle": "Q15", "action": "related", "argument": "RBO", "output_length": 8064}
+{"time": 1798664451.9, "handle": "Q15", "action": "search", "argument": "Royal Caribbean reclassifications out of accumulated other comprehensive income 2015 2014 cash flow derivative hedges fuel swaps amortization of defined benefit plans", "output_length": 10370}
+{"time": 1798664453.6, "handle": "Q15", "action": "search", "argument": "ships depreciation Pullmantur impairment property and equipment 2015 Quantum class ship construction agreements", "output_length": 9130}
+{"time": 1798664476.2, "handle": "Q15", "action": "search", "argument": "depreciation and amortization ships estimated useful lives cruise ships residual value 2015 annual report notes to the consolidated financial statements", "output_length": 8747}
+{"time": 1798664478.0, "handle": "Q15", "action": "search", "argument": "Pullmantur long-lived assets two ships three aircraft impairment restructuring related impairment charges held for sale", "output_length": 8508}
+{"time": 1798664479.4, "handle": "Q15", "action": "read", "argument": "HFD", "output_length": 2220}
+{"time": 1798664487.6, "handle": "Q15", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Royal Caribbean Cruises (not named in the text; owner of Pullmantur)\",\"passages\":[\n{\"code\":\"RBO\",\"role\":\"answers\",\"reason\":\"Holds Ship improvements 2015 (2,019,294) and the AOCI table with Changes in defined benefit plans\"},\n{\"code\":\"HFD\",\"role\":\"same section\",\"reason\":\"Note 4 of the same 2015 notes, directly before Note 5; same Pullmantur impairment\"}],\n\"outside_knowledge\":\"The company name rests on remembering that Pullmantur belonged to Royal Caribbean; the passage choice rests on the text\"}\n", "output_length": 13}
+{"time": 1798664409.2, "handle": "Q16", "action": "start", "argument": "", "output_length": 3902}
+{"time": 1798664427.7, "handle": "Q16", "action": "read", "argument": "KQM", "output_length": 4620}
+{"time": 1798664429.3, "handle": "Q16", "action": "read", "argument": "UZE", "output_length": 1518}
+{"time": 1798664430.9, "handle": "Q16", "action": "read", "argument": "XGO", "output_length": 4660}
+{"time": 1798664432.4, "handle": "Q16", "action": "related", "argument": "KQM", "output_length": 7012}
+{"time": 1798664455.1, "handle": "Q16", "action": "related", "argument": "UZE", "output_length": 7170}
+{"time": 1798664456.9, "handle": "Q16", "action": "search", "argument": "RSUs without performance conditions activity non-vested total December 31, 2017 stock incentive plan dividend equivalents accumulated deficit", "output_length": 8801}
+{"time": 1798664469.7, "handle": "Q16", "action": "search", "argument": "RSUs valued at closing price of the Company's common stock, PSUs Monte Carlo model grant date fair value 2017 2016 2015 Employee Stock Purchase Plan", "output_length": 8230}
+{"time": 1798664471.6, "handle": "Q16", "action": "search", "argument": "Company stock options outstanding December 31, 2017 omnibus equity compensation plan RSUs granted with service conditions and performance conditions vest ratably", "output_length": 8224}
+{"time": 1798664473.0, "handle": "Q16", "action": "read", "argument": "FSU", "output_length": 2691}
+{"time": 1798664474.4, "handle": "Q16", "action": "read", "argument": "HDN", "output_length": 1424}
+{"time": 1798664486.1, "handle": "Q16", "action": "read", "argument": "USJ", "output_length": 3329}
+{"time": 1798664491.8, "handle": "Q16", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"American Water Works Company, Inc.\",\"passages\":[\n{\"code\":\"UZE\",\"role\":\"answers\",\"reason\":\"2017 RSU activity table with a Shares column holding both positive (309, 186, 281) and negative entries\"},\n{\"code\":\"USJ\",\"role\":\"same section\",\"reason\":\"Stock-based compensation note for 2017 (2017 Omnibus Plan, stock options, RSUs), earlier part of the same note\"},\n{\"code\":\"XGO\",\"role\":\"answers\",\"reason\":\"Alternative reading: PNC 2017 option rollforward, also a Shares column with positive and negative entries\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664369.2, "handle": "Q17", "action": "start", "argument": "", "output_length": 5139}
+{"time": 1798664372.2, "handle": "Q17", "action": "read", "argument": "LFL", "output_length": 5490}
+{"time": 1798664373.7, "handle": "Q17", "action": "related", "argument": "LFL", "output_length": 6987}
+{"time": 1798664375.6, "handle": "Q17", "action": "search", "argument": "CNA fair value December 31, 2016 Corporate and other bonds Level 3 total assets life settlement contracts", "output_length": 8848}
+{"time": 1798664383.5, "handle": "Q17", "action": "search", "argument": "pension plan assets fair value December 31, 2016 fixed maturity securities: corporate and other bonds, states municipalities, limited partnerships hedge funds private equity, total assets", "output_length": 9059}
+{"time": 1798664385.3, "handle": "Q17", "action": "search", "argument": "Loews benefit plans projected benefit obligation 2016 2015 other postretirement benefits CNA Retirement Plan limited partnerships plan assets", "output_length": 9262}
+{"time": 1798664397.3, "handle": "Q17", "action": "search", "argument": "Loews CNA December 31, 2015 Level 1 Level 2 Level 3 Corporate and other bonds; Level 3 rollforward transfers; quantitative unobservable inputs life settlement contracts 2016", "output_length": 7400}
+{"time": 1798664467.7, "handle": "Q17", "action": "read", "argument": "WON", "output_length": 5257}
+{"time": 1798664482.3, "handle": "Q17", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Loews Corporation (parent of CNA; text names only CNA as subsidiary)\",\"passages\":[{\"code\":\"LFL\",\"role\":\"answers\",\"reason\":\"Dec 31, 2016 fair value table in millions with Corporate and other bonds, Total 18,958 under Fixed maturity securities; but it shows no Total assets row, so the match is partial\"}],\"outside_knowledge\":\"Loews as the parent of CNA comes from memory; the passage itself only names CNA\"}\n", "output_length": 13}
+{"time": 1798664386.7, "handle": "Q18", "action": "start", "argument": "", "output_length": 4586}
+{"time": 1798664398.8, "handle": "Q18", "action": "read", "argument": "GUB", "output_length": 1138}
+{"time": 1798664400.2, "handle": "Q18", "action": "read", "argument": "NTR", "output_length": 3806}
+{"time": 1798664401.7, "handle": "Q18", "action": "related", "argument": "GUB", "output_length": 6917}
+{"time": 1798664403.2, "handle": "Q18", "action": "related", "argument": "NTR", "output_length": 7338}
+{"time": 1798664429.5, "handle": "Q18", "action": "search", "argument": "JPMorgan Chase 2017 regulatory capital note: footnotes trust preferred securities, adjusted average assets, deferred tax liabilities, well-capitalized minimum ratios December 31, 2017", "output_length": 9509}
+{"time": 1798664444.5, "handle": "Q18", "action": "read", "argument": "JOY", "output_length": 5079}
+{"time": 1798664446.5, "handle": "Q18", "action": "search", "argument": "JPMorgan Chase December 31, 2017 minimum capital ratios well-capitalized ratios BHC IDI CET1 GSIB surcharge capital conservation buffer Note 26", "output_length": 8898}
+{"time": 1798664483.8, "handle": "Q18", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"JPMorgan Chase & Co.\",\"passages\":[{\"code\":\"GUB\",\"role\":\"answers\",\"reason\":\"Firm-level CET1, Tier 1 and Total capital at Dec 31, 2017 in millions\"},{\"code\":\"NTR\",\"role\":\"same section\",\"reason\":\"Same table layout and dates for JPMorgan Chase Bank, N.A., announced by the closing sentence of GUB; could also be the table meant\"},{\"code\":\"JOY\",\"role\":\"same section\",\"reason\":\"Ends with the opening of Note 26 Regulatory capital for JPMorgan Chase, Basel III Transitional; report year not stated in that part\"}],\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664388.2, "handle": "Q19", "action": "start", "argument": "", "output_length": 4875}
+{"time": 1798664404.8, "handle": "Q19", "action": "read", "argument": "OOG", "output_length": 3999}
+{"time": 1798664406.6, "handle": "Q19", "action": "search", "argument": "Balance at December 31, 2007(1) unrecognized tax benefits reconciliation in millions", "output_length": 8538}
+{"time": 1798664408.3, "handle": "Q19", "action": "search", "argument": "Balance at December 31, 2007-1", "output_length": 9424}
+{"time": 1798664422.6, "handle": "Q19", "action": "search", "argument": "Balance at December 31, 2007(1) unrecognized tax benefits reconciliation in millions", "output_length": 8538}
+{"time": 1798664440.8, "handle": "Q19", "action": "search", "argument": "Balance at December 31, 2007-1", "output_length": 9424}
+{"time": 1798664463.0, "handle": "Q19", "action": "read", "argument": "LQW", "output_length": 3015}
+{"time": 1798664464.4, "handle": "Q19", "action": "read", "argument": "HIN", "output_length": 4692}
+{"time": 1798664466.2, "handle": "Q19", "action": "search", "argument": "Balance at December 31, 2007 (1) restructuring reserve severance facilities total; (1) balance included in accrued liabilities, in millions", "output_length": 9221}
+{"time": 1798664480.6, "handle": "Q19", "action": "read", "argument": "EAU", "output_length": 3921}
+{"time": 1798664489.6, "handle": "Q19", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Citigroup\",\"passages\":[{\"code\":\"EAU\",\"role\":\"answers\",\"reason\":\"Goodwill by segment table, row 'Balance at December 31, 2007-1' across four segments and a total, in millions of dollars; exact label match\"}],\"outside_knowledge\":\"none\"}\n", "output_length": 13}
+{"time": 1798664389.7, "handle": "Q20", "action": "start", "argument": "", "output_length": 3814}
+{"time": 1798664409.8, "handle": "Q20", "action": "read", "argument": "PQV", "output_length": 4686}
+{"time": 1798664411.4, "handle": "Q20", "action": "read", "argument": "YKF", "output_length": 4122}
+{"time": 1798664413.0, "handle": "Q20", "action": "related", "argument": "PQV", "output_length": 7090}
+{"time": 1798664414.6, "handle": "Q20", "action": "related", "argument": "YKF", "output_length": 6892}
+{"time": 1798664424.2, "handle": "Q20", "action": "read", "argument": "PQV", "output_length": 4686}
+{"time": 1798664425.8, "handle": "Q20", "action": "read", "argument": "YKF", "output_length": 4122}
+{"time": 1798664427.4, "handle": "Q20", "action": "related", "argument": "PQV", "output_length": 7090}
+{"time": 1798664442.9, "handle": "Q20", "action": "search", "argument": "MetLife non-recurring fair value measurements certain investments measured at estimated fair value; mortgage loans held-for-sale; Years Ended December 31, 2010, 2009 and 2008 still held", "output_length": 7786}
+{"time": 1798664458.6, "handle": "Q20", "action": "read", "argument": "JCJ", "output_length": 1271}
+{"time": 1798664460.0, "handle": "Q20", "action": "read", "argument": "KBQ", "output_length": 3278}
+{"time": 1798664461.5, "handle": "Q20", "action": "related", "argument": "JCJ", "output_length": 7341}
+{"time": 1798664485.3, "handle": "Q20", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"MetLife, Inc.\",\"passages\":[{\"code\":\"YKF\",\"role\":\"answers\",\"reason\":\"Held-for-investment and Held-for-sale mortgage loans, 2009 and 2008, in millions; the 2010 version PQV fits the question equally well\"},{\"code\":\"JCJ\",\"role\":\"same section\",\"reason\":\"MetLife 2009/2008 text that ends by introducing the non-recurring fair value amounts shown in YKF\"},{\"code\":\"PQV\",\"role\":\"answers\",\"reason\":\"Alternative: same table from the following year's report (2010, 2009, 2008), not the same section as YKF\"}],\"outside_knowledge\":\"none\"}\n", "output_length": 13}

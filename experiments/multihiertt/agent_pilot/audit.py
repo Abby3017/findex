@@ -16,22 +16,35 @@ import re
 
 # Shell parts that only join tool calls or cut what is printed.
 _HARMLESS = re.compile(
-    r"^(?:head|tail|grep|cut|sed -n|echo|sleep|true|done|do|fi|wait)\b|^$"
+    r"^(?:head|tail|grep|cut|sed -n|echo|sleep|done|wait)\b[^/]*$"
+    r"|^for \w+ in [\w ]+$|^cd /tmp$|^$"
 )
 
 
 def find_other_commands(command: str, tool: str) -> list[str]:
-    """Returns the parts of a shell command that do not call the tool."""
+    """Returns the parts of a shell command that do not call the tool.
+
+    Short forms of the tool are resolved first: a variable that holds its
+    path, and "./ask" after changing to its folder.
+    """
+    folder, name = tool.rsplit("/", 1)
+    for variable in re.findall(rf"(\w+)={re.escape(tool)}(?=[\s;&]|$)", command):
+        command = command.replace(f"{variable}={tool}", "")
+        command = re.sub(rf"\$\{{?{variable}\b\}}?", tool, command)
+    if f"cd {folder}" in command:
+        command = command.replace(f"cd {folder}", "")
+        command = re.sub(rf"(?<!\S)\./{name}\b", tool, command)
     without_answers = re.sub(
         r"<<\s*'?(\w+)'?.*?\n\1\b", "", command, flags=re.DOTALL
     )
     without_quotes = re.sub(r'"[^"]*"|\'[^\']*\'', "TEXT", without_answers)
+    without_quotes = without_quotes.replace("2>&1", "")
     parts = re.split(r"\|\||&&|[;|&\n]", without_quotes)
+    parts = [re.sub(r"^\s*do\s", "", part).strip() for part in parts]
     return [
-        part.strip()
+        part
         for part in parts
-        if not part.strip().startswith(tool)
-        and not _HARMLESS.match(part.strip())
+        if not part.startswith(tool) and not _HARMLESS.match(part)
     ]
 
 
@@ -52,6 +65,8 @@ def main() -> None:
             for block in message.get("content") or []:
                 if not isinstance(block, dict) or block["type"] != "tool_use":
                     continue
+                if block["name"] == "SubagentHandback":
+                    continue  # The final report to the main session.
                 command = block["input"].get("command")
                 if block["name"] != "Bash" or command is None:
                     others.append(f"{block['name']} {block['input']}")
