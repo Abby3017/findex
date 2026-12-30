@@ -28,7 +28,8 @@ def find_other_commands(command: str, tool: str) -> list[str]:
     path, and "./ask" after changing to its folder.
     """
     folder, name = tool.rsplit("/", 1)
-    for variable in re.findall(rf"(\w+)={re.escape(tool)}(?=[\s;&]|$)", command):
+    holds_path = rf"(\w+)={re.escape(tool)}(?=[\s;&]|$)"
+    for variable in re.findall(holds_path, command):
         command = command.replace(f"{variable}={tool}", "")
         command = re.sub(rf"\$\{{?{variable}\b\}}?", tool, command)
     if f"cd {folder}" in command:
