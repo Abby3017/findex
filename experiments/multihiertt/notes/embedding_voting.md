@@ -18,7 +18,8 @@ All setups here use `bge-small-en-v1.5`, text windows and the best piece.
 
 - **Columns help embeddings alone, a little.** With plain `bge-small`, rows + columns beat rows on all four datasets, by 0.007 to 0.017. The full
   search hides nearly all of it.
-- **Row groups add almost nothing.** Alone, they change rows by at most 0.010, and by 0.002 or less in the full search.
+- **Row groups add almost nothing to rows** when the best piece counts: at most 0.011 alone and under 0.003 in the full search. With voting they
+  help embeddings alone (by 0.009 to 0.066), but the result stays far below the best piece.
 - **Voting is worse than the best piece when used alone**, in all 16 comparisons, by 0.045 to 0.214. Added to the search it makes no clear difference.
   A likely reason, not tested: with 1 / (60 + rank), two pieces at ranks 99 and 100 give more (0.0125) than one piece at rank 21 (0.0123), so
   several weak matches beat one good one. Votes also reach only 45 to 64 passages per question, which limits recall@100.
