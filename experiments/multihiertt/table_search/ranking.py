@@ -63,3 +63,35 @@ def pool_pieces(
     stronger = np.maximum(text_best, table_best)
     weaker = np.minimum(text_best, table_best)
     return stronger + other_kind_bonus * weaker
+
+
+def vote_per_passage(
+    scores: np.ndarray,
+    owners: np.ndarray,
+    passage_count: int,
+    depth: int = 100,
+    rank_constant: int = 60,
+) -> np.ndarray:
+    """Lets the best pieces of a question vote for their passages.
+
+    Each of the `depth` best pieces gives its passage 1 / (rank_constant +
+    rank), with ranks from 1. The votes of a passage are added, so several
+    matching pieces count for more than one.
+
+    Args:
+        scores: Array of shape (questions, pieces).
+        owners: The passage index of every piece.
+        passage_count: Number of passages.
+        depth: How many pieces vote.
+        rank_constant: Larger values make the ranks count more alike.
+
+    Returns:
+        An array of shape (questions, passages). Passages without a vote
+        get 0.
+    """
+    order = np.argsort(-scores, axis=1, kind="stable")[:, :depth]
+    votes = 1 / (rank_constant + 1 + np.arange(order.shape[1]))
+    totals = np.zeros((scores.shape[0], passage_count))
+    for row, best_pieces in zip(totals, order):
+        np.add.at(row, owners[best_pieces], votes)
+    return totals

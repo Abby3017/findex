@@ -105,6 +105,19 @@ def test_pool_pieces_adds_a_bonus_for_the_other_kind():
     )
 
 
+def test_vote_per_passage_adds_votes_of_the_best_pieces():
+    scores = np.array([[0.9, 0.8, 0.7, 0.1], [0.1, 0.2, 0.3, 0.4]])
+    owners = np.array([0, 1, 1, 2])
+    votes = ranking.vote_per_passage(scores, owners, 4, depth=3)
+    np.testing.assert_allclose(
+        votes,
+        [
+            [1 / 61, 1 / 62 + 1 / 63, 0.0, 0.0],
+            [0.0, 1 / 62 + 1 / 63, 1 / 61, 0.0],
+        ],
+    )
+
+
 def test_year_factors_halve_other_years():
     factors = signals.year_factors(
         ["sales in 2010", "sales"], ["2010 and 2011", "2009"]
