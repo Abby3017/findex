@@ -76,7 +76,7 @@ The agent's own free-text searches first showed 7 of the 10 added passages, and 
 
 - It moves up relatives of all five first results, and the first result itself is wrong for about half of the questions.
 - Even when it starts at a correct passage, only 32 of 485 other correct passages (7%) are among the ten it finds, and 99 (20%) among its first hundred.
-- Many annual reports repeat the same names, years and phrases in hundreds of passages. The rule finds the right company, but not the right section.
+- A likely reason, not measured: names, years and phrases repeat all over a report, so they point to the company more than to the section.
 
 ## Per question
 
