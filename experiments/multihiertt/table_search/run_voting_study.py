@@ -65,8 +65,9 @@ _ALL_SETUPS = tuple(
     for mix in _MIXES
     for is_voting in (False, True)
 )
-# Filled in after the development runs and before FinQA and TAT-QA are scored.
-CHOSEN: Setup | None = None
+# Highest mean on the development halves, 0.5144 against 0.5120 for the frozen
+# search. Written down before FinQA and TAT-QA were scored.
+CHOSEN = Setup(embeddings.BGE_SMALL, "rows + columns", is_voting=False)
 
 
 class PieceScorer:
@@ -148,11 +149,7 @@ def _describe(result: evaluation.Result, base: evaluation.Result) -> str:
 
 
 def main() -> None:
-    """Prints one result table for a dataset.
-
-    Raises:
-        ValueError: If FinQA or TAT-QA is asked for before a setup is chosen.
-    """
+    """Prints one result table for a dataset."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data_dir",
@@ -167,8 +164,6 @@ def main() -> None:
     if args.dataset in _DEV_DATASETS:
         data = evaluation.load_dev_set(args.dataset)
         setups = _ALL_SETUPS
-    elif CHOSEN is None:
-        raise ValueError("Choose a setup on the development halves first.")
     else:
         data = evaluation.load_check_set(args.dataset, args.data_dir)
         plain = Setup(CHOSEN.model, "rows", False)
