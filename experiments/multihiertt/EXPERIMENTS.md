@@ -276,3 +276,28 @@ Per question the agent had 5 searches and 15 reads. It never saw ids or labels, 
 
 **Lesson:** reading the candidates is what helps, above all to choose the first passage. Next to test, if wanted: a language model that only orders the top
 passages, which is cheaper, against the agent on the other 126 development questions.
+
+## Round 9: is the agent worth it, or is reordering enough? (126 new questions)
+
+Why: 20 questions were too few to trust the agent's gain. About half of it was a better first passage, which a language model could also give by reading our
+top 20 once, without searching. Both were run on the 126 development questions that round 8 did not use. All answers were saved before scoring.
+Details: `notes/reorder.md` and `notes/agent_full_run.md`.
+
+| MultiHiertt, 126 questions | nDCG@10 | against search [95%] | First passage correct | Correct in top 10, of 552 | Seconds per question |
+|---|---:|---|---:|---:|---:|
+| Search only | 0.255 | | 45% | 101 | |
+| Reordering the top 20 | 0.291 | +0.036 [+0.012, +0.061] | 55% | 108 | 9 |
+| **Agent** | **0.350** | +0.095 [+0.059, +0.133] | **58%** | **138** | 45 |
+
+- **The agent beats reordering** by 0.059 [+0.030, +0.090] on the same questions: better on 40, equal on 70, worse on 16.
+- **The gain is real, but smaller than in round 8** (+0.157 on 20 questions).
+- **Both choose the first passage about equally well.** The agent's lead comes from passages outside our top 20, which reordering cannot reach.
+- **Our top 20 is the limit for reordering:** even a perfect order would score 0.347.
+- **Price is about the same as run here:** an estimated 0.27 dollars per question for reordering and 0.28 for the agent.
+- Placing the reordered passages below the agent's list adds nothing clear: +0.005 [-0.001, +0.011]. Tried after scoring.
+- On all 146 questions the agent scores 0.363, against 0.259 for the search.
+
+All scores were recomputed with separate code. **Limits:** one run and one model. The agent declared outside knowledge on 34 questions; without them its gain is
++0.108. The scores measure agreement with the labels. In round 8 only 3 of 10 added passages held figures that were asked for.
+
+**Lesson:** on MultiHiertt, finding new passages matters more than a better order. The agent is the best setup so far there, but it is slow.
