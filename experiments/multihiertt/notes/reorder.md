@@ -74,7 +74,7 @@ These checks were chosen after the scores were known:
 - **Every question was answered once,** and all answers were pushed before the labels were used.
 - **Small addition after the plan was committed:** the readers printed the instructions with `ask instructions`, instead of finding them in their first message.
   The text is the committed one, with the path filled in. The first message repeated the main bans and gave the handles.
-- **More readers at once than planned:** up to about 11 instead of "a few". Each question has its own files, so they could not affect each other.
+- **More readers at once than planned:** up to 16 instead of "a few". Each question has its own files, so they could not affect each other.
 - The handles stand for the same questions as in Test 3b. This was checked in the code of both.
 
 ## Per question
