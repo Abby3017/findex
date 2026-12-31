@@ -732,6 +732,31 @@
 {"time": 1798694842.7, "handle": "Q089", "action": "search", "argument": "Andes SBU Gener Chivor Argentina operating margin increase 2014 compared to 2013 key operating drivers", "output_length": 8228}
 {"time": 1798694851.9, "handle": "Q089", "action": "search", "argument": "AES 2014 Consolidated Revenue and Operating Margin; loss on extinguishment of debt, gain on disposal and sale of investments Masinloc, DPL goodwill impairment, foreign currency transaction gains, Eletropaulo tariff", "output_length": 9024}
 {"time": 1798694870.6, "handle": "Q089", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"The AES Corporation\", \"passages\": [{\"code\": \"SLR\", \"role\": \"answers\", \"reason\": \"AES results of operations table 2014/2013/2012 with Andes SBU revenue, operating margin and % change\"}], \"outside_knowledge\": \"none\"}\n", "output_length": 14}
+{"time": 1798694854.5, "handle": "Q090", "action": "start", "argument": "", "output_length": 3226}
+{"time": 1798694873.7, "handle": "Q090", "action": "search", "argument": "selected financial data five years gross profit total assets (6) long-term debt stockholders' equity footnotes", "output_length": 8143}
+{"time": 1798694876.7, "handle": "Q090", "action": "search", "argument": "Total assets-6 Gross profit selected consolidated balance sheet data", "output_length": 8704}
+{"time": 1798694904.6, "handle": "Q090", "action": "read", "argument": "HHO", "output_length": 5967}
+{"time": 1798694907.2, "handle": "Q090", "action": "read", "argument": "HUK", "output_length": 3330}
+{"time": 1798694909.8, "handle": "Q090", "action": "read", "argument": "BIH", "output_length": 1713}
+{"time": 1798694935.2, "handle": "Q090", "action": "search", "argument": "| Total assets-6 | | Gross profit | Net sales | Operating income | Working capital | fiscal year selected financial data (6) total assets reclassified adoption deferred taxes debt issuance costs", "output_length": 8251}
+{"time": 1798694938.5, "handle": "Q090", "action": "search", "argument": "five-year summary: gross profit, net income, total assets (6), footnote (6) total assets include restated prior years", "output_length": 8290}
+{"time": 1798694950.5, "handle": "Q090", "action": "read", "argument": "VBQ", "output_length": 11732}
+{"time": 1798694953.8, "handle": "Q090", "action": "read", "argument": "NRB", "output_length": 6869}
+{"time": 1798694961.7, "handle": "Q090", "action": "search", "argument": "Balance Sheet Data: Cash and cash equivalents | Working capital-6 | Total assets-6 | Long-term debt-6 ; Statement of Income Data: Revenue, Cost of revenue, Gross profit, Operating expenses", "output_length": 8114}
+{"time": 1798694971.6, "handle": "Q090", "action": "read", "argument": "CCI", "output_length": 5912}
+{"time": 1798694974.0, "handle": "Q090", "action": "read", "argument": "LSZ", "output_length": 560}
+{"time": 1798694976.5, "handle": "Q090", "action": "read", "argument": "NUA", "output_length": 1980}
+{"time": 1798694979.0, "handle": "Q090", "action": "read", "argument": "RCZ", "output_length": 6420}
+{"time": 1798694987.8, "handle": "Q090", "action": "submit", "argument": "{\"none_fits\": true, \"company\": \"unknown\", \"passages\": [], \"outside_knowledge\": \"none\"}\n", "output_length": 14}
+{"time": 1798694857.0, "handle": "Q091", "action": "start", "argument": "", "output_length": 4321}
+{"time": 1798694879.2, "handle": "Q091", "action": "related", "argument": "FHD", "output_length": 7950}
+{"time": 1798694881.8, "handle": "Q091", "action": "related", "argument": "TKM", "output_length": 7728}
+{"time": 1798694885.1, "handle": "Q091", "action": "search", "argument": "carrying value and fair value of financial instruments equity securities assets liabilities", "output_length": 8820}
+{"time": 1798694913.0, "handle": "Q091", "action": "read", "argument": "FHD", "output_length": 2483}
+{"time": 1798694915.3, "handle": "Q091", "action": "read", "argument": "TKM", "output_length": 4743}
+{"time": 1798694942.6, "handle": "Q091", "action": "search", "argument": "AIG 13. Fair Value of Financial Instruments methods and assumptions used by AIG in estimating the fair value: fixed maturity securities, equity securities, mortgage loans, December 31, 2006", "output_length": 8503}
+{"time": 1798694965.4, "handle": "Q091", "action": "search", "argument": "AIG fair value of financial instruments continued: fixed maturity securities, equity securities, trading securities, short-term investments, policyholders contract deposits, notes bonds methods 2005 2004", "output_length": 9067}
+{"time": 1798694990.5, "handle": "Q091", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"American International Group, Inc.\", \"passages\": [{\"code\": \"FHD\", \"role\": \"answers\", \"reason\": \"Carrying value/fair value table 2006 and 2005 with equity securities row (30,222 vs 23,588)\"}, {\"code\": \"TKM\", \"role\": \"answers\", \"reason\": \"Alternative candidate, not the same section: the same AIG note one year earlier (2005 and 2004) fits the question equally in form\"}], \"outside_knowledge\": \"none\"}\n", "output_length": 14}
 {"time": 1798694859.4, "handle": "Q092", "action": "start", "argument": "", "output_length": 5378}
 {"time": 1798694887.5, "handle": "Q092", "action": "related", "argument": "SHJ", "output_length": 6459}
 {"time": 1798694890.7, "handle": "Q092", "action": "search", "argument": "Principal Financial Group carrying amount fair value financial instruments fixed maturities available-for-sale equity securities trading December 31", "output_length": 9960}
@@ -768,6 +793,15 @@
 {"time": 1798694937.3, "handle": "Q094", "action": "read", "argument": "JYI", "output_length": 861}
 {"time": 1798694939.7, "handle": "Q094", "action": "read", "argument": "DFW", "output_length": 4503}
 {"time": 1798694946.6, "handle": "Q094", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Invesco\",\"passages\":[\n{\"code\":\"COO\",\"role\":\"answers\",\"reason\":\"Transaction and integration charges 2010: $150.0 million (39.1+53.4+57.5)\"},\n{\"code\":\"BZU\",\"role\":\"same section\",\"reason\":\"2011 report results of operations: 2010 consolidating table with operating income 589.9, leads into revenues table\"},\n{\"code\":\"BYI\",\"role\":\"same section\",\"reason\":\"2011 vs 2010 operating revenues up 17.3%, net revenues, same discussion\"},\n{\"code\":\"JYI\",\"role\":\"same section\",\"reason\":\"2011/2010/2009 yield notes in the same results discussion, refers to Schedule of Non-GAAP Information\"}\n],\"outside_knowledge\":\"none\"}\n", "output_length": 14}
+{"time": 1798694948.9, "handle": "Q095", "action": "start", "argument": "", "output_length": 4627}
+{"time": 1798694954.0, "handle": "Q095", "action": "read", "argument": "XWE", "output_length": 3258}
+{"time": 1798694956.6, "handle": "Q095", "action": "related", "argument": "XWE", "output_length": 7038}
+{"time": 1798694959.4, "handle": "Q095", "action": "search", "argument": "Pension Benefits 2015 change in benefit obligation service cost interest cost employer contributions change in plan assets funded status", "output_length": 9600}
+{"time": 1798694966.5, "handle": "Q095", "action": "search", "argument": "Huntington Ingalls shipbuilding pension postretirement components of net periodic benefit cost 2015 2014 2013 service cost 150 136 147 interest cost 242 253 215", "output_length": 9481}
+{"time": 1798694970.4, "handle": "Q095", "action": "search", "argument": "changes in accumulated other comprehensive loss prior service cost net actuarial loss 1,433 1,374 pension benefits other benefits December 31, 2015 Company expects to contribute qualified pension plans 2016 HII", "output_length": 10229}
+{"time": 1798694972.8, "handle": "Q095", "action": "read", "argument": "DOO", "output_length": 4410}
+{"time": 1798694977.3, "handle": "Q095", "action": "related", "argument": "DOO", "output_length": 8182}
+{"time": 1798694983.2, "handle": "Q095", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Huntington Ingalls Industries (inferred)\",\"passages\":[\n{\"code\":\"XWE\",\"role\":\"answers\",\"reason\":\"2015 pension benefits: service 150, interest 242, employer contributions 103, average 165\"},\n{\"code\":\"DOO\",\"role\":\"same section\",\"reason\":\"Opens with the 2015/2014/2013 FAS/CAS Adjustment table that XWE's last sentence introduces\"}\n],\"outside_knowledge\":\"Company name recalled from segment names Ingalls and Newport News in similar passages of other years; the ranking does not rest on it\"}\n", "output_length": 14}
 {"time": 1798694854.0, "handle": "Q097", "action": "start", "argument": "", "output_length": 4138}
 {"time": 1798694860.8, "handle": "Q097", "action": "read", "argument": "YVG", "output_length": 4487}
 {"time": 1798694863.6, "handle": "Q097", "action": "read", "argument": "WXH", "output_length": 3209}
@@ -781,3 +815,39 @@
 {"time": 1798694898.8, "handle": "Q097", "action": "related", "argument": "PVM", "output_length": 7488}
 {"time": 1798694901.5, "handle": "Q097", "action": "related", "argument": "ORR", "output_length": 7310}
 {"time": 1798694908.6, "handle": "Q097", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Everest Re Group\",\"passages\":[\n{\"code\":\"YVG\",\"role\":\"answers\",\"reason\":\"International 2010/2009/2008 table: highest incurred losses 2010, commission and brokerage +8.0%\"},\n{\"code\":\"ORR\",\"role\":\"same section\",\"reason\":\"International incurred losses table and segment expenses 2010, same amounts\"},\n{\"code\":\"BTA\",\"role\":\"same section\",\"reason\":\"Ends with the lead-in to the International table\"},\n{\"code\":\"QSQ\",\"role\":\"same section\",\"reason\":\"Next segment, Bermuda 2010 table\"},\n{\"code\":\"KNI\",\"role\":\"same section\",\"reason\":\"Bermuda incurred losses 2010\"},\n{\"code\":\"JRC\",\"role\":\"same section\",\"reason\":\"U.S. Reinsurance segment expenses 2010\"},\n{\"code\":\"ZNN\",\"role\":\"same section\",\"reason\":\"U.S. Reinsurance table 2010\"},\n{\"code\":\"GAV\",\"role\":\"same section\",\"reason\":\"U.S. Reinsurance incurred losses 2010\"},\n{\"code\":\"PVM\",\"role\":\"same section\",\"reason\":\"Specialty Underwriting segment 2010\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 14}
+{"time": 1798694911.3, "handle": "Q098", "action": "start", "argument": "", "output_length": 4300}
+{"time": 1798694917.6, "handle": "Q098", "action": "read", "argument": "NLC", "output_length": 5649}
+{"time": 1798694920.1, "handle": "Q098", "action": "read", "argument": "IXR", "output_length": 3571}
+{"time": 1798694922.6, "handle": "Q098", "action": "read", "argument": "AFL", "output_length": 3171}
+{"time": 1798694925.1, "handle": "Q098", "action": "related", "argument": "IXR", "output_length": 7948}
+{"time": 1798694928.0, "handle": "Q098", "action": "related", "argument": "NLC", "output_length": 7878}
+{"time": 1798694934.5, "handle": "Q098", "action": "read", "argument": "WKV", "output_length": 1633}
+{"time": 1798694937.7, "handle": "Q098", "action": "search", "argument": "commercial real estate loans by geographic region and property type December 31, 2010 and 2009 outstanding commercial real estate loans non-homebuilder", "output_length": 8149}
+{"time": 1798694941.8, "handle": "Q098", "action": "search", "argument": "rental demand and cash flows and declining property valuations construction and land development portfolio December 31, 2010 interest reserves Non-U.S. commercial", "output_length": 8118}
+{"time": 1798694944.4, "handle": "Q098", "action": "read", "argument": "ACQ", "output_length": 2515}
+{"time": 1798694949.5, "handle": "Q098", "action": "related", "argument": "UMH", "output_length": 7242}
+{"time": 1798694952.4, "handle": "Q098", "action": "read", "argument": "UMH", "output_length": 1754}
+{"time": 1798694954.9, "handle": "Q098", "action": "read", "argument": "BXL", "output_length": 1553}
+{"time": 1798694962.3, "handle": "Q098", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Bank of America Corporation\",\"passages\":[\n{\"code\":\"IXR\",\"role\":\"answers\",\"reason\":\"Office net charge-offs $273m in 2010 vs $249m in 2009\"},\n{\"code\":\"WKV\",\"role\":\"same section\",\"reason\":\"Preceding companion credit quality table 2010/2009 by property type\"},\n{\"code\":\"UMH\",\"role\":\"same section\",\"reason\":\"Commercial Real Estate introduction, 2010\"},\n{\"code\":\"BXL\",\"role\":\"same section\",\"reason\":\"Criticized exposure table and U.S. Commercial text just before\"},\n{\"code\":\"OVZ\",\"role\":\"same section\",\"reason\":\"Lead-in text to Table 37 (BXL)\"},\n{\"code\":\"ACQ\",\"role\":\"same section\",\"reason\":\"Table 35 commercial net charge-offs 2010 and Table 36 lead-in\"},\n{\"code\":\"UAS\",\"role\":\"same section\",\"reason\":\"Commercial loans table 2010/2009 earlier in same section\"}],\n\"outside_knowledge\":\"Company name inferred from Merrill Lynch/First Republic/Countrywide mentions; not used for choosing passages\"}\n", "output_length": 14}
+{"time": 1798694964.7, "handle": "Q099", "action": "start", "argument": "", "output_length": 5320}
+{"time": 1798694971.0, "handle": "Q099", "action": "read", "argument": "IHJ", "output_length": 3651}
+{"time": 1798694974.3, "handle": "Q099", "action": "read", "argument": "TCF", "output_length": 8478}
+{"time": 1798694977.4, "handle": "Q099", "action": "related", "argument": "IHJ", "output_length": 8720}
+{"time": 1798694981.0, "handle": "Q099", "action": "search", "argument": "Property, City, State, Zip Code Year Completed Year Acquired Square Feet /Apartment Units Average Rent Per Square Foot Percentage Leased Principal Tenant(s)", "output_length": 9356}
+{"time": 1798694990.1, "handle": "Q099", "action": "search", "argument": "Federal Realty Investment Trust December 31, 2010 properties retail and mixed-use lease expirations retail properties residential square feet", "output_length": 9918}
+{"time": 1798694993.4, "handle": "Q099", "action": "search", "argument": "Melville Mall Taurus Newbury Street JV II Clarion Partners joint venture 2010 Santana Row Bethesda Row the Trust", "output_length": 10650}
+{"time": 1798694999.9, "handle": "Q099", "action": "search", "argument": "California Maryland Massachusetts New Jersey shopping center Giant Food Safeway Gaithersburg Rockville Square Percentage Leased table; lease expirations assuming none of the tenants exercise renewal options", "output_length": 9253}
+{"time": 1798695002.3, "handle": "Q099", "action": "read", "argument": "QBL", "output_length": 9003}
+{"time": 1798695008.1, "handle": "Q099", "action": "submit", "argument": "{\"none_fits\":false,\"company\":\"Federal Realty Investment Trust\",\"passages\":[\n{\"code\":\"IHJ\",\"role\":\"answers\",\"reason\":\"Property table with exact column heading 'Square Feet-1 /Apartment Units'; 92,000 and 49,000 are below 100,000\"},\n{\"code\":\"TCF\",\"role\":\"same section\",\"reason\":\"Contains the FY2010 Item 7 overview (18.3m sq ft, matches 18,286,000) and the same type of property table, though for a later year\"}],\n\"outside_knowledge\":\"none\"}\n", "output_length": 14}
+{"time": 1798694955.1, "handle": "Q101", "action": "start", "argument": "", "output_length": 4252}
+{"time": 1798694960.9, "handle": "Q101", "action": "read", "argument": "GTK", "output_length": 3404}
+{"time": 1798694963.2, "handle": "Q101", "action": "read", "argument": "BBX", "output_length": 1088}
+{"time": 1798694966.3, "handle": "Q101", "action": "related", "argument": "BBX", "output_length": 7327}
+{"time": 1798694968.7, "handle": "Q101", "action": "related", "argument": "GTK", "output_length": 7261}
+{"time": 1798694977.3, "handle": "Q101", "action": "search", "argument": "PNC noninterest expense increased 2017 compared to 2016 personnel occupancy equipment marketing other, contributions to PNC Foundation, efficiency", "output_length": 8265}
+{"time": 1798694979.8, "handle": "Q101", "action": "read", "argument": "NBV", "output_length": 1036}
+{"time": 1798694982.4, "handle": "Q101", "action": "read", "argument": "JEW", "output_length": 3411}
+{"time": 1798694990.9, "handle": "Q101", "action": "read", "argument": "NVG", "output_length": 3358}
+{"time": 1798694994.3, "handle": "Q101", "action": "search", "argument": "PNC 2017 Table 2: Noninterest Income, provision for credit losses, summarized balance sheet data total assets increased December 31, 2017 compared to 2016", "output_length": 8337}
+{"time": 1798694996.8, "handle": "Q101", "action": "related", "argument": "NVG", "output_length": 7619}
+{"time": 1798695003.9, "handle": "Q101", "action": "submit", "argument": "{\"none_fits\": false, \"company\": \"PNC Financial Services Group\",\n\"passages\": [\n{\"code\":\"GTK\",\"role\":\"answers\",\"reason\":\"Noninterest expense group of five components with 2016 column, total $9,476 million\"},\n{\"code\":\"NVG\",\"role\":\"same section\",\"reason\":\"Table 3: Noninterest Expense heading, 2017 vs 2016 commentary, and the Table 4 balance sheet data\"},\n{\"code\":\"HWG\",\"role\":\"same section\",\"reason\":\"Table 2 Noninterest Income 2017/2016 and provision, directly before noninterest expense\"}\n],\n\"outside_knowledge\": \"none; Citizens Financial table (BBX, $3,352 million) is an alternative reading\"}\n", "output_length": 14}
