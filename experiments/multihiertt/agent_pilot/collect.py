@@ -2,7 +2,7 @@
 
 Usage from the repository root:
     uv run python -m experiments.multihiertt.agent_pilot.collect \
-        --state_dir=/path/to/scratch/state
+        --state_dir=/path/to/scratch/state [--output_dir=/path/to/folder]
 
 It reads no label. `passage` and `shown` are places in the order of a hash
 of the passage text, not ids.
@@ -16,10 +16,13 @@ _OUTPUT_DIR = pathlib.Path(__file__).parent
 
 
 def main() -> None:
-    """Writes answers.jsonl and log.jsonl next to this file."""
+    """Writes answers.jsonl and log.jsonl, by default next to this file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state_dir", type=pathlib.Path, required=True)
-    folder = parser.parse_args().state_dir / "sessions"
+    parser.add_argument("--output_dir", type=pathlib.Path, default=_OUTPUT_DIR)
+    args = parser.parse_args()
+    folder = args.state_dir / "sessions"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     answers, log = [], []
     for path in sorted(folder.glob("*.log")):
         entries = [json.loads(line) for line in path.open(encoding="utf-8")]
@@ -42,7 +45,7 @@ def main() -> None:
                 )
     for name, records in (("answers", answers), ("log", log)):
         text = "".join(json.dumps(r) + "\n" for r in records)
-        (_OUTPUT_DIR / f"{name}.jsonl").write_text(text, "utf-8")
+        (args.output_dir / f"{name}.jsonl").write_text(text, "utf-8")
     print(f"{len(answers)} answers, {len(log)} requests")
 
 

@@ -2,7 +2,9 @@
 
 Usage from the repository root:
     uv run python -m experiments.multihiertt.agent_pilot.prepare \
-        --state_dir=/path/to/scratch/state
+        --state_dir=/path/to/scratch/state [--part=rest]
+
+The part "pilot" holds the 20 drawn questions, "rest" all the others.
 """
 
 import argparse
@@ -56,6 +58,24 @@ def draw_positions(question_count: int) -> list[int]:
     return generator.sample(range(question_count), _QUESTION_COUNT)
 
 
+def name_questions(part: str, question_count: int) -> dict[str, int]:
+    """Returns the place of every question of a part by its handle.
+
+    Args:
+        part: "pilot" for Q01 to Q20 in the order drawn, or "rest" for all
+            other questions in ascending order, starting at Q021.
+        question_count: The number of development questions.
+    """
+    drawn = draw_positions(question_count)
+    if part == "pilot":
+        return {f"Q{n:02d}": p for n, p in enumerate(drawn, start=1)}
+    others = sorted(set(range(question_count)) - set(drawn))
+    return {
+        f"Q{n:03d}": p
+        for n, p in enumerate(others, start=_QUESTION_COUNT + 1)
+    }
+
+
 def load(state_dir: pathlib.Path) -> PilotData:
     """Reads the data written by `main`."""
     with (state_dir / "pilot_data.pkl").open("rb") as file:
@@ -66,19 +86,16 @@ def main() -> None:
     """Writes the pilot data and the scores of the frozen search."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state_dir", type=pathlib.Path, required=True)
-    state_dir = parser.parse_args().state_dir
+    parser.add_argument("--part", choices=("pilot", "rest"), default="pilot")
+    args = parser.parse_args()
+    state_dir = args.state_dir
     state_dir.mkdir(parents=True, exist_ok=True)
     data = evaluation.load_dev_set("multiheirtt")
     scores = pipeline.TableSearch(data, state_dir).search(
         experiment_plan.FINAL
     )
     np.save(state_dir / "frozen_scores.npy", scores)
-    positions = {
-        f"Q{number:02d}": position
-        for number, position in enumerate(
-            draw_positions(len(data.questions)), start=1
-        )
-    }
+    positions = name_questions(args.part, len(data.questions))
     passages = [
         table_parser.parse_passage(text, clean=True, damaged=False)
         for text in data.texts

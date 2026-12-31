@@ -72,7 +72,7 @@ def main() -> None:
                 if block["name"] != "Bash" or command is None:
                     others.append(f"{block['name']} {block['input']}")
                     continue
-                handles.update(re.findall(r"\bQ\d\d\b", command))
+                handles.update(re.findall(r"\bQ\d{2,3}\b", command))
                 others += find_other_commands(command, args.tool)
         totals = collections.Counter()
         for usage in usage_by_message.values():
